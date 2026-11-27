@@ -1,0 +1,22 @@
+export type SpotType = 'jetty' | 'breakwall' | 'beach' | 'boat_ramp' | 'lake' | 'fishing_spot';
+export type ZoneStatus = 'no-take' | 'restricted' | 'allowed-with-rules' | 'none';
+export type ZoneSource = 'nsw-dpi' | 'capad';
+
+export interface SpotProps {
+  id: string;
+  type: SpotType;
+  name?: string;
+  zone: ZoneStatus;
+  zoneName?: string;
+  zoneSource?: ZoneSource;
+  nearNoTake?: string;
+  parkingM?: number;
+  toiletsM?: number;
+}
+
+export interface ZoneProps {
+  name: string;
+  status: Exclude<ZoneStatus, 'none'>;
+  zoneType: string;
+  source: ZoneSource;
+}

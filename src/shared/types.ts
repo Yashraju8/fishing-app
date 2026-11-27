@@ -20,3 +20,7 @@ export interface ZoneProps {
   zoneType: string;
   source: ZoneSource;
 }
+
+export type SelectedPlace =
+  | { kind: 'spot'; lon: number; lat: number; spot: SpotProps }
+  | { kind: 'point'; lon: number; lat: number; zone: ZoneProps | null };

@@ -7,6 +7,9 @@ import { MapView } from './map/MapView';
 import { browserPosition, initialView } from './map/initialView';
 import type { SelectedPlace } from './shared/types';
 import { SpotSheet } from './spot/SpotSheet';
+import { findSaved, loadRecent, type RecentEntry } from './offline/recent';
+import { RecentList } from './offline/RecentList';
+import { useOnline } from './offline/useOnline';
 
 const loadConditions = (lat: number, lon: number) => fetchConditions(lat, lon);
 
@@ -23,6 +26,8 @@ export default function App() {
       .catch(() => {});
   }, []);
   const [toast, setToast] = useState<string | null>(null);
+  const [recentOpen, setRecentOpen] = useState<RecentEntry[] | null>(null);
+  const online = useOnline();
 
   const onReady = useCallback((map: MlMap) => {
     initialView(browserPosition).then(v => {
@@ -43,8 +48,20 @@ export default function App() {
         onBasemap={setBasemap} onDepth={setShowDepth}
       />
       {toast && <div className="toast" role="status">{toast}</div>}
+      <button type="button" className="recent-button" onClick={() => { setSelected(null); setRecentOpen(loadRecent()); }}>Recent</button>
+      {!online && <div className="offline" role="status">No signal. Showing saved info.</div>}
+      {recentOpen && !selected && (
+        <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
+      )}
       {selected && (
-        <SpotSheet place={selected} loadConditions={loadConditions} updated={updated} onClose={() => setSelected(null)} />
+        <SpotSheet
+          key={`${selected.lat},${selected.lon}`}
+          place={selected}
+          loadConditions={loadConditions}
+          saved={findSaved(selected)}
+          updated={updated}
+          onClose={() => setSelected(null)}
+        />
       )}
     </main>
   );

@@ -31,3 +31,10 @@ html, body, #root, .app { margin: 0; height: 100%; }
 .conditions ul { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.6; }
 .note { font-size: 13px; opacity: .75; margin: 4px 0; }
 .error button { padding: 8px 14px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; }
+.recent-button { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 10px; border: 0; background: #fffd; color: #0b2530;
+  padding: 8px 12px; border-radius: 10px; font-size: 14px; }
+.offline { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin-top: 52px;
+  background: #f4a259; color: #0b2530; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; z-index: 1; }
+.saved-label { font-size: 13px; font-weight: 600; margin: 8px 0 0; }
+.recent { list-style: none; padding: 0; margin: 0; }
+.recent button { width: 100%; text-align: left; padding: 12px 4px; border: 0; border-bottom: 1px solid #8884; background: transparent; color: inherit; font-size: 16px; }

@@ -9,6 +9,22 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
+      workbox: {
+        // Map data (PMTiles range requests) and Open-Meteo aren't cached here: saved conditions cover them.
+        globIgnores: ['**/data/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/tiles\.openfreemap\.org\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'basemap', expiration: { maxEntries: 3000, maxAgeSeconds: 30 * 24 * 3600 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+          {
+            urlPattern: /^https:\/\/ibasemaps-api\.arcgis\.com\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'satellite', expiration: { maxEntries: 1500, maxAgeSeconds: 14 * 24 * 3600 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
+      },
       manifest: {
         name: 'Fishing Spots',
         short_name: 'Fishing',

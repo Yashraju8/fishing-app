@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { formatTime } from '../conditions/format';
 import type { Conditions } from '../conditions/types';
+import { saveRecent } from '../offline/recent';
+import { useOnline } from '../offline/useOnline';
 import { SPOT_LABEL } from '../shared/labels';
 import type { SelectedPlace } from '../shared/types';
 import { ConditionsPanel } from './ConditionsPanel';
@@ -17,16 +20,31 @@ type Load = { state: 'loading' } | { state: 'ok'; c: Conditions } | { state: 'er
 
 const coords = (lat: number, lon: number) => `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
 
-export function SpotSheet({ place, loadConditions, updated, onClose }: SpotSheetProps) {
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function savedLabel(savedAtMs: number, offset: number): string {
+  const s = Math.floor(savedAtMs / 1000);
+  const d = new Date((s + offset) * 1000);
+  return `Saved ${formatTime(s, offset)} · ${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+export function SpotSheet({ place, loadConditions, saved, updated, onClose }: SpotSheetProps) {
+  const online = useOnline();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
 
   const fetchIt = useCallback(() => {
     let live = true;
     setLoad({ state: 'loading' });
     loadConditions(place.lat, place.lon)
-      .then(c => live && setLoad({ state: 'ok', c }))
+      .then(c => {
+        if (!live) return;
+        setLoad({ state: 'ok', c });
+        saveRecent(place, c);
+      })
       .catch(() => live && setLoad({ state: 'error' }));
     return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [place.lat, place.lon, loadConditions]);
 
   useEffect(() => fetchIt(), [fetchIt]);
@@ -72,8 +90,14 @@ export function SpotSheet({ place, loadConditions, updated, onClose }: SpotSheet
       <div className="sheet-body">
         {banners}
         {access && <p className="access">{access}</p>}
-        {load.state === 'loading' && <p className="note">Loading conditions…</p>}
-        {load.state === 'error' && (
+        {load.state === 'loading' && !(saved && !online) && <p className="note">Loading conditions…</p>}
+        {load.state !== 'ok' && saved && (load.state === 'error' || !online) && (
+          <>
+            <p className="saved-label">{savedLabel(saved.savedAt, saved.conditions.utcOffsetSec)}</p>
+            <ConditionsPanel c={saved.conditions} />
+          </>
+        )}
+        {load.state === 'error' && !saved && (
           <div className="error">
             <p>Couldn't load conditions. Check your signal and try again.</p>
             <button type="button" onClick={fetchIt}>Retry</button>

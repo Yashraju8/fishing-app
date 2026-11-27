@@ -9,6 +9,7 @@ export interface Conditions {
   fetchedAt: number;
   utcOffsetSec: number;
   seaPoint: { lat: number; lon: number; distanceKm: number } | null;
+  tideCorrection?: { name: string; offsetMin: number } | null;
   tides: TideExtreme[];
   hours: HourRow[];
   rainLast72hMm: number;

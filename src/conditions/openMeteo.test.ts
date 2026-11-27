@@ -55,8 +55,16 @@ it('falls back to the spot alone if the many-point marine request fails', async 
 });
 
 it('keeps a tide from the last hour so an early model cannot hide it', async () => {
-  const c = await fetchConditions(-34.07, 151.15, bothMock({}), new Date(NOW + 3.5 * 3600 * 1000));
+  const c = await fetchConditions(-32.92, 151.78, bothMock({}), new Date(NOW + 3.5 * 3600 * 1000)); // outside any tide correction
   // sine high is at ~3.1 h after NOW; asked at 3.5 h it is 24 min old and still listed
   expect(c.tides[0].kind).toBe('high');
   expect(c.tides[0].time).toBeLessThan(NOW / 1000 + 3.5 * 3600);
+});
+
+it('shifts tide times by the area correction and says so', async () => {
+  const raw = await fetchConditions(-32.92, 151.78, bothMock({}), new Date(NOW));
+  const fixed = await fetchConditions(-34.0695, 151.1301, bothMock({}), new Date(NOW));
+  expect(raw.tideCorrection).toBeNull();
+  expect(fixed.tideCorrection).toEqual({ name: 'Sydney estuaries', offsetMin: 30 });
+  expect(fixed.tides[0].time - raw.tides[0].time).toBe(1800);
 });

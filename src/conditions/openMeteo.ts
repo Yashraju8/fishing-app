@@ -1,3 +1,4 @@
+import { tideCorrection } from './tideCorrection';
 import { findTideExtremes } from './tides';
 import { moonInfo, solunarPeriods } from './solunar';
 import type { Conditions, HourRow } from './types';
@@ -113,12 +114,19 @@ export async function fetchConditions(lat: number, lon: number, fetchImpl: typeo
   });
 
   const offset = w.utc_offset_seconds;
+  const correction = tideCorrection(lat, lon);
+  const shift = (correction?.offsetMin ?? 0) * 60;
   const localMidnight = (Math.floor((nowS + offset) / 86_400) * 86_400 - offset) * 1000;
   return {
     fetchedAt: nowS,
     utcOffsetSec: offset,
     seaPoint: sea ? { lat: sea.lat, lon: sea.lon, distanceKm: sea.distanceKm } : null,
-    tides: sea ? findTideExtremes(sea.marine.hourly.time, sea.marine.hourly.sea_level_height_msl).filter(t => t.time >= nowS - 3600) : [],
+    tideCorrection: correction,
+    tides: sea
+      ? findTideExtremes(sea.marine.hourly.time, sea.marine.hourly.sea_level_height_msl)
+          .map(t => ({ ...t, time: t.time + shift }))
+          .filter(t => t.time >= nowS - 3600)
+      : [],
     hours,
     rainLast72hMm: Math.round(rain * 10) / 10,
     moon: moonInfo(now),

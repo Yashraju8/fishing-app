@@ -73,3 +73,8 @@ it('adds the day to tides that are not today, and explains the heights', async (
   expect(screen.getByText('High 1.62 m · 9:00 am')).toBeInTheDocument();
   expect(screen.getByText('Heights are from average sea level, so they read lower than printed tide tables.')).toBeInTheDocument();
 });
+
+it('explains a tide time correction', async () => {
+  render(<SpotSheet place={spot({})} loadConditions={async () => cond({ tideCorrection: { name: 'Sydney estuaries', offsetMin: 30 } })} onClose={noop} />);
+  expect(await screen.findByText('Times moved 30 min later for Sydney estuaries, to match published Port Hacking tide times.')).toBeInTheDocument();
+});

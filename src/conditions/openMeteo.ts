@@ -118,7 +118,7 @@ export async function fetchConditions(lat: number, lon: number, fetchImpl: typeo
     fetchedAt: nowS,
     utcOffsetSec: offset,
     seaPoint: sea ? { lat: sea.lat, lon: sea.lon, distanceKm: sea.distanceKm } : null,
-    tides: sea ? findTideExtremes(sea.marine.hourly.time, sea.marine.hourly.sea_level_height_msl).filter(t => t.time >= nowS) : [],
+    tides: sea ? findTideExtremes(sea.marine.hourly.time, sea.marine.hourly.sea_level_height_msl).filter(t => t.time >= nowS - 3600) : [],
     hours,
     rainLast72hMm: Math.round(rain * 10) / 10,
     moon: moonInfo(now),

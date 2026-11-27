@@ -1,6 +1,16 @@
 import { compass, formatTime } from '../conditions/format';
 import type { Conditions, Period } from '../conditions/types';
 
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const localDay = (unix: number, offset: number) => Math.floor((unix + offset) / 86_400);
+
+/** "9:00 am" today, "Sat 9:00 am" on another day (in the spot's time zone). */
+function when(unix: number, today: number, offset: number): string {
+  const t = formatTime(unix, offset);
+  const day = localDay(unix, offset);
+  return day === today ? t : `${DAYS[new Date(day * 86_400_000).getUTCDay()]} ${t}`;
+}
+
 function range(p: Period, offset: number): string {
   const a = formatTime(p.start, offset), b = formatTime(p.end, offset);
   const [at, as] = a.split(' '), [bt, bs] = b.split(' ');
@@ -9,6 +19,7 @@ function range(p: Period, offset: number): string {
 
 export function ConditionsPanel({ c }: { c: Conditions }) {
   const off = c.utcOffsetSec;
+  const today = localDay(c.fetchedAt, off);
   const now = c.hours[0];
   const windAt = (i: number, label: string) => {
     const h = c.hours[i];
@@ -20,9 +31,10 @@ export function ConditionsPanel({ c }: { c: Conditions }) {
       {c.seaPoint ? (
         <>
           <ul>{c.tides.slice(0, 4).map(t => (
-            <li key={t.time}>{`${t.kind === 'high' ? 'High' : 'Low'} ${t.heightM.toFixed(2)} m · ${formatTime(t.time, off)}`}</li>
+            <li key={t.time}>{`${t.kind === 'high' ? 'High' : 'Low'} ${t.heightM.toFixed(2)} m · ${when(t.time, today, off)}`}</li>
           ))}</ul>
           <p className="note">Modelled tide, not for navigation</p>
+          <p className="note">Heights are from average sea level, so they read lower than printed tide tables.</p>
           {c.seaPoint.distanceKm >= 1 && <p className="note">{`Tide and swell from open water ${c.seaPoint.distanceKm} km away`}</p>}
         </>
       ) : (

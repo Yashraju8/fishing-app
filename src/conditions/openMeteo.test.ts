@@ -53,3 +53,10 @@ it('falls back to the spot alone if the many-point marine request fails', async 
   const p = await findSeaPoint(-34.07, 151.15, f);
   expect(p?.distanceKm).toBe(0);
 });
+
+it('keeps a tide from the last hour so an early model cannot hide it', async () => {
+  const c = await fetchConditions(-34.07, 151.15, bothMock({}), new Date(NOW + 3.5 * 3600 * 1000));
+  // sine high is at ~3.1 h after NOW; asked at 3.5 h it is 24 min old and still listed
+  expect(c.tides[0].kind).toBe('high');
+  expect(c.tides[0].time).toBeLessThan(NOW / 1000 + 3.5 * 3600);
+});

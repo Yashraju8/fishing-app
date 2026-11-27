@@ -17,3 +17,11 @@ it('findTideExtremes rounds heights to centimetres', () => {
   const ex = findTideExtremes([0, 3600, 7200], [0.5, 1.23456, 0.5]);
   expect(ex).toEqual([{ time: 3600, heightM: 1.23, kind: 'high' }]);
 });
+
+it('finds a turning point that sits flat for two readings', () => {
+  const t = [0, 3600, 7200, 10800];
+  expect(findTideExtremes(t, [0.5, -0.42, -0.42, 0.5])).toEqual([{ time: 5400, heightM: -0.42, kind: 'low' }]);
+});
+it('does not count a flat stretch on a rising tide', () => {
+  expect(findTideExtremes([0, 3600, 7200, 10800], [0.1, 0.3, 0.3, 0.5])).toEqual([]);
+});

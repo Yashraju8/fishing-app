@@ -63,3 +63,13 @@ it('near no-take banner outside NSW does not link to NSW rules', () => {
   expect(screen.queryByRole('link', { name: 'Official NSW rules' })).toBeNull();
   expect(screen.getByText('From national data. Confirm on your state fisheries website.')).toBeInTheDocument();
 });
+
+it('adds the day to tides that are not today, and explains the heights', async () => {
+  render(<SpotSheet place={spot({})} loadConditions={async () => cond({ tides: [
+    { time: 1_795_726_800 + 3600, heightM: 1.62, kind: 'high' },
+    { time: 1_795_726_800 + 25 * 3600, heightM: 1.6, kind: 'high' },
+  ] })} onClose={noop} />);
+  expect(await screen.findByText('High 1.60 m · Sat 9:00 am')).toBeInTheDocument();
+  expect(screen.getByText('High 1.62 m · 9:00 am')).toBeInTheDocument();
+  expect(screen.getByText('Heights are from average sea level, so they read lower than printed tide tables.')).toBeInTheDocument();
+});

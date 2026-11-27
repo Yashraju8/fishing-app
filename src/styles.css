@@ -12,3 +12,22 @@ html, body, #root, .app { margin: 0; height: 100%; }
 .switcher button:disabled { opacity: .4; }
 .toast { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: #0b2530; color: #fff;
   padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 70%; display: flex; flex-direction: column; background: Canvas; color: CanvasText;
+  border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px #0003; padding-bottom: env(safe-area-inset-bottom); z-index: 2; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 16px 8px; }
+.sheet-head h2 { margin: 0; font-size: 20px; }
+.sheet-head .sub { margin: 2px 0 0; opacity: .7; font-size: 14px; }
+.sheet .close { border: 0; background: #0b253018; padding: 8px 12px; border-radius: 8px; font-size: 15px; color: inherit; }
+.sheet-body { overflow-y: auto; padding: 0 16px 16px; -webkit-overflow-scrolling: touch; }
+.zone-banner { border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 15px; }
+.zone-banner p { margin: 0 0 4px; }
+.zone-red { background: #d7263d; color: #fff; font-weight: 600; }
+.zone-red a { color: #fff; }
+.zone-amber { background: #f4a25933; border: 1px solid #f4a259; }
+.zone-blue { background: #3a86ff1f; border: 1px solid #3a86ff; }
+.zone-note { font-size: 13px; opacity: .85; font-weight: 400; }
+.access { font-size: 14px; opacity: .85; }
+.conditions h3 { font-size: 15px; margin: 14px 0 4px; }
+.conditions ul { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.6; }
+.note { font-size: 13px; opacity: .75; margin: 4px 0; }
+.error button { padding: 8px 14px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; }

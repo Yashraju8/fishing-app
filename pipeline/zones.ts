@@ -26,12 +26,20 @@ export function worstZone(a: ZoneStatus, b: ZoneStatus): ZoneStatus {
   return RANK[b] > RANK[a] ? b : a;
 }
 
-type CapadProps = { NAME?: string | null; ZONE_TYPE?: string | null; IUCN?: string | null };
+type CapadProps = { NAME?: string | null; TYPE_ABBR?: string | null; ZONE_TYPE?: string | null; IUCN?: string | null };
+
+function displayName(p: CapadProps): string {
+  const name = p.NAME?.trim();
+  if (!name) return 'Unnamed protected area';
+  // NSW DPI names aquatic reserves without the suffix ("Shiprock").
+  if (p.TYPE_ABBR === 'AQR' && !/aquatic reserve/i.test(name)) return `${name} Aquatic Reserve`;
+  return name;
+}
 
 export function toZoneProps(feature: Feature<Geometry | null, CapadProps | null>, source: ZoneSource): ZoneProps {
   const p = feature.properties ?? {};
   return {
-    name: p.NAME?.trim() || 'Unnamed protected area',
+    name: displayName(p),
     status: zoneStatus(p.ZONE_TYPE ?? undefined, p.IUCN ?? undefined),
     zoneType: p.ZONE_TYPE ?? '',
     source,

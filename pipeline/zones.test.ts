@@ -31,3 +31,11 @@ it('toZoneProps names an unnamed area', () => {
   const f = { type: 'Feature' as const, geometry: null, properties: { IUCN: 'VI' } };
   expect(toZoneProps(f, 'capad').name).toBe('Unnamed protected area');
 });
+it('NSW aquatic reserves get their full name', () => {
+  const f = { type: 'Feature' as const, geometry: null, properties: { NAME: 'Shiprock', TYPE_ABBR: 'AQR', ZONE_TYPE: 'Aquatic Reserve (Sanctuary)', IUCN: 'II' } };
+  expect(toZoneProps(f, 'nsw-dpi')).toMatchObject({ name: 'Shiprock Aquatic Reserve', status: 'no-take' });
+});
+it('does not double the suffix', () => {
+  const f = { type: 'Feature' as const, geometry: null, properties: { NAME: 'Cabbage Tree Bay Aquatic Reserve', TYPE_ABBR: 'AQR', ZONE_TYPE: 'Aquatic Reserve (Sanctuary)' } };
+  expect(toZoneProps(f, 'nsw-dpi').name).toBe('Cabbage Tree Bay Aquatic Reserve');
+});

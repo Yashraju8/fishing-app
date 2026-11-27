@@ -233,7 +233,7 @@ it('build-spots writes only classified spots with ids', async () => {
 - Consumes: CLIs from Task 4.
 - Produces: release `data-latest` with assets `meta.json`, `spots.pmtiles` (layer `spots`, z5–z14, `-r1 --drop-densest-as-needed` below z10) and `zones.pmtiles` (layer `zones`, z4–z14, `--coalesce-densest-as-needed`). Task 1's deploy workflow copies them to `dist/data/`.
 
-Sources (fixed):
+Sources (fixed; CAPAD switched to the paged FeatureServer query during review):
 - OSM: `https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf`
 - NSW zones: `https://spatial.industry.nsw.gov.au/arcgis/rest/services/PUBLIC/Marine_Protected_Areas/MapServer/0/query?where=1%3D1&outFields=NAME,TYPE_ABBR,ZONE_TYPE,IUCN,STATE&outSR=4326&f=geojson&resultOffset={o}&resultRecordCount=1000`, paged until a page returns fewer than 1000 features.
 - CAPAD 2024 Marine: `https://fed.dcceew.gov.au/api/download/v1/items/0b6e7b6c48a64a3a82c225fa48aee13d/geojson?layers=1`

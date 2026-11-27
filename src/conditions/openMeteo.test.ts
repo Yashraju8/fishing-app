@@ -34,3 +34,22 @@ it('fetchConditions throws a friendly error when weather fails', async () => {
   const failing = (async () => ({ ok: false, status: 500, json: async () => ({}) })) as unknown as typeof fetch;
   await expect(fetchConditions(-34, 151, failing, new Date(NOW))).rejects.toThrow('Could not load conditions');
 });
+
+it('rain total only covers the last 72 hours', async () => {
+  const now = NOW / 1000;
+  const time = Array.from({ length: 96 + 24 }, (_, i) => now - 96 * 3600 + i * 3600);
+  const precipitation = time.map(t => (t === now - 90 * 3600 ? 10 : t === now - 10 * 3600 ? 2 : 0));
+  const weather = { utc_offset_seconds: 39600, hourly: { time, precipitation, wind_speed_10m: time.map(() => 10), wind_gusts_10m: time.map(() => 15), wind_direction_10m: time.map(() => 90) } };
+  const f = (async (url: string) => ({ ok: true, status: 200, json: async () => (String(url).includes('marine-api') ? [] : weather) })) as unknown as typeof fetch;
+  expect((await fetchConditions(-34, 151, f, new Date(NOW))).rainLast72hMm).toBe(2);
+});
+it('falls back to the spot alone if the many-point marine request fails', async () => {
+  const single = marineMock({ nonNullIndexes: [0] });
+  const f = (async (url: string) => {
+    if (String(url).includes('latitude=') && String(url).split('latitude=')[1].split('&')[0].includes(',')) return { ok: false, status: 400, json: async () => ({}) };
+    const r = await (single as any)(url);
+    return { ok: true, status: 200, json: async () => (await r.json())[0] };
+  }) as unknown as typeof fetch;
+  const p = await findSeaPoint(-34.07, 151.15, f);
+  expect(p?.distanceKm).toBe(0);
+});

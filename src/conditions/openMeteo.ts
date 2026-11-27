@@ -50,14 +50,22 @@ async function getJson<T>(fetchImpl: typeof fetch, url: string): Promise<T> {
 }
 
 /** Nearest of 33 nearby points that the marine model actually covers (estuary spots often aren't). */
+const marineUrl = (pts: [number, number][]) => 'https://marine-api.open-meteo.com/v1/marine'
+  + `?latitude=${pts.map(c => c[0]).join(',')}&longitude=${pts.map(c => c[1]).join(',')}`
+  + '&hourly=sea_level_height_msl,wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature'
+  + '&forecast_days=7&timezone=auto&timeformat=unixtime';
+
 export async function findSeaPoint(lat: number, lon: number, fetchImpl: typeof fetch) {
-  const cands = seaCandidates(lat, lon);
-  const url = 'https://marine-api.open-meteo.com/v1/marine'
-    + `?latitude=${cands.map(c => c[0]).join(',')}&longitude=${cands.map(c => c[1]).join(',')}`
-    + '&hourly=sea_level_height_msl,wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature'
-    + '&forecast_days=7&timezone=auto&timeformat=unixtime';
-  const json = await getJson<MarineResponse | MarineResponse[]>(fetchImpl, url);
-  const list = Array.isArray(json) ? json : [json];
+  let cands = seaCandidates(lat, lon);
+  let list: MarineResponse[];
+  try {
+    const json = await getJson<MarineResponse | MarineResponse[]>(fetchImpl, marineUrl(cands));
+    list = Array.isArray(json) ? json : [json];
+  } catch {
+    // If the many-point request is refused, at least try the spot itself.
+    cands = [cands[0]];
+    list = [await getJson<MarineResponse>(fetchImpl, marineUrl(cands))];
+  }
   let best: { lat: number; lon: number; distanceKm: number; marine: MarineResponse } | null = null;
   list.forEach((m, i) => {
     const valid = m?.hourly?.sea_level_height_msl?.filter(v => v !== null).length ?? 0;
@@ -89,7 +97,10 @@ export async function fetchConditions(lat: number, lon: number, fetchImpl: typeo
   const hours: HourRow[] = [];
   let rain = 0;
   w.hourly.time.forEach((t, i) => {
-    if (t < nowS) { rain += w.hourly.precipitation[i] ?? 0; return; }
+    if (t < nowS) {
+      if (t >= nowS - 72 * 3600) rain += w.hourly.precipitation[i] ?? 0;
+      return;
+    }
     if (t > nowS + 72 * 3600) return;
     const mi = marineAt.get(t);
     hours.push({

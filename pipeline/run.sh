@@ -5,7 +5,7 @@ OUT=${OUT:-pipeline/out}
 mkdir -p "$OUT"
 cd "$OUT"
 ROOT=$(git rev-parse --show-toplevel)
-TSX="npx --prefix $ROOT tsx"
+TSX="$ROOT/node_modules/.bin/tsx"
 
 echo "== OpenStreetMap: Australia extract"
 curl -fL --retry 3 -o australia-latest.osm.pbf https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf
@@ -15,8 +15,8 @@ osmium tags-filter australia-latest.osm.pbf \
 osmium export filtered.osm.pbf -f geojsonseq -a type,id -o osm.geojsonseq --overwrite
 
 echo "== Marine zones: NSW DPI + CAPAD 2024 Marine"
-$TSX "$ROOT/pipeline/fetch-nsw-zones.ts" nsw.geojson
-curl -fL --retry 3 -o capad.geojson "https://fed.dcceew.gov.au/api/download/v1/items/0b6e7b6c48a64a3a82c225fa48aee13d/geojson?layers=1"
+$TSX "$ROOT/pipeline/fetch-zones.ts" nsw nsw.geojson
+$TSX "$ROOT/pipeline/fetch-zones.ts" capad capad.geojson
 $TSX "$ROOT/pipeline/build-zones.ts" nsw.geojson capad.geojson zones.geojson
 
 echo "== Spots"

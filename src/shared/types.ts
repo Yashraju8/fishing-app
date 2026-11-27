@@ -10,6 +10,7 @@ export interface SpotProps {
   zoneName?: string;
   zoneSource?: ZoneSource;
   nearNoTake?: string;
+  nearNoTakeSource?: ZoneSource;
   parkingM?: number;
   toiletsM?: number;
 }

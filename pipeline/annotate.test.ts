@@ -28,3 +28,7 @@ it('no amenity within 500 m leaves distances unset', () => {
   expect(a.zone).toBe('none');
   expect(a.nearNoTake).toBeUndefined();
 });
+
+it('records which dataset the nearby no-take zone came from', () => {
+  expect(annotateSpot(PIER_OUTSIDE, zones, amenities).nearNoTakeSource).toBe('nsw-dpi');
+});

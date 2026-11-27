@@ -64,7 +64,7 @@ export function SpotSheet({ place, loadConditions, saved, updated, onClose }: Sp
   if (place.kind === 'spot') {
     const s = place.spot;
     if (s.zone !== 'none') banners.push(<ZoneBanner key="in" status={s.zone} name={s.zoneName ?? 'a protected area'} source={s.zoneSource} updated={updated} />);
-    if (s.nearNoTake) banners.push(<ZoneBanner key="near" status="no-take" near name={s.nearNoTake} source="nsw-dpi" updated={updated} />);
+    if (s.nearNoTake) banners.push(<ZoneBanner key="near" status="no-take" near name={s.nearNoTake} source={s.nearNoTakeSource} updated={updated} />);
   } else if (place.zone) {
     banners.push(<ZoneBanner key="in" status={place.zone.status} name={place.zone.name} source={place.zone.source} updated={updated} />);
   }

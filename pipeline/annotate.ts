@@ -36,7 +36,7 @@ function nearestAmenityM(idx: AmenityIndex, lon: number, lat: number, kind: Amen
   return Math.round((distance(lon, lat, p.lon, p.lat) * 1000) / 10) * 10;
 }
 
-type Annotation = Pick<SpotProps, 'zone' | 'zoneName' | 'zoneSource' | 'nearNoTake' | 'parkingM' | 'toiletsM'>;
+type Annotation = Pick<SpotProps, 'zone' | 'zoneName' | 'zoneSource' | 'nearNoTake' | 'nearNoTakeSource' | 'parkingM' | 'toiletsM'>;
 
 /** Zone status (worst zone the point sits in), a nearby no-take warning, and walking distance to parking and toilets. */
 export function annotateSpot([lon, lat]: [number, number], zones: ZoneIndex, amenities: AmenityIndex): Annotation {
@@ -45,15 +45,15 @@ export function annotateSpot([lon, lat]: [number, number], zones: ZoneIndex, ame
 
   let zone: ZoneStatus = 'none';
   let inside: ZoneFeature | undefined;
-  let nearNoTake: string | undefined;
+  let near: ZoneFeature | undefined;
   for (const z of candidates) {
     if (booleanPointInPolygon(pt, z)) {
       if (worstZone(zone, z.properties.status) !== zone) {
         zone = z.properties.status;
         inside = z;
       }
-    } else if (z.properties.status === 'no-take' && !nearNoTake) {
-      if (Math.abs(pointToPolygonDistance(pt, z, { units: 'meters' })) <= NEAR_M) nearNoTake = z.properties.name;
+    } else if (z.properties.status === 'no-take' && !near) {
+      if (Math.abs(pointToPolygonDistance(pt, z, { units: 'meters' })) <= NEAR_M) near = z;
     }
   }
 
@@ -62,7 +62,10 @@ export function annotateSpot([lon, lat]: [number, number], zones: ZoneIndex, ame
     out.zoneName = inside.properties.name;
     out.zoneSource = inside.properties.source;
   }
-  if (nearNoTake && zone !== 'no-take') out.nearNoTake = nearNoTake;
+  if (near && zone !== 'no-take') {
+    out.nearNoTake = near.properties.name;
+    out.nearNoTakeSource = near.properties.source;
+  }
   const parkingM = nearestAmenityM(amenities, lon, lat, 'parking');
   const toiletsM = nearestAmenityM(amenities, lon, lat, 'toilets');
   if (parkingM !== undefined) out.parkingM = parkingM;

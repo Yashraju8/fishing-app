@@ -56,3 +56,10 @@ it('a checked point shows its title and zone', () => {
   expect(screen.getByRole('heading', { name: 'Selected point' })).toBeInTheDocument();
   expect(screen.getByRole('alert')).toHaveTextContent('Shiprock Aquatic Reserve');
 });
+
+it('near no-take banner outside NSW does not link to NSW rules', () => {
+  render(<SpotSheet place={spot({ nearNoTake: 'Moreton Bay', nearNoTakeSource: 'capad' })} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByText(/Close to a no-take area \(Moreton Bay\)/)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Official NSW rules' })).toBeNull();
+  expect(screen.getByText('From national data. Confirm on your state fisheries website.')).toBeInTheDocument();
+});

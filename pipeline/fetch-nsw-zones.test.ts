@@ -4,7 +4,7 @@ const F = { type: 'Feature', geometry: null, properties: {} };
 
 it('pages until a short page', async () => {
   const pages = [1000, 1000, 37];
-  const fetchMock = vi.fn(async () => ({
+  const fetchMock = vi.fn(async (_url: string) => ({
     ok: true, status: 200,
     json: async () => ({ type: 'FeatureCollection', features: Array(pages.shift()).fill(F) }),
   }));

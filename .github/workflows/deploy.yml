@@ -3,10 +3,7 @@ name: Deploy app
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-  workflow_run:
-    workflows: ["Build map data"]
-    types: [completed]
+  workflow_dispatch:   # also started by the monthly "Build map data" job
 
 permissions:
   contents: read

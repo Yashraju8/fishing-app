@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[151.129, -34.071], [151.131, -34.071], [151.131, -34.07154], [151.129, -34.07154], [151.129, -34.071]]]}, "properties": {"name": "Shiprock Aquatic Reserve", "status": "no-take", "zoneType": "Aquatic Reserve (Sanctuary) (IUCN II)", "source": "nsw-dpi"}}]}

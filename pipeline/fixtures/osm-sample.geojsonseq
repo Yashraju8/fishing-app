@@ -1,0 +1,5 @@
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [151.13, -34.0713]}, "properties": {"@type": "node", "@id": 1001, "man_made": "pier", "name": "Shiprock jetty"}}
+{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[151.1299, -34.07028], [151.1301, -34.07028]]}, "properties": {"@type": "way", "@id": 2002, "man_made": "pier", "name": "Lilli Pilli wharf"}}
+{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[151.15, -34.08], [151.1503, -34.08]]}, "properties": {"@type": "way", "@id": 2003, "man_made": "pier"}}
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [151.13, -34.0692]}, "properties": {"@type": "node", "@id": 1004, "amenity": "parking"}}
+{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[151.14, -34.09], [151.141, -34.09], [151.141, -34.091], [151.14, -34.091], [151.14, -34.09]]]}, "properties": {"@type": "way", "@id": 2005, "natural": "water", "water": "pond"}}

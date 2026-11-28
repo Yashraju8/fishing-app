@@ -13,3 +13,6 @@ it('credit falls back to the credit line, then to unknown', () => {
   expect(creditOf({ Credit: { value: '<span>Own work</span>' }, LicenseShortName: { value: 'CC0' } }).credit).toBe('Own work');
   expect(creditOf({ LicenseShortName: { value: 'CC0' } }).credit).toBe('Unknown author');
 });
+it('credit drops a wiki "User:" prefix', () => {
+  expect(creditOf({ Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Famartin">User:Famartin</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } }).credit).toBe('Famartin');
+});

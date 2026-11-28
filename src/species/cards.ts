@@ -4,6 +4,8 @@
 // Kit terms used here: 3–4 kg main line, 5 kg leader, size 1/0 circle hook,
 // size 8 long-shank hook, #00 and #2 ball sinkers, split shot, swivels, pencil floats.
 
+import type { BaitKey } from '../photos/baits';
+
 export interface Card {
   key: string;
   looksLike: string;
@@ -12,6 +14,8 @@ export interface Card {
   bestMonths: number[];
   bestTides: string;
   whereItHolds: string;
+  /** Bait photos to show, main bait first. */
+  baits: BaitKey[];
   bait: { bait: string; hook: string; sinker: string; leader: string; rigSteps: string[] };
   lure: { lure: string; how: string };
   sources: { title: string; url: string }[];
@@ -73,6 +77,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Caught on any tide. Moving water beats slack water, and dawn, dusk and after dark are good times.',
     whereItHolds: 'Close to structure: jetty and wharf pylons, oyster racks, rock walls, moored boats and snags.',
+    baits: ['prawn', 'nipper', 'worm', 'fishstrip'],
     bait: {
       bait: 'Fresh peeled prawn, live nippers (yabbies), worms or a strip of fresh mullet.',
       hook: 'Size 1/0 circle hook (kit).',
@@ -99,6 +104,7 @@ export const CARDS: Card[] = [
     bestMonths: OCT_TO_MAY,
     bestTides: 'Many anglers do best on the last of the run-out tide and the start of the run-in.',
     whereItHolds: 'Lying on sand, mud or weed beds. Fish drop-offs, channel edges and the edges of weed beds.',
+    baits: ['whitebait', 'prawn', 'livebait'],
     bait: {
       bait: 'Whitebait, fresh prawns or a live poddy mullet.',
       hook: 'Size 1/0 circle hook (kit). Bigger baits suit a 2/0–4/0 circle (extra gear).',
@@ -127,6 +133,7 @@ export const CARDS: Card[] = [
     bestMonths: [10, 11, 12, 1, 2, 3, 4],
     bestTides: 'The rising tide, as whiting move up onto the shallow sand flats to feed.',
     whereItHolds: 'Shallow sand flats and channel edges, often in water under 2 m deep. Look for yabby holes in the sand.',
+    baits: ['nipper', 'worm', 'prawn'],
     bait: {
       bait: 'Live nippers (yabbies) or marine worms. Fresh peeled prawn also works.',
       hook: 'Size 8 long-shank hook (kit). The 1/0 circle hook also works with nippers.',
@@ -155,6 +162,7 @@ export const CARDS: Card[] = [
     bestMonths: [11, 12, 1, 2, 3, 4],
     bestTides: 'Dawn and dusk, especially around a tide change. Diving birds often mean tailor are feeding below.',
     whereItHolds: 'Moving water near bait schools: channel edges, points, river mouths, wharves and rock walls.',
+    baits: ['pilchard', 'whitebait'],
     bait: {
       bait: 'Half a pilchard or a whole whitebait, fished with no sinker.',
       hook: 'Size 1/0 circle hook (kit). Whole pilchards need ganged 3/0–4/0 hooks (extra gear).',
@@ -182,6 +190,7 @@ export const CARDS: Card[] = [
     bestMonths: [5, 6, 7, 8, 9],
     bestTides: 'A steady run of current in clear water. They are caught year round, but winter is the peak.',
     whereItHolds: 'Rock walls, jetty pylons and rocky shores with green weed growing on them.',
+    baits: ['weed'],
     bait: {
       bait: 'Green weed or cabbage weed from rocks near where you fish. Don’t collect it inside an aquatic reserve.',
       hook: 'Size 8 long-shank hook (kit). A size 6–8 sneck hook is the classic (extra gear).',
@@ -210,6 +219,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'A moving tide. Trevally respond well to berley.',
     whereItHolds: 'Drop-offs, flats and weed beds, often in schools near wharves.',
+    baits: ['prawn', 'nipper', 'worm'],
     bait: {
       bait: 'Fresh peeled prawn, live nippers or squirt worms.',
       hook: 'Size 1/0 circle hook (kit).',
@@ -235,6 +245,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Dawn, dusk and after dark, on a moving tide. Berley helps bring them in.',
     whereItHolds: 'Deeper water near rocky reef, wharves and channel edges in the lower estuary.',
+    baits: ['pilchard', 'squidstrip', 'fishstrip'],
     bait: {
       bait: 'Pilchard pieces, fresh squid or strips of fresh mullet.',
       hook: 'Size 1/0 circle hook (kit). Bigger baits suit a 2/0–5/0 circle (extra gear).',
@@ -262,6 +273,7 @@ export const CARDS: Card[] = [
     bestMonths: OCT_TO_MAY,
     bestTides: 'Around the tide changes, especially at dawn, dusk and night.',
     whereItHolds: 'Deep holes, bridges, river and creek mouths, and deep edges.',
+    baits: ['squidstrip', 'livebait'],
     bait: {
       bait: 'Fresh squid, or a live yellowtail or mullet.',
       hook: 'Extra gear: 4/0–6/0 circle hook. The kit hooks are too small.',
@@ -290,6 +302,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Same as bream: any tide, with moving water better than slack.',
     whereItHolds: 'Weed beds, rocky edges and wharves in the lower estuary, often mixed in with bream.',
+    baits: ['prawn', 'worm', 'bread'],
     bait: {
       bait: 'Small pieces of peeled prawn, worms or bread. Tarwhine have small mouths, so keep baits small.',
       hook: 'Size 8 long-shank hook (kit).',
@@ -315,6 +328,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Any tide. They feed around pylons all day.',
     whereItHolds: 'Around wharf and jetty pylons, and near seagrass beds.',
+    baits: ['prawn', 'squidstrip'],
     bait: {
       bait: 'Small pieces of peeled prawn or squid.',
       hook: 'Size 8 long-shank hook (kit). The long shank resists their sharp teeth.',
@@ -342,6 +356,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'An incoming tide is often best. Night fishing near jetty lights can be good too.',
     whereItHolds: 'Near the surface over weed and seagrass by day, and near the surface at night.',
+    baits: ['bread', 'prawn'],
     bait: {
       bait: 'Bread dough: white bread with the crust removed, squeezed into a sticky ball. Tiny bits of prawn also work.',
       hook: 'Size 8 long-shank hook (kit). A size 10–12 hook catches more (extra gear).',
@@ -370,6 +385,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Any tide. Calm water and steady bread berley bring them close.',
     whereItHolds: 'All through estuaries: wharves, boat ramps, creek mouths and shallow edges.',
+    baits: ['bread'],
     bait: {
       bait: 'Bread dough or a small piece of crust, fished near the surface.',
       hook: 'Size 8 long-shank hook (kit).',
@@ -399,6 +415,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Any tide. Schools gather at wharves, often towards evening.',
     whereItHolds: 'In schools around deep wharves, jetties and moored boats.',
+    baits: ['prawn', 'squidstrip', 'pilchard'],
     bait: {
       bait: 'Tiny pieces of prawn, squid or pilchard.',
       hook: 'Size 8 long-shank hook (kit).',
@@ -427,6 +444,7 @@ export const CARDS: Card[] = [
     bestMonths: ALL_YEAR,
     bestTides: 'Dawn, dusk and night are best, especially around high tide.',
     whereItHolds: 'Over weed and seagrass beds, along rocky edges, and under jetty lights at night.',
+    baits: ['whitebait', 'pilchard'],
     bait: {
       bait: 'A whole whitebait or small pilchard on a squid skewer, under a float.',
       hook: 'Extra gear: squid skewer, a spike with rings of fine prongs (about $5).',
@@ -454,6 +472,7 @@ export const CARDS: Card[] = [
     bestMonths: [11, 12, 1, 2, 3, 4],
     bestTides: 'Best in the warm months, on any tide. Set nets near seagrass and check them often.',
     whereItHolds: 'Sand and seagrass beds in bays and estuaries, and next to weed beds or mangroves.',
+    baits: ['frames', 'pilchard'],
     bait: {
       bait: 'Fish frames, pilchards or chicken necks tied firmly into the net.',
       hook: 'Extra gear: hoop net or witch’s hat (about $15–30). Up to 4 per person.',

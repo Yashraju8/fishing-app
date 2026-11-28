@@ -19,7 +19,7 @@ const stripHtml = (v: string | undefined) => (v ?? '').replace(/<[^>]*>/g, ' ').
 
 export function creditOf(meta: Meta): { credit: string; licence: string } {
   const credit = stripHtml(meta.Artist?.value) || stripHtml(meta.Credit?.value) || 'Unknown author';
-  return { credit: credit.slice(0, 120), licence: stripHtml(meta.LicenseShortName?.value) };
+  return { credit: credit.replace(/^User:/, '').slice(0, 120), licence: stripHtml(meta.LicenseShortName?.value) };
 }
 
 /** Commons search terms per subject: scientific name first, then a plain-words fallback. */

@@ -12,6 +12,8 @@ export default defineConfig({
       workbox: {
         // Map data (PMTiles range requests) and Open-Meteo aren't cached here: saved conditions cover them.
         globIgnores: ['**/data/**'],
+        // Fish and bait photos are bundled and precached so cards work offline (about 1 MB).
+        globPatterns: ['**/*.{js,css,html}', 'photos/*.webp'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/tiles\.openfreemap\.org\//,

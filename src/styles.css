@@ -71,3 +71,6 @@ button.fish-name { border: 0; background: transparent; color: #0077b6; padding: 
 .card img { width: 100%; border-radius: 10px; }
 .card figcaption { font-size: 12px; opacity: .7; }
 .sources { padding-left: 18px; font-size: 14px; }
+.eat-red { background: #d7263d; color: #fff; }
+.eat-red a { color: #fff; }
+.serves { margin: 4px 0; padding-left: 18px; font-size: 14px; }

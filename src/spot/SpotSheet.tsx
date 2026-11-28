@@ -5,7 +5,9 @@ import { saveRecent } from '../offline/recent';
 import { useOnline } from '../offline/useOnline';
 import { SPOT_LABEL } from '../shared/labels';
 import type { SelectedPlace } from '../shared/types';
+import { eatingAdvice } from '../zones/eatingAdvice';
 import { ConditionsPanel } from './ConditionsPanel';
+import { EatingBanner } from './EatingBanner';
 import { FishRecorded } from './FishRecorded';
 import { ZoneBanner } from './ZoneBanner';
 
@@ -72,6 +74,9 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
   } else if (place.zone) {
     banners.push(<ZoneBanner key="in" status={place.zone.status} name={place.zone.name} source={place.zone.source} updated={updated} />);
   }
+  // Eating advice covers estuary waters, not separate lakes and dams.
+  const eat = place.kind === 'spot' && place.spot.type === 'lake' ? null : eatingAdvice(place.lat, place.lon);
+  if (eat) banners.push(<EatingBanner key="eat" area={eat} />);
 
   let access: string | null = null;
   if (place.kind === 'spot') {

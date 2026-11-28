@@ -2,7 +2,7 @@
 
 Phase 3 (pictures and graphs): 31 licensed photos for fish and baits, a dark theme, a redesigned spot page
 (fish photo cards, baits, next 24 hours charts) and a Forecast sheet with Weather and Good times tabs.
-Merged to main and deployed on 28 Nov 2026; the run is listed below once it's green.
+Deployed 28 Nov 2026 from main @ 9817547 (deploy run 46141780871, green).
 
 Checks on Yash's iPhone (results pending). The six Phase 2 checks in `phase-2.md` are done in the same session.
 

@@ -30,7 +30,7 @@ const FISH: Record<string, string[]> = {
   tailor: ['Pomatomus saltatrix'],
   luderick: ['Girella tricuspidata'],
   strev: ['Pseudocaranx georgianus', 'Pseudocaranx dentex'],
-  snapper: ['Chrysophrys auratus', 'Pagrus auratus'],
+  snapper: ['Pagrus auratus', 'Chrysophrys auratus fish', 'Australasian snapper'],
   mulloway: ['Argyrosomus japonicus'],
   tarwhine: ['Rhabdosargus sarba'],
   ljacket: ['Meuschenia trachylepis', 'Meuschenia freycineti', 'Monacanthus chinensis'],
@@ -41,23 +41,23 @@ const FISH: Record<string, string[]> = {
   bscrab: ['Portunus armatus', 'Portunus pelagicus'],
   salmon: ['Arripis trutta'],
   king: ['Seriola lalandi'],
-  twhiting: ['Sillago maculata'],
-  bsflat: ['Platycephalus caeruleopunctatus'],
+  twhiting: ['trumpeter whiting', 'Sillago maculata fish', 'Sillago maculata'],
+  bsflat: ['bluespotted flathead', 'Platycephalus caeruleopunctatus'],
   flounder: ['Pseudorhombus arsius', 'Pseudorhombus jenynsii'],
-  drummer: ['Girella elevata'],
+  drummer: ['rock blackfish', 'Girella elevata'],
 };
 const BAIT: Record<string, string[]> = {
-  prawn: ['raw prawns', 'prawns seafood'],
+  prawn: ['Penaeus plebejus', 'Melicertus plebejus', 'Metapenaeus macleayi', 'raw prawns'],
   nipper: ['Trypaea australiensis', 'ghost shrimp Callianassidae'],
   worm: ['beach worm Australonuphis', 'bloodworm bait', 'polychaete worm'],
   pilchard: ['Sardinops sagax', 'pilchards'],
-  whitebait: ['whitebait fish', 'whitebait'],
+  whitebait: ['Hyperlophus vittatus', 'sandy sprat', 'whitebait fish'],
   squidstrip: ['raw squid', 'squid tubes'],
   fishstrip: ['raw fish fillet', 'fish fillet'],
   bread: ['white bread slice', 'white bread'],
   weed: ['Ulva intestinalis', 'Enteromorpha'],
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
-  frames: ['fish carcass', 'fish frame skeleton'],
+  frames: ['fish frame', 'fish head bones', 'fish heads'],
 };
 
 interface Candidate { n: number; title: string; sourceUrl: string; credit: string; licence: string; width: number; height: number }
@@ -80,7 +80,9 @@ async function main() {
   const out = join('probe-out', 'photos');
   mkdirSync(out, { recursive: true });
   const all: Record<string, Candidate[]> = {};
+  const only = process.argv.slice(2); // optional: just these subjects
   for (const [key, terms] of Object.entries({ ...FISH, ...BAIT })) {
+    if (only.length && !only.includes(key)) continue;
     const picked: Candidate[] = [];
     const seen = new Set<string>();
     for (const term of terms) {

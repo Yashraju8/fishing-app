@@ -1,5 +1,5 @@
 import { SPECIES } from './catalogue';
-import { LIMITS_CHECKED, limitText, NSW_LIMITS, NSW_LIMITS_URL } from './limits';
+import { LIMITS_CHECKED, limitsStale, limitText, NSW_LIMITS, NSW_LIMITS_URL } from './limits';
 
 it('every card species has a limit entry', () => {
   for (const s of SPECIES.filter(s => s.hasCard)) expect(NSW_LIMITS.find(l => l.key === s.key), s.key).toBeDefined();
@@ -12,4 +12,18 @@ it('limitText shows length, bag and shared group', () => {
 });
 it('limitText shows a slot limit and possession limit', () => {
   expect(limitText({ key: 'x', legalLengthCm: 36, maxLengthCm: 70, dailyBag: 5, possession: 10 })).toBe('Legal length 36–70 cm · Bag 5 · 10 in possession');
+});
+
+it('limits go stale 6 months after the check date', () => {
+  expect(limitsStale(new Date('2027-05-01'), '2026-11-28')).toBe(false);
+  expect(limitsStale(new Date('2027-06-01'), '2026-11-28')).toBe(true);
+});
+it('bream and tarwhine share one bag', () => {
+  const b = NSW_LIMITS.find(l => l.key === 'ybream')!, t = NSW_LIMITS.find(l => l.key === 'tarwhine')!;
+  expect(b.sharedGroup).toBe(t.sharedGroup);
+  expect(b).toMatchObject({ legalLengthCm: 25, dailyBag: 10, possession: 20 });
+  expect(t).toMatchObject({ legalLengthCm: 20, dailyBag: 10, possession: 20 });
+});
+it('dusky flathead has a 36–70 cm slot', () => {
+  expect(NSW_LIMITS.find(l => l.key === 'dflat')).toMatchObject({ legalLengthCm: 36, maxLengthCm: 70, dailyBag: 5, possession: 10 });
 });

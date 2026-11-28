@@ -25,8 +25,10 @@ export function windowLabel(w: Window, tl: Timeline): string {
   return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${range}`;
 }
 
-function GoodChart({ c, tl, name, scores, windows, selected, onSelect, height = 120 }: {
+function GoodChart({ c, tl, name, scores, windows, selected, onSelect, height = 120, compact = false }: {
   c: Conditions; tl: Timeline; name: string; scores: number[]; windows: Window[]; selected?: number; onSelect?(i: number): void; height?: number;
+  /** Narrow columns: no % labels on the bars. */
+  compact?: boolean;
 }) {
   const summary = windows.length
     ? `Best: ${windows.map(w => `${windowLabel(w, tl)} (${w.why})`).join(', ')}.`
@@ -38,8 +40,8 @@ function GoodChart({ c, tl, name, scores, windows, selected, onSelect, height = 
         const b = band(v);
         return (
           <g key={i}>
-            <rect data-band={b} x={i * tl.colW + 5} y={y(v)} width={tl.colW - 10} height={y(0) - y(v)} rx={3} fill={BAND_FILL[b]} />
-            {b === 'good' && <text x={colX(tl, i)} y={y(v) - 4} textAnchor="middle" fill="#c7f9e6" fontSize={10.5} fontWeight={700}>{`${v}%`}</text>}
+            <rect data-band={b} x={i * tl.colW + (compact ? 1.5 : 5)} y={y(v)} width={tl.colW - (compact ? 3 : 10)} height={y(0) - y(v)} rx={3} fill={BAND_FILL[b]} />
+            {b === 'good' && !compact && <text x={colX(tl, i)} y={y(v) - 4} textAnchor="middle" fill="#c7f9e6" fontSize={10.5} fontWeight={700}>{`${v}%`}</text>}
           </g>
         );
       })}

@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { formatTime } from '../conditions/format';
+import { distanceKm } from '../conditions/openMeteo';
+import { decodeFish } from '../shared/fish';
+import { cardByKey } from '../species/cards';
 import type { Conditions } from '../conditions/types';
 import { saveRecent } from '../offline/recent';
 import { useOnline } from '../offline/useOnline';
 import { SPOT_LABEL } from '../shared/labels';
 import type { SelectedPlace } from '../shared/types';
 import { eatingAdvice } from '../zones/eatingAdvice';
-import { ConditionsPanel } from './ConditionsPanel';
 import { EatingBanner } from './EatingBanner';
 import { FishRecorded } from './FishRecorded';
+import { BaitCarousel } from './BaitCarousel';
+import { Next24 } from './Next24';
 import { ZoneBanner } from './ZoneBanner';
 
 export interface SpotSheetProps {
@@ -17,6 +21,12 @@ export interface SpotSheetProps {
   saved?: { conditions: Conditions; savedAt: number };
   updated?: string;
   onOpenCard?(key: string): void;
+  /** Where the phone is, for "2.1 km away". */
+  you?: { lat: number; lon: number };
+  onOpenForecast?(c: Conditions, fishKeys: string[]): void;
+  onOpenGuides?(): void;
+  /** Unix seconds; tests pin it. */
+  now?: number;
   onClose(): void;
 }
 
@@ -35,7 +45,12 @@ function savedLabel(savedAtMs: number, offset: number): string {
 
 const noop = () => {};
 
-export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = noop, onClose }: SpotSheetProps) {
+function away(km: number): string {
+  if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m away`;
+  return km < 10 ? `${km.toFixed(1)} km away` : `${Math.round(km)} km away`;
+}
+
+export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = noop, you, onOpenForecast = noop, onOpenGuides = noop, now, onClose }: SpotSheetProps) {
   const online = useOnline();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
 
@@ -65,6 +80,7 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
     title = 'Selected point';
     subtitle = coords(place.lat, place.lon);
   }
+  if (you) subtitle += ` · ${away(distanceKm(you.lat, you.lon, place.lat, place.lon))}`;
 
   const banners: ReactElement[] = [];
   if (place.kind === 'spot') {
@@ -90,9 +106,16 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
   const near = place.kind === 'point' ? place.nearSpot : null;
   const fish = place.kind === 'spot' ? place.spot.fish : near?.fish;
   const fishFrom = near ? `From the nearest spot, ${near.name || SPOT_LABEL[near.type] || 'a fishing spot'}` : undefined;
+  const fishKeys = decodeFish(fish).map(f => f.key).filter(k => cardByKey[k]);
+  const showSaved = load.state !== 'ok' && saved && (load.state === 'error' || !online);
+  const shown = load.state === 'ok' ? load.c : showSaved ? saved.conditions : null;
+  const nowS = now ?? Math.floor(Date.now() / 1000);
+  const month = new Date((nowS + (shown?.utcOffsetSec ?? 36_000)) * 1000).getUTCMonth() + 1;
+  const openForecast = () => shown && onOpenForecast(shown, fishKeys);
 
   return (
-    <aside className="sheet" aria-label={title}>
+    <aside className="sheet spot-sheet" aria-label={title}>
+      <div className="grab" aria-hidden="true" />
       <header className="sheet-head">
         <div>
           <h2>{title}</h2>
@@ -101,23 +124,24 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
         <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body">
+        <div className="btns">
+          <button type="button" className="primary" disabled={!shown} onClick={openForecast}>Forecast</button>
+          <a className="btn" href={`https://maps.apple.com/?daddr=${place.lat},${place.lon}&dirflg=d`} target="_blank" rel="noreferrer">Directions</a>
+          <button type="button" onClick={onOpenGuides}>Fish guides</button>
+        </div>
         {banners}
         {access && <p className="access">{access}</p>}
-        <FishRecorded fish={fish} from={fishFrom} onOpenCard={onOpenCard} />
-        {load.state === 'loading' && !(saved && !online) && <p className="note">Loading conditions…</p>}
-        {load.state !== 'ok' && saved && (load.state === 'error' || !online) && (
-          <>
-            <p className="saved-label">{savedLabel(saved.savedAt, saved.conditions.utcOffsetSec)}</p>
-            <ConditionsPanel c={saved.conditions} />
-          </>
-        )}
+        <FishRecorded fish={fish} from={fishFrom} month={month} onOpenCard={onOpenCard} />
+        <BaitCarousel fishKeys={fishKeys} />
+        {load.state === 'loading' && !(saved && !online) && <p className="note pad">Loading conditions…</p>}
+        {showSaved && <p className="saved-label">{savedLabel(saved.savedAt, saved.conditions.utcOffsetSec)}</p>}
         {load.state === 'error' && !saved && (
           <div className="error">
             <p>Couldn't load conditions. Check your signal and try again.</p>
             <button type="button" onClick={fetchIt}>Retry</button>
           </div>
         )}
-        {load.state === 'ok' && <ConditionsPanel c={load.c} />}
+        {shown && <Next24 c={shown} fishKeys={fishKeys} now={now} onOpenForecast={openForecast} />}
       </div>
     </aside>
   );

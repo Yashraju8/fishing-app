@@ -13,6 +13,8 @@ import { useOnline } from './offline/useOnline';
 import { fetchMeta, readCachedMeta } from './offline/meta';
 import { CardScreen } from './species/CardScreen';
 import { StartScreen } from './start/StartScreen';
+import { ForecastSheet } from './forecast/ForecastSheet';
+import type { Conditions } from './conditions/types';
 
 const loadConditions = (lat: number, lon: number) => fetchConditions(lat, lon);
 
@@ -22,7 +24,9 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedPlace | null>(null);
   const [updated, setUpdated] = useState<string | undefined>(() => readCachedMeta()?.builtAt);
   const [card, setCard] = useState<string | null>(null);
-  const [startOpen, setStartOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState<false | 'top' | 'guides'>(false);
+  const [you, setYou] = useState<{ lat: number; lon: number } | undefined>();
+  const [forecast, setForecast] = useState<{ c: Conditions; fishKeys: string[] } | null>(null);
 
   useEffect(() => {
     fetchMeta().then(m => m?.builtAt && setUpdated(m.builtAt));
@@ -34,6 +38,7 @@ export default function App() {
   const onReady = useCallback((map: MlMap) => {
     initialView(browserPosition).then(v => {
       map.jumpTo({ center: [v.lon, v.lat], zoom: v.zoom });
+      if (!v.message) setYou({ lat: v.lat, lon: v.lon });
       if (v.message) {
         setToast(v.message);
         setTimeout(() => setToast(null), 4000);
@@ -51,7 +56,7 @@ export default function App() {
       />
       {toast && <div className="toast" role="status">{toast}</div>}
       <button type="button" className="recent-button" onClick={() => { setSelected(null); setStartOpen(false); setRecentOpen(loadRecent()); }}>Recent</button>
-      <button type="button" className="start-button" onClick={() => { setRecentOpen(null); setStartOpen(true); }}>Getting started</button>
+      <button type="button" className="start-button" onClick={() => { setRecentOpen(null); setStartOpen('top'); }}>Getting started</button>
       {!online && <div className="offline" role="status">No signal. Showing saved info.</div>}
       {recentOpen && !selected && (
         <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
@@ -64,10 +69,16 @@ export default function App() {
           saved={findSaved(selected)}
           updated={updated}
           onOpenCard={setCard}
-          onClose={() => setSelected(null)}
+          you={you}
+          onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
+          onOpenGuides={() => setStartOpen('guides')}
+          onClose={() => { setSelected(null); setForecast(null); }}
         />
       )}
-      {startOpen && <StartScreen onOpenCard={setCard} onClose={() => setStartOpen(false)} />}
+      {forecast && selected && (
+        <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
+      )}
+      {startOpen && <StartScreen startAt={startOpen === 'guides' ? 'guides' : undefined} onOpenCard={setCard} onClose={() => setStartOpen(false)} />}
       {card && <CardScreen speciesKey={card} onClose={() => setCard(null)} />}
     </main>
   );

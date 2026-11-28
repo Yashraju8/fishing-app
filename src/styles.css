@@ -128,3 +128,29 @@ button.fish-name { border: 0; background: transparent; color: #0077b6; padding: 
 .windows { list-style: none; margin: 0 16px; padding: 0; }
 .windows li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
 .dim { color: var(--dim); }
+
+/* ---- Phase 3 spot page ---- */
+.grab { width: 44px; height: 5px; border-radius: 3px; background: #3a4a5c; margin: 8px auto 4px; }
+.pad { margin-left: 16px; margin-right: 16px; }
+.btns { display: flex; gap: 8px; margin: 4px 16px 12px; }
+.btns > * { flex: 1; padding: 12px 0; border-radius: 10px; border: 0; font: inherit; font-size: 15px; font-weight: 700; background: var(--card2); color: var(--text); text-align: center; text-decoration: none; }
+.btns .primary { background: #fff; color: var(--bg); }
+.btns .primary:disabled { opacity: 0.5; }
+.sec-title { font-size: 20px; font-weight: 700; margin: 24px 16px 8px; }
+.sec-row { display: flex; justify-content: space-between; align-items: baseline; margin-right: 16px; }
+.sec-row .sec-title { margin-right: 0; }
+.accent { color: var(--accent); font-weight: 600; font-size: 14px; }
+.carousel { display: flex; gap: 10px; overflow-x: auto; list-style: none; margin: 0; padding: 0 16px 4px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel > li { scroll-snap-align: start; }
+.fish-card { flex: none; width: 168px; background: var(--card); border-radius: 14px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.fish-card .fish-name { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 4px; }
+.fish-card small { color: var(--dim); font-size: 13px; }
+.fish-card .badge { align-self: flex-start; margin-left: 0; }
+.bait-card { flex: none; width: 128px; background: var(--card); border-radius: 14px; padding: 8px 8px 10px; font-size: 14px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+.bait-card .photo-card { height: 80px; }
+.mini-ruler { margin: 0 16px; padding: 0 12px; overflow: hidden; }
+.mini-card { background: var(--card); border-radius: 14px; margin: 8px 16px 0; padding: 10px 12px 8px; overflow: hidden; }
+.mini-card .chead { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.mini-card .chead span { color: var(--dim); font-weight: 500; font-size: 12px; text-align: right; }
+.mini-card .yax span { font-size: 10px; }

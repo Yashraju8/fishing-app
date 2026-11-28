@@ -22,3 +22,11 @@ it('fish guides open a card', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead' }));
   expect(open).toHaveBeenCalledWith('dflat');
 });
+
+it('can open at the fish guides', () => {
+  const scroll = vi.fn();
+  Element.prototype.scrollIntoView = scroll;
+  render(<StartScreen startAt="guides" onOpenCard={() => {}} onClose={() => {}} />);
+  expect(scroll).toHaveBeenCalled();
+  expect((scroll.mock.contexts[0] as HTMLElement).textContent).toBe('Fish guides');
+});

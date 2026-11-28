@@ -1,8 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cond48, T0 } from '../forecast/testing';
 import { SpotSheet } from './SpotSheet';
 import { cond, okConditions, spot } from './testing';
 
 const noop = () => {};
+// Conditions in the fixtures start at 8 am on 27 Nov 2026; the sheet reads the clock for "now".
+beforeEach(() => { vi.setSystemTime(new Date((1_795_726_800 + 1200) * 1000)); });
+afterEach(() => { vi.useRealTimers(); });
+
 
 it('no zone shows no banner and no "safe" wording', async () => {
   render(<SpotSheet place={spot({ zone: 'none' })} loadConditions={okConditions} onClose={noop} />);
@@ -32,15 +37,48 @@ it('shows the open-water distance when the sea point is far', async () => {
   expect(await screen.findByText('Tide and swell from open water 3.2 km away')).toBeInTheDocument();
   expect(screen.getByText('Modelled tide, not for navigation')).toBeInTheDocument();
 });
-it('shows tides, wind and bite times', async () => {
+it('next 24 hours shows tide, good times and wind/rain mini charts', async () => {
+  const onOpenForecast = vi.fn();
+  render(<SpotSheet place={spot({ fish: 'ybream.4095.388' })} loadConditions={async () => cond48()} onOpenForecast={onOpenForecast} now={T0 + 1200} onClose={noop} />);
+  expect(await screen.findByRole('heading', { name: 'Next 24 hours' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Tide' })).toBeInTheDocument();
+  expect(screen.getByText('High 12:18 pm · +0.65 m')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Good times for Yellowfin bream' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Wind and rain' })).toBeInTheDocument();
+  expect(screen.getByText('Rain 8–11 pm')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Full forecast' }));
+  expect(onOpenForecast).toHaveBeenCalledWith(expect.objectContaining({ hours: expect.any(Array) }), ['ybream']);
+});
+it('Forecast button opens the forecast once conditions load', async () => {
+  const onOpenForecast = vi.fn();
+  render(<SpotSheet place={spot({})} loadConditions={okConditions} onOpenForecast={onOpenForecast} onClose={noop} />);
+  const btn = screen.getByRole('button', { name: 'Forecast' });
+  expect(btn).toBeDisabled();
+  await waitFor(() => expect(btn).toBeEnabled());
+  fireEvent.click(btn);
+  expect(onOpenForecast).toHaveBeenCalledWith(expect.objectContaining({ fetchedAt: expect.any(Number) }), []);
+});
+it('header shows type and distance from you', () => {
+  render(<SpotSheet place={spot({})} you={{ lat: -34.0735, lon: 151.1758 }} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByText('Jetty / pier · 2.1 km away')).toBeInTheDocument();
+});
+it('no distance without your position', () => {
   render(<SpotSheet place={spot({})} loadConditions={okConditions} onClose={noop} />);
-  expect(await screen.findByText('High 1.62 m · 9:00 am')).toBeInTheDocument();
-  expect(screen.getByText('Now 18 km/h SSE, gusts 27')).toBeInTheDocument();
-  expect(screen.getByText('Swell 1.4 m SE @ 11 s')).toBeInTheDocument();
-  expect(screen.getByText('Sea 21.4 °C')).toBeInTheDocument();
-  expect(screen.getByText('Rain last 3 days 5 mm')).toBeInTheDocument();
-  expect(screen.getByText('Waxing gibbous · 78% lit')).toBeInTheDocument();
-  expect(screen.getByText(/^Major /)).toBeInTheDocument();
+  expect(screen.getByText('Jetty / pier')).toBeInTheDocument();
+});
+it('Directions opens Apple Maps', () => {
+  render(<SpotSheet place={spot({})} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=-34.0735,151.153&dirflg=d');
+});
+it('Fish guides button opens the guides', () => {
+  const onOpenGuides = vi.fn();
+  render(<SpotSheet place={spot({})} loadConditions={okConditions} onOpenGuides={onOpenGuides} onClose={noop} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Fish guides' }));
+  expect(onOpenGuides).toHaveBeenCalled();
+});
+it('baits show for the fish recorded here', () => {
+  render(<SpotSheet place={spot({ fish: 'dflat.4095.10|salmon.7.5' })} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByRole('heading', { name: 'Baits for Dusky flathead' })).toBeInTheDocument();
 });
 it('says when there is no sea data nearby', async () => {
   render(<SpotSheet place={spot({})} loadConditions={async () => cond({ seaPoint: null, tides: [] })} onClose={noop} />);
@@ -64,14 +102,9 @@ it('near no-take banner outside NSW does not link to NSW rules', () => {
   expect(screen.getByText('From national data. Confirm on your state fisheries website.')).toBeInTheDocument();
 });
 
-it('adds the day to tides that are not today, and explains the heights', async () => {
-  render(<SpotSheet place={spot({})} loadConditions={async () => cond({ tides: [
-    { time: 1_795_726_800 + 3600, heightM: 1.62, kind: 'high' },
-    { time: 1_795_726_800 + 25 * 3600, heightM: 1.6, kind: 'high' },
-  ] })} onClose={noop} />);
-  expect(await screen.findByText('High 1.60 m · Sat 9:00 am')).toBeInTheDocument();
-  expect(screen.getByText('High 1.62 m · 9:00 am')).toBeInTheDocument();
-  expect(screen.getByText('Heights are from average sea level, so they read lower than printed tide tables.')).toBeInTheDocument();
+it('explains the tide heights', async () => {
+  render(<SpotSheet place={spot({})} loadConditions={okConditions} onClose={noop} />);
+  expect(await screen.findByText('Heights are from average sea level, so they read lower than printed tide tables.')).toBeInTheDocument();
 });
 
 it('explains a tide time correction', async () => {

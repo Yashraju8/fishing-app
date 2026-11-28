@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { CARDS } from '../species/cards';
 import { speciesByKey } from '../species/catalogue';
 import { BASICS, LICENCE } from './basics';
@@ -6,8 +7,10 @@ import { KNOTS } from './knots';
 
 const price = ([lo, hi]: [number, number]) => (lo === 0 ? `Up to $${hi}` : `$${lo}–${hi}`);
 
-export function StartScreen({ onClose, onOpenCard }: { onClose(): void; onOpenCard?(key: string): void }) {
+export function StartScreen({ onClose, onOpenCard, startAt }: { onClose(): void; onOpenCard?(key: string): void; startAt?: 'guides' }) {
   const [lo, hi] = kitTotal();
+  const guides = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (startAt === 'guides') guides.current?.scrollIntoView?.({ block: 'start' }); }, [startAt]);
   return (
     <aside className="sheet start-sheet" aria-label="Getting started">
       <header className="sheet-head">
@@ -53,7 +56,7 @@ export function StartScreen({ onClose, onOpenCard }: { onClose(): void; onOpenCa
 
         {onOpenCard && (
           <>
-            <h3>Fish guides</h3>
+            <h3 ref={guides}>Fish guides</h3>
             <ul className="guides">
               {CARDS.map(c => (
                 <li key={c.key}><button type="button" onClick={() => onOpenCard(c.key)}>{speciesByKey[c.key].name}</button></li>

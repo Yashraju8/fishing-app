@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { CreditsScreen } from '../photos/CreditsScreen';
+import { Photo } from '../photos/Photo';
 import { CARDS } from '../species/cards';
 import { speciesByKey } from '../species/catalogue';
 import { BASICS, LICENCE } from './basics';
@@ -10,6 +12,7 @@ const price = ([lo, hi]: [number, number]) => (lo === 0 ? `Up to $${hi}` : `$${l
 export function StartScreen({ onClose, onOpenCard, startAt }: { onClose(): void; onOpenCard?(key: string): void; startAt?: 'guides' }) {
   const [lo, hi] = kitTotal();
   const guides = useRef<HTMLHeadingElement>(null);
+  const [credits, setCredits] = useState(false);
   useEffect(() => { if (startAt === 'guides') guides.current?.scrollIntoView?.({ block: 'start' }); }, [startAt]);
   return (
     <aside className="sheet start-sheet" aria-label="Getting started">
@@ -59,12 +62,20 @@ export function StartScreen({ onClose, onOpenCard, startAt }: { onClose(): void;
             <h3 ref={guides}>Fish guides</h3>
             <ul className="guides">
               {CARDS.map(c => (
-                <li key={c.key}><button type="button" onClick={() => onOpenCard(c.key)}>{speciesByKey[c.key].name}</button></li>
+                <li key={c.key}>
+                  <button type="button" aria-label={speciesByKey[c.key].name} onClick={() => onOpenCard(c.key)}>
+                    <Photo subject={c.key} name="" size="card" />
+                    <span>{speciesByKey[c.key].name}</span>
+                  </button>
+                </li>
               ))}
             </ul>
           </>
         )}
+
+        <button type="button" className="linklike accent credits-link" onClick={() => setCredits(true)}>Photo credits</button>
       </div>
+      {credits && <CreditsScreen onClose={() => setCredits(false)} />}
     </aside>
   );
 }

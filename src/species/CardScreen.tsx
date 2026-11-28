@@ -1,3 +1,6 @@
+import { baitByKey } from '../photos/baits';
+import { Photo } from '../photos/Photo';
+import { photoFor } from '../photos/photos';
 import { CARDS } from './cards';
 import { speciesByKey } from './catalogue';
 import { LIMITS_CHECKED, limitFor, limitsStale, limitText, NSW_LIMITS_URL } from './limits';
@@ -20,6 +23,7 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   if (!card || !species) return null;
   const checked = dayMonthYear(LIMITS_CHECKED);
   const allYear = card.bestMonths.length === 12;
+  const hero = photoFor(card.key);
 
   return (
     <aside className="sheet card-sheet" aria-label={species.name}>
@@ -28,12 +32,12 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
         <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body card">
-        {card.photo && (
-          <figure>
-            <img src={card.photo.src} alt={species.name} />
-            <figcaption>{card.photo.credit}, {card.photo.licence}</figcaption>
-          </figure>
-        )}
+        <figure className="hero">
+          <Photo subject={card.key} name={species.name} size="hero" />
+          {hero && (
+            <figcaption><a href={hero.sourceUrl} target="_blank" rel="noreferrer">{`Photo: ${hero.credit} · ${hero.licence}`}</a></figcaption>
+          )}
+        </figure>
         <p>{card.looksLike}</p>
         <p className="note">{card.lookalikes}</p>
 
@@ -55,6 +59,11 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
         <p>{card.whereItHolds}</p>
 
         <h3>Bait rig</h3>
+        <ul className="carousel bait-cards in-card">
+          {card.baits.map(b => (
+            <li key={b} className="bait-card"><Photo subject={b} name={baitByKey[b].name} size="card" /><span>{baitByKey[b].name}</span></li>
+          ))}
+        </ul>
         <dl className="rig">
           <dt>Bait</dt><dd>{card.bait.bait}</dd>
           <dt>Hook</dt><dd>{card.bait.hook}</dd>

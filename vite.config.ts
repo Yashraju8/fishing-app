@@ -31,8 +31,8 @@ export default defineConfig({
         name: 'Fishing Spots',
         short_name: 'Fishing',
         display: 'standalone',
-        background_color: '#0b2530',
-        theme_color: '#0b2530',
+        background_color: '#07111c',
+        theme_color: '#07111c',
         start_url: '/fishing-app/',
         scope: '/fishing-app/',
         icons: [

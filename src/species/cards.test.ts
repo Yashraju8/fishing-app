@@ -15,10 +15,6 @@ it('every card is complete', () => {
   }
 });
 
-it('photos carry credit and licence', () => {
-  for (const c of CARDS.filter(c => c.photo)) expect(c.photo!.credit && c.photo!.licence, c.key).toBeTruthy();
-});
-
 it('no card says safe or guaranteed', () => {
   expect(JSON.stringify(CARDS)).not.toMatch(/\bsafe\b|guarantee/i);
 });

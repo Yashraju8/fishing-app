@@ -30,3 +30,19 @@ it('can open at the fish guides', () => {
   expect(scroll).toHaveBeenCalled();
   expect((scroll.mock.contexts[0] as HTMLElement).textContent).toBe('Fish guides');
 });
+
+it('fish guides are photo tiles', () => {
+  render(<StartScreen onOpenCard={() => {}} onClose={() => {}} />);
+  const tile = screen.getByRole('button', { name: 'Yellowfin bream' });
+  expect(tile.querySelector('img')).not.toBeNull();
+});
+it('photo credits screen lists every photo with its licence', async () => {
+  render(<StartScreen onOpenCard={() => {}} onClose={() => {}} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Photo credits' }));
+  const list = screen.getByRole('list', { name: 'Photo credits' });
+  const credits = (await import('../photos/credits.json')).default as Record<string, { licence: string }>;
+  expect(list.querySelectorAll('li')).toHaveLength(Object.keys(credits).length);
+  expect(list).toHaveTextContent('Yellowfin bream');
+  expect(list).toHaveTextContent('Fish strips');
+  expect(list).toHaveTextContent('CC BY-SA 4.0');
+});

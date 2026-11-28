@@ -35,3 +35,15 @@ it('card shows a limit note when there is one', () => {
   render(<CardScreen speciesKey="dflat" now={fresh} onClose={() => {}} />);
   expect(screen.getByText('Release any dusky flathead over 70 cm.')).toBeInTheDocument();
 });
+
+// Phase 3: photos.
+it('card shows the hero photo with its credit and licence', () => {
+  render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
+  expect(screen.getByRole('img', { name: 'Yellowfin bream' })).toHaveAttribute('src', expect.stringContaining('photos/ybream.webp'));
+  const credit = screen.getByRole('link', { name: 'Photo: Mark McGrouther, Australian Museum · CC BY 3.0 au' });
+  expect(credit).toHaveAttribute('href', expect.stringMatching(/^https:\/\/commons\.wikimedia\.org\//));
+});
+it('bait rig shows the bait photos', () => {
+  render(<CardScreen speciesKey="dflat" now={fresh} onClose={() => {}} />);
+  for (const name of ['Whitebait', 'Peeled prawn', 'Live poddy mullet']) expect(screen.getByRole('img', { name })).toBeInTheDocument();
+});

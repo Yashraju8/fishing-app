@@ -11,7 +11,6 @@ export interface Card {
   key: string;
   looksLike: string;
   lookalikes: string;
-  photo?: { src: string; credit: string; licence: string };
   bestMonths: number[];
   bestTides: string;
   /** bestTides as structured values for the Good times charts. Only what the text above says. */

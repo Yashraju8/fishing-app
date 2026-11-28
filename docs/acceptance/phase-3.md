@@ -22,7 +22,7 @@ Calls I made where the plan was silent or didn't fit, with what it costs if a ca
 **Forecast data**
 - The forecast now runs 48 hours from the start of the current hour; "rain in the last 3 days" counts hours before that. *If wrong:* up to one hour of rain moves between the two.
 - Moon feeding times cover the whole 48 hours (3–4 major periods). *If wrong:* nothing visible.
-- Forecasts saved by Phase 2 aren't used offline any more (they lack the new values); reopening a spot online saves a new one. *If wrong:* old saved spots show "Loading" until reopened online.
+- Forecasts saved by Phase 2 aren't used offline any more (they lack the new values); reopening a spot online saves a new one. *If wrong:* offline, a spot saved before this update says "Couldn't load conditions" until it is reopened online.
 
 **Photos**
 - 31 photos from Wikimedia Commons, all CC0, CC BY, CC BY-SA or public domain, each checked by eye. A second search round replaced bad first results (skeletons, maps, New Zealand whitebait).

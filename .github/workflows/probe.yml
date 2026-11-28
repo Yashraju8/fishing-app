@@ -2,6 +2,10 @@ name: Probe ALA
 
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: Script and arguments to run
+        default: pipeline/probe-ala.ts
 
 permissions:
   contents: read
@@ -17,4 +21,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsx pipeline/probe-ala.ts
+      - run: npx tsx ${{ inputs.script }}

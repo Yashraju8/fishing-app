@@ -74,3 +74,13 @@ button.fish-name { border: 0; background: transparent; color: #0077b6; padding: 
 .eat-red { background: #d7263d; color: #fff; }
 .eat-red a { color: #fff; }
 .serves { margin: 4px 0; padding-left: 18px; font-size: 14px; }
+
+/* ---- Phase 3 charts ---- */
+.chart { position: relative; }
+.chart-scroll, .hour-strip { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chart-scroll::-webkit-scrollbar, .hour-strip::-webkit-scrollbar { display: none; }
+.chart svg, .hour-strip svg { display: block; }
+.chart svg text, .hour-strip svg text { font-family: inherit; }
+.yax { position: absolute; left: 0; top: 0; bottom: 0; width: 48px; pointer-events: none; }
+.yax span { position: absolute; left: 4px; font-size: 11px; color: #8fa1b5; background: #07111ccc; padding: 1px 4px; border-radius: 4px; white-space: nowrap; transform: translateY(-50%); }
+.hour-strip { border-bottom: 1px solid #2a3b50; }

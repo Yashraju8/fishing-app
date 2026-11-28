@@ -16,3 +16,12 @@ it('build-zones keeps NSW from DPI and other states from CAPAD', () => {
     ['Moreton Bay', 'capad', 'no-take'],
   ]);
 });
+
+it('build-spots adds the fish string', async () => {
+  const out = await runBuildSpots('pipeline/fixtures/osm-sample.geojsonseq', 'pipeline/fixtures/zones-sample.geojson', 'pipeline/fixtures/fish-sample.json');
+  expect(out.find(f => f.properties.id === 'w2002')!.properties.fish).toMatch(/^ybream\.\d+\.\d+/);
+});
+it('build-spots without a fish file adds no fish', async () => {
+  const out = await runBuildSpots('pipeline/fixtures/osm-sample.geojsonseq', 'pipeline/fixtures/zones-sample.geojson');
+  expect(out.every(f => f.properties.fish === undefined)).toBe(true);
+});

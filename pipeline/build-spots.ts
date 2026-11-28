@@ -4,7 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { area } from '@turf/turf';
 import type { Feature, Geometry, Point } from 'geojson';
 import type { SpotProps } from '../src/shared/types';
+import { encodeFish } from '../src/shared/fish';
 import { annotateSpot, buildAmenityIndex, buildZoneIndex, type AmenityPoint } from './annotate';
+import { fishForSpot, type Grid } from './fish-index';
 import { classifyOsm, isAmenity, type Tags } from './classify';
 import { representativePoint } from './geometry';
 
@@ -34,14 +36,21 @@ function areaOf(g: Geometry): number | undefined {
 }
 
 /** Two passes over an osmium GeoJSONSeq export: amenities first, then spots annotated with zones and amenities. */
-export async function runBuildSpots(osmPath: string, zonesPath: string): Promise<Feature<Point, SpotProps>[]> {
+export async function runBuildSpots(osmPath: string, zonesPath: string, fishPath?: string): Promise<Feature<Point, SpotProps>[]> {
   const out: Feature<Point, SpotProps>[] = [];
-  await buildSpots(osmPath, zonesPath, f => out.push(f));
+  await buildSpots(osmPath, zonesPath, f => out.push(f), fishPath);
   return out;
 }
 
-async function buildSpots(osmPath: string, zonesPath: string, emit: (f: Feature<Point, SpotProps>) => void) {
+function loadGrids(fishPath?: string): Record<string, Grid> {
+  if (!fishPath) return {};
+  const raw: Record<string, [string, number[]][]> = JSON.parse(readFileSync(fishPath, 'utf8'));
+  return Object.fromEntries(Object.entries(raw).map(([k, cells]) => [k, new Map(cells)]));
+}
+
+async function buildSpots(osmPath: string, zonesPath: string, emit: (f: Feature<Point, SpotProps>) => void, fishPath?: string) {
   const zones = buildZoneIndex(JSON.parse(readFileSync(zonesPath, 'utf8')).features);
+  const grids = loadGrids(fishPath);
   const amenityPoints: AmenityPoint[] = [];
   for await (const f of readSeq(osmPath)) {
     const kind = isAmenity(tagsOf(f));
@@ -59,15 +68,19 @@ async function buildSpots(osmPath: string, zonesPath: string, emit: (f: Feature<
     const coords = representativePoint(f.geometry);
     const props: SpotProps = { id: idOf(f), type, ...annotateSpot(coords, zones, amenities) };
     if (tags.name) props.name = tags.name;
+    const fish = fishForSpot(grids, coords[1], coords[0]);
+    if (fish.length) props.fish = encodeFish(fish);
     emit({ type: 'Feature', geometry: { type: 'Point', coordinates: coords }, properties: props });
   }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [osm, zones, outPath] = process.argv.slice(2);
+  const [osm, zones, fishOrOut, maybeOut] = process.argv.slice(2);
+  const fishPath = maybeOut ? fishOrOut : undefined;
+  const outPath = maybeOut ?? fishOrOut;
   const out = createWriteStream(outPath);
   let n = 0;
-  await buildSpots(osm, zones, f => { out.write(JSON.stringify(f) + '\n'); n++; });
+  await buildSpots(osm, zones, f => { out.write(JSON.stringify(f) + '\n'); n++; }, fishPath);
   out.end();
   console.log(`spots: ${n} → ${outPath}`);
 }

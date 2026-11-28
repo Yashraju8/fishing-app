@@ -13,6 +13,7 @@ export interface SpotProps {
   nearNoTakeSource?: ZoneSource;
   parkingM?: number;
   toiletsM?: number;
+  fish?: string; // encodeFish output: fish recorded within 3 km, top 10
 }
 
 export interface ZoneProps {

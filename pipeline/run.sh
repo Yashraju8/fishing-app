@@ -19,8 +19,11 @@ $TSX "$ROOT/pipeline/fetch-zones.ts" nsw nsw.geojson
 $TSX "$ROOT/pipeline/fetch-zones.ts" capad capad.geojson
 $TSX "$ROOT/pipeline/build-zones.ts" nsw.geojson capad.geojson zones.geojson
 
+echo "== Fish recorded (Atlas of Living Australia)"
+$TSX "$ROOT/pipeline/fetch-fish.ts" fish.json
+
 echo "== Spots"
-$TSX "$ROOT/pipeline/build-spots.ts" osm.geojsonseq zones.geojson spots.geojsonseq
+$TSX "$ROOT/pipeline/build-spots.ts" osm.geojsonseq zones.geojson fish.json spots.geojsonseq
 
 echo "== Sanity checks"
 SPOTS=$(wc -l < spots.geojsonseq)
@@ -31,6 +34,13 @@ node -e '
   const s = fc.features.find(f => f.properties.name === "Shiprock Aquatic Reserve");
   if (!s || s.properties.status !== "no-take") { console.error("Shiprock Aquatic Reserve missing or not no-take — refusing to publish"); process.exit(1); }
   console.log("zones:", fc.features.length, "· Shiprock no-take OK");
+'
+node -e '
+  const lines = require("fs").readFileSync("spots.geojsonseq", "utf8").trim().split("\n");
+  let best = null, bestD = Infinity;
+  for (const l of lines) { const f = JSON.parse(l); const [x, y] = f.geometry.coordinates; const d = (x - 151.153) ** 2 + (y + 34.0735) ** 2; if (d < bestD) { bestD = d; best = f; } }
+  if (!best || !/(^|\|)ybream\./.test(best.properties.fish || "")) { console.error("Spot near Lilli Pilli wharf has no bream records — refusing to publish", best && best.properties); process.exit(1); }
+  console.log("Lilli Pilli fish:", best.properties.fish);
 '
 
 echo "== Tiles"

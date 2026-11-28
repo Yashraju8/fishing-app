@@ -69,12 +69,13 @@ export function niceTicks(lo: number, hi: number, count: number): number[] {
   const raw = (hi - lo) / (count + 1);
   const mag = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw)!;
-  const unit = step / 2;
-  const centre = Math.round((lo + hi) / 2 / unit) * unit;
-  const ticks: number[] = [];
-  for (let j = 0; j < count; j++) {
+  const mid = (lo + hi) / 2;
+  const build = (centre: number) => Array.from({ length: count }, (_, j) => {
     const v = Math.round((centre + (j - (count - 1) / 2) * step) * 1e6) / 1e6;
-    if (v >= lo && v <= hi) ticks.push(v === 0 ? 0 : v);
-  }
+    return v === 0 ? 0 : v;
+  });
+  // Whole multiples of the step when they fit; otherwise half-step offsets (e.g. 1007, 1009, 1011).
+  const whole = build(Math.round(mid / step) * step);
+  const ticks = whole.every(v => v >= lo && v <= hi) ? whole : build(Math.round(mid / (step / 2)) * (step / 2)).filter(v => v >= lo && v <= hi);
   return ticks;
 }

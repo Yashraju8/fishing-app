@@ -43,3 +43,7 @@ it('hour labels use the spot clock', () => {
   expect(hourLabel(T0 + 4 * 3600, 39600)).toBe('12 pm');
   expect(hourLabel(T0 + 16 * 3600, 39600)).toBe('12 am');
 });
+it('niceTicks prefers whole steps when they fit', () => {
+  expect(niceTicks(0, 34, 3)).toEqual([10, 20, 30]);
+  expect(niceTicks(12, 26, 3)).toEqual([15, 20, 25]);
+});

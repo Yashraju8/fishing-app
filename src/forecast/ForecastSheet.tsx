@@ -1,0 +1,53 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Conditions } from '../conditions/types';
+import { ScrollSync } from '../charts/ScrollSync';
+import { colOf, makeTimeline, xOf } from '../charts/timeline';
+import { WeatherTab } from './WeatherTab';
+
+export type ForecastTab = 'weather' | 'good';
+
+interface Props {
+  c: Conditions;
+  /** Card fish recorded at the spot, in record order. */
+  fishKeys: string[];
+  initialTab?: ForecastTab;
+  onOpenCard(key: string): void;
+  onClose(): void;
+  now?: number;
+}
+
+export function ForecastSheet({ c, fishKeys, initialTab = 'weather', onOpenCard, onClose, now }: Props) {
+  const [tab, setTab] = useState<ForecastTab>(initialTab);
+  const tl = makeTimeline(c, undefined, now);
+  const nowI = Math.max(0, colOf(tl, tl.now));
+  const [selected, setSelected] = useState(nowI);
+  const body = useRef<HTMLDivElement>(null);
+
+  // Start every chart at "now", with an hour of context to its left.
+  useEffect(() => {
+    const x = Math.max(0, xOf(tl, tl.now) - tl.colW * 1.5);
+    body.current?.querySelectorAll<HTMLElement>('.chart-scroll, .hour-strip').forEach(el => { el.scrollLeft = x; });
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <aside className="sheet forecast-sheet" aria-label="Forecast">
+      <header className="sheet-head">
+        <button type="button" className="close round" aria-label="Close" onClick={onClose}>✕</button>
+        <h2>Forecast</h2>
+      </header>
+      <div className="tabs" role="tablist">
+        {(['weather', 'good'] as const).map(t => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+            {t === 'weather' ? 'Weather' : 'Good times'}
+          </button>
+        ))}
+      </div>
+      <div className="sheet-body" ref={body}>
+        <ScrollSync key={tab}>
+          {tab === 'weather' && <WeatherTab c={c} tl={tl} nowI={nowI} selected={selected} onSelect={setSelected} />}
+          {tab === 'good' && <div role="tabpanel" aria-label="Good times" data-fish={fishKeys.join(',')} data-open={String(!!onOpenCard)} />}
+        </ScrollSync>
+      </div>
+    </aside>
+  );
+}

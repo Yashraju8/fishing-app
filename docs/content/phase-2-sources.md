@@ -1,0 +1,25 @@
+# Phase 2 card sources
+
+Checked 28 Nov 2026. Each card lists its sources in `src/species/cards.ts`; this file says which source backs which part. "General" means common angling practice that several of the listed guides share.
+
+Kit terms every rig uses (Task 6): 2–4 kg spin outfit, 3–4 kg mono main line, 5 kg fluorocarbon leader, size 1/0 circle and size 8 long-shank hooks, #00 and #2 ball sinkers, split shot, swivels, pencil floats. Knots: uni knot and double uni knot (the two knots NSW DPI's Go Fishing guides teach).
+
+| Card | Looks like / lookalikes | Months | Tides / where | Bait rig | Lure |
+|---|---|---|---|---|---|
+| Yellowfin bream | DPI species page (yellow fins, tarwhine and black bream) | DPI Botany Bay and Wharves guides: year round | Wharves guide (structure); general | Botany Bay and Wharves guides: prawns, nippers, worms, fish strips; size 2–1/0 circle; unweighted or #00; pellet berley | Botany Bay guide: 1–2 g jighead, 3–8 cm wriggler, slow lift and drop |
+| Dusky flathead | DPI species page (black tail spot, head spines) | Botany Bay guide: Oct–May | Port Macquarie guide (last of run-out); DPI page (sand, mud, weed) | Botany Bay guide: whitebait, prawns, poddy mullet; 1/0–4/0 circle; running sinker; 5–10 kg leader | Botany Bay guide: 9–14 g jighead, 3/0, 6–10 cm paddle-tail; Port Macquarie: rip and drop, bites on the sink |
+| Sand whiting | DPI species page (plain yellowish sides, baits) | Lake Macquarie guide: Oct–Apr | Tackle Tactics (rising tide, yabby banks); DPI page | DPI page (nippers, worms, prawn); Port Macquarie guide (1–1/0 circle or long shank, running sinker, 1 m trace) | Port Macquarie guide: poppers and stickbaits over flats at high tide, brisk retrieve |
+| Tailor | DPI species page (jaw, colour, choppers, no lookalike) | Botany Bay guide: warmer months | Jarvis Walker (dawn and dusk); general | Jarvis Walker (pilchards, mono not wire); Lake Macquarie guide (6–8 kg leader, bite-offs) | Jarvis Walker: metal lures, fast retrieve |
+| Luderick | DPI species page (bands; zebra fish) | Seabreeze (winter peak); DPI guides say year round | DPI page (rocks, jetties) | Port Macquarie and Lake Macquarie guides: stem float, split shot, 6–8 sneck hook, green or cabbage weed; Seabreeze (10 cm strand) | Port Macquarie guide: artificial weed flies |
+| Silver trevally | DPI Trevallies page (plates, forked tail) | Botany Bay guide: year round | Botany Bay guide (berley; drop-offs, flats, weed beds) | Botany Bay guide: same as bream | Botany Bay guide: same as bream |
+| Snapper | DPI species page (blue spots, hump, cockney/reddies) | Jervis Bay guide: year round | Jervis Bay guide (berley, natural drift) | Jervis Bay guide: pilchards, squid, mullet strips; 1/0–5/0 circle; running sinker | Jervis Bay guide: 7–14 g jighead, 1/0–3/0, 6–12 cm wriggler |
+| Mulloway | DPI species page (spots; teraglin tail) | Botany Bay guide: Oct–May | Wharves guide (tide change, dawn, dusk, night); Botany Bay guide (holes, bridges, mouths) | Botany Bay and Wharves guides: squid, live yellowtail or mullet; 3/0–8/0 circle; running sinker; 5–15 kg+ leader | Botany Bay guide: 9–14 g jighead, 3/0–5/0, 80–130 mm paddle-tail, lifts near bottom |
+| Tarwhine | DPI species page (gold lines, scale rows) | Fished like bream (DPI bream sources) | General | Bream methods, smaller baits (DPI bream sources) | Bream lure, smaller (Botany Bay guide) |
+| Leatherjackets | DPI species page (spine, beak, triggerfish; pylons, seagrass) | PIRSA: all year | DPI page (pylons) | PIRSA: small prawn or squid, size 8 long shank | Sabiki with prawn (general) |
+| Eastern sea garfish | DPI archive page (three brown lines; surface, seagrass) | General: year round | BCF (night); Seabreeze (berley) | BCF and Seabreeze: float rig, bread dough, small long-shank hook, berley | Sabiki under a float (general) |
+| Sea mullet | DPI species page (broad head; sand mullet) | General: year round in estuaries | General | VFA Western Port (float, small long-shank hooks); bread (general); DPI poddy page (under 15 cm live bait only, 20 max) | Bread fly (general) |
+| Yellowtail scad | Australian Museum (yellow tail, gill spot, wharves); DPI stock status | General: year round | Australian Museum (wharves) | General | Fishing Monthly: sabiki rigs for scad |
+| Southern calamari | DPI archive Squid page (cuttlefish, arrow squid) | Lake Macquarie guide: year round | Daiwa (dusk, dawn, night); general | Squid skewer under float (general) | Lake Macquarie guide: squid jigs; Daiwa: size 2.5–3.0, darting action, takes on the sink |
+| Blue swimmer crab | DPI species page (paddles); Australian Museum (male colour, jennies) | Lake Macquarie guide and DPI archive page: warm months | Botany Bay guide (hoop nets by seagrass); Lake Macquarie guide (weed beds, mangroves) | Sydney South guide (4 nets per person, HN float label, return egg-bearing females) | None (honest: crabs are netted) |
+
+Not used: photos. No photo with a reuse licence was added in this pass (see the Task 5 ruling in the ledger).

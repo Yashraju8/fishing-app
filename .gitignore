@@ -4,3 +4,4 @@ dist
 *.pmtiles
 pipeline/out
 .env*
+*.tsbuildinfo

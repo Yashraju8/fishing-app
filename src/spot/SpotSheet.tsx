@@ -6,6 +6,7 @@ import { useOnline } from '../offline/useOnline';
 import { SPOT_LABEL } from '../shared/labels';
 import type { SelectedPlace } from '../shared/types';
 import { ConditionsPanel } from './ConditionsPanel';
+import { FishRecorded } from './FishRecorded';
 import { ZoneBanner } from './ZoneBanner';
 
 export interface SpotSheetProps {
@@ -13,6 +14,7 @@ export interface SpotSheetProps {
   loadConditions(lat: number, lon: number): Promise<Conditions>;
   saved?: { conditions: Conditions; savedAt: number };
   updated?: string;
+  onOpenCard?(key: string): void;
   onClose(): void;
 }
 
@@ -29,7 +31,9 @@ function savedLabel(savedAtMs: number, offset: number): string {
   return `Saved ${formatTime(s, offset)} · ${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 
-export function SpotSheet({ place, loadConditions, saved, updated, onClose }: SpotSheetProps) {
+const noop = () => {};
+
+export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = noop, onClose }: SpotSheetProps) {
   const online = useOnline();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
 
@@ -78,6 +82,10 @@ export function SpotSheet({ place, loadConditions, saved, updated, onClose }: Sp
     access = parts.length ? parts.join(' · ') : 'No parking or toilets mapped nearby';
   }
 
+  const near = place.kind === 'point' ? place.nearSpot : null;
+  const fish = place.kind === 'spot' ? place.spot.fish : near?.fish;
+  const fishFrom = near ? `From the nearest spot, ${near.name || SPOT_LABEL[near.type] || 'a fishing spot'}` : undefined;
+
   return (
     <aside className="sheet" aria-label={title}>
       <header className="sheet-head">
@@ -90,6 +98,7 @@ export function SpotSheet({ place, loadConditions, saved, updated, onClose }: Sp
       <div className="sheet-body">
         {banners}
         {access && <p className="access">{access}</p>}
+        <FishRecorded fish={fish} from={fishFrom} onOpenCard={onOpenCard} />
         {load.state === 'loading' && !(saved && !online) && <p className="note">Loading conditions…</p>}
         {load.state !== 'ok' && saved && (load.state === 'error' || !online) && (
           <>

@@ -6,6 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { ARCGIS_KEY, DATA_URL, SYDNEY } from '../config';
 import type { SelectedPlace, SpotProps } from '../shared/types';
 import { depthSource, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
+import { nearestSpot, pxForKm, type SpotCandidate } from './nearSpot';
 
 setWorkerUrl(workerUrl);
 const protocol = new Protocol();
@@ -79,8 +80,16 @@ export function MapView({ basemap, showDepth, onSelect, onReady }: MapViewProps)
     const map = mapRef.current;
     if (!map) return;
     const c = map.getCenter();
-    const hits = map.getLayer('zones-fill') ? map.queryRenderedFeatures(map.project(c), { layers: ['zones-fill'] }) : [];
-    onSelectRef.current({ kind: 'point', lon: c.lng, lat: c.lat, zone: worstZoneHit(hits) });
+    const p = map.project(c);
+    const hits = map.getLayer('zones-fill') ? map.queryRenderedFeatures(p, { layers: ['zones-fill'] }) : [];
+    // Spots drawn within about 1 km of the crosshair, for "fish recorded here".
+    const r = pxForKm(1, c.lat, map.getZoom());
+    const box: [[number, number], [number, number]] = [[p.x - r, p.y - r], [p.x + r, p.y + r]];
+    const candidates: SpotCandidate[] = (map.getLayer('spots') ? map.queryRenderedFeatures(box, { layers: ['spots'] }) : [])
+      .flatMap(f => (f.geometry.type === 'Point'
+        ? [{ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], props: f.properties as SpotProps }]
+        : []));
+    onSelectRef.current({ kind: 'point', lon: c.lng, lat: c.lat, zone: worstZoneHit(hits), nearSpot: nearestSpot(candidates, c.lng, c.lat) });
   };
 
   return (

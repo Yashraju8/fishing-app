@@ -1,0 +1,80 @@
+import { CARDS } from './cards';
+import { speciesByKey } from './catalogue';
+import { LIMITS_CHECKED, limitFor, limitsStale, limitText, NSW_LIMITS_URL } from './limits';
+import { MONTH_NAMES, MonthStrip, monthList } from './MonthStrip';
+
+const FISHSMART = 'https://www.dpi.nsw.gov.au/fishing/recreational/resources/fishsmart-app';
+
+/** "2026-11-28" → "28 Nov 2026". */
+export function dayMonthYear(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+export interface CardScreenProps { speciesKey: string; onClose(): void; now?: Date }
+
+export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreenProps) {
+  const card = CARDS.find(c => c.key === speciesKey);
+  const species = speciesByKey[speciesKey];
+  const limit = limitFor(speciesKey);
+  if (!card || !species) return null;
+  const checked = dayMonthYear(LIMITS_CHECKED);
+  const allYear = card.bestMonths.length === 12;
+
+  return (
+    <aside className="sheet card-sheet" aria-label={species.name}>
+      <header className="sheet-head">
+        <h2>{species.name}</h2>
+        <button type="button" className="close" onClick={onClose}>Close</button>
+      </header>
+      <div className="sheet-body card">
+        {card.photo && (
+          <figure>
+            <img src={card.photo.src} alt={species.name} />
+            <figcaption>{card.photo.credit}, {card.photo.licence}</figcaption>
+          </figure>
+        )}
+        <p>{card.looksLike}</p>
+        <p className="note">{card.lookalikes}</p>
+
+        {limit && (
+          <div className="limits">
+            <p className="limit-text">{limitText(limit)}</p>
+            {limit.notes && <p className="note">{limit.notes}</p>}
+            {limitsStale(now) && <p className="limits-stale" role="alert">NSW limits last checked {checked}, over 6 months ago. Check the official page.</p>}
+            <p className="note">Last checked {checked}</p>
+            <a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a>
+          </div>
+        )}
+
+        <h3>Best time</h3>
+        <MonthStrip months={card.bestMonths} label={allYear ? 'Best all year' : `Best in ${monthList(card.bestMonths)}`} />
+        <p>{card.bestTides}</p>
+
+        <h3>Where to find it</h3>
+        <p>{card.whereItHolds}</p>
+
+        <h3>Bait rig</h3>
+        <dl className="rig">
+          <dt>Bait</dt><dd>{card.bait.bait}</dd>
+          <dt>Hook</dt><dd>{card.bait.hook}</dd>
+          <dt>Sinker</dt><dd>{card.bait.sinker}</dd>
+          <dt>Leader</dt><dd>{card.bait.leader}</dd>
+        </dl>
+        <ol className="steps">
+          {card.bait.rigSteps.map((s, i) => <li key={i}>{s}</li>)}
+        </ol>
+
+        <h3>Try a lure</h3>
+        <p><strong>{card.lure.lure}</strong></p>
+        <p>{card.lure.how}</p>
+
+        <h3>Sources</h3>
+        <ul className="sources">
+          {card.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}
+        </ul>
+        <p className="note">Rules and fish ID on the water: <a href={FISHSMART} target="_blank" rel="noreferrer">FishSmart NSW app</a></p>
+      </div>
+    </aside>
+  );
+}

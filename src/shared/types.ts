@@ -25,4 +25,4 @@ export interface ZoneProps {
 
 export type SelectedPlace =
   | { kind: 'spot'; lon: number; lat: number; spot: SpotProps }
-  | { kind: 'point'; lon: number; lat: number; zone: ZoneProps | null };
+  | { kind: 'point'; lon: number; lat: number; zone: ZoneProps | null; nearSpot?: SpotProps | null };

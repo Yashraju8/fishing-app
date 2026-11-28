@@ -38,3 +38,36 @@ html, body, #root, .app { margin: 0; height: 100%; }
 .saved-label { font-size: 13px; font-weight: 600; margin: 8px 0 0; }
 .recent { list-style: none; padding: 0; margin: 0; }
 .recent button { width: 100%; text-align: left; padding: 12px 4px; border: 0; border-bottom: 1px solid #8884; background: transparent; color: inherit; font-size: 16px; }
+.start-button { position: absolute; top: calc(104px + env(safe-area-inset-top)); left: 10px; border: 0; background: #fffd; color: #0b2530;
+  padding: 8px 12px; border-radius: 10px; font-size: 14px; }
+.start-sheet, .card-sheet { max-height: 88%; z-index: 3; }
+.card-sheet { z-index: 4; }
+.fish h3, .card h3, .start-sheet h3 { font-size: 15px; margin: 16px 0 4px; }
+.start-sheet h4 { font-size: 15px; margin: 12px 0 2px; }
+.fish-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.fish-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #8883; }
+.fish-name { font-size: 15px; }
+button.fish-name { border: 0; background: transparent; color: #0077b6; padding: 4px 0; text-align: left; text-decoration: underline; }
+.months { display: inline-flex; gap: 2px; flex: none; }
+.months i { font-style: normal; font-size: 10px; width: 14px; height: 18px; line-height: 18px; text-align: center; border-radius: 3px; background: #8882; opacity: .55; }
+.months i.on { background: #0077b6; color: #fff; opacity: 1; }
+.limits { border: 1px solid #0b253033; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.limits p { margin: 0 0 4px; }
+.limit-text { font-weight: 600; }
+.limits-stale { background: #f4a25933; border: 1px solid #f4a259; border-radius: 8px; padding: 6px 8px; }
+.rig { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0; font-size: 15px; }
+.rig dt { font-weight: 600; }
+.rig dd { margin: 0; }
+.steps { padding-left: 20px; font-size: 15px; line-height: 1.45; }
+.steps li { margin: 4px 0; }
+.steps svg { max-width: 240px; display: block; margin: 0 0 4px; }
+.steps li p { margin: 0; }
+.kit { list-style: none; padding: 0; margin: 0; }
+.kit li { padding: 8px 0; border-bottom: 1px solid #8883; }
+.kit p { margin: 2px 0; font-size: 15px; }
+.guides { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.guides button { border: 1px solid #0077b6; background: transparent; color: #0077b6; border-radius: 999px; padding: 6px 10px; font-size: 14px; }
+.card figure { margin: 0 0 8px; }
+.card img { width: 100%; border-radius: 10px; }
+.card figcaption { font-size: 12px; opacity: .7; }
+.sources { padding-left: 18px; font-size: 14px; }

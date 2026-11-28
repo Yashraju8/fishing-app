@@ -1,0 +1,24 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { KNOTS } from './knots';
+import { StartScreen } from './StartScreen';
+
+it('Getting started shows the kit total and both knots', () => {
+  render(<StartScreen onClose={() => {}} />);
+  expect(screen.getByText(/^About \$\d+–\$\d+ in total$/)).toBeInTheDocument();
+  for (const k of KNOTS) expect(screen.getByRole('heading', { name: k.name })).toBeInTheDocument();
+});
+
+it('shows the licence link and every knot diagram', () => {
+  render(<StartScreen onClose={() => {}} />);
+  expect(screen.getByRole('link', { name: /licence/i })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/www\.service\.nsw\.gov\.au\//));
+  const diagrams = KNOTS.reduce((n, k) => n + k.steps.length, 0);
+  expect(screen.getAllByRole('img').length).toBeGreaterThanOrEqual(diagrams);
+});
+
+it('fish guides open a card', async () => {
+  const open = vi.fn();
+  render(<StartScreen onClose={() => {}} onOpenCard={open} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead' }));
+  expect(open).toHaveBeenCalledWith('dflat');
+});

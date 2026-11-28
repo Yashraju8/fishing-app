@@ -78,3 +78,19 @@ it('explains a tide time correction', async () => {
   render(<SpotSheet place={spot({})} loadConditions={async () => cond({ tideCorrection: { name: 'Sydney estuaries', offsetMin: 30 } })} onClose={noop} />);
   expect(await screen.findByText('Times moved 30 min later for Sydney estuaries, to match published Port Hacking tide times.')).toBeInTheDocument();
 });
+
+it('checked point with no nearby spot shows No records nearby', () => {
+  render(<SpotSheet place={{ kind: 'point', lat: -34.2, lon: 151.3, zone: null, nearSpot: null }} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByText('No records nearby')).toBeInTheDocument();
+});
+it('spot lists the fish recorded there', () => {
+  render(<SpotSheet place={spot({ fish: 'ybream.4095.388|luderick.4095.220' })} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByRole('button', { name: /Yellowfin bream/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Luderick/ })).toBeInTheDocument();
+});
+it('checked point uses the nearest spot’s fish', () => {
+  const near = { id: 'n2', type: 'jetty' as const, name: 'Kyle Bay wharf', zone: 'none' as const, fish: 'dflat.4095.10' };
+  render(<SpotSheet place={{ kind: 'point', lat: -34.2, lon: 151.3, zone: null, nearSpot: near }} loadConditions={okConditions} onClose={noop} />);
+  expect(screen.getByRole('button', { name: /Dusky flathead/ })).toBeInTheDocument();
+  expect(screen.getByText('From the nearest spot, Kyle Bay wharf')).toBeInTheDocument();
+});

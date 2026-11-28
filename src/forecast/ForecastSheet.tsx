@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Conditions } from '../conditions/types';
 import { ScrollSync } from '../charts/ScrollSync';
 import { colOf, makeTimeline, xOf } from '../charts/timeline';
+import { GoodTab } from './GoodTab';
 import { WeatherTab } from './WeatherTab';
 
 export type ForecastTab = 'weather' | 'good';
@@ -45,7 +46,7 @@ export function ForecastSheet({ c, fishKeys, initialTab = 'weather', onOpenCard,
       <div className="sheet-body" ref={body}>
         <ScrollSync key={tab}>
           {tab === 'weather' && <WeatherTab c={c} tl={tl} nowI={nowI} selected={selected} onSelect={setSelected} />}
-          {tab === 'good' && <div role="tabpanel" aria-label="Good times" data-fish={fishKeys.join(',')} data-open={String(!!onOpenCard)} />}
+          {tab === 'good' && <GoodTab c={c} tl={tl} fishKeys={fishKeys} selected={selected} onSelect={setSelected} onOpenCard={onOpenCard} />}
         </ScrollSync>
       </div>
     </aside>

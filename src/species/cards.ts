@@ -514,3 +514,6 @@ export const CARDS: Card[] = [
 ];
 
 export const cardByKey: Record<string, Card> = Object.fromEntries(CARDS.map(c => [c.key, c]));
+
+/** True when `month` (1–12) is one of the card's best months. */
+export const inSeason = (card: Card, month: number) => card.bestMonths.includes(month);

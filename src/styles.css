@@ -106,3 +106,25 @@ button.fish-name { border: 0; background: transparent; color: #0077b6; padding: 
 .key-now { background: #ffffff22; }
 .legend i.key-line { width: 2px; background: #fff; }
 .close.round { width: 40px; height: 40px; border-radius: 20px; background: var(--card2); color: var(--text); border: 0; font-size: 18px; line-height: 1; }
+
+/* ---- Phase 3 photos and Good times ---- */
+.photo { display: block; object-fit: cover; background: var(--card2); }
+.photo-thumb { width: 110px; height: 56px; border-radius: 10px; flex: none; }
+.photo-card { width: 100%; height: 96px; border-radius: 10px; }
+.photo-hero { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; }
+.photo-ph { display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; color: #6f8399; font-size: 12px;
+  background: repeating-linear-gradient(45deg, #1d2c40, #1d2c40 8px, #22344b 8px, #22344b 16px); }
+.expl { color: var(--dim); font-size: 14px; line-height: 1.4; margin: 12px 16px; }
+.good-row { margin-top: 18px; }
+.good-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 16px 6px; }
+.good-name, .good-head b { font-size: 17px; font-weight: 700; color: var(--text); }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.badge { display: inline-block; background: var(--good); color: #06231a; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; }
+.why { font-size: 12px; color: var(--dim); margin: 2px 0 0; }
+.show-all { display: block; margin: 12px 16px 0; width: calc(100% - 32px); padding: 11px; border-radius: 10px; border: 0; background: var(--card2); color: var(--text); font: inherit; font-weight: 700; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 16px 8px; scrollbar-width: none; }
+.chip { flex: none; border: 1px solid var(--grid); background: none; color: var(--dim); border-radius: 16px; padding: 6px 12px; font: inherit; font-size: 13px; }
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+.windows { list-style: none; margin: 0 16px; padding: 0; }
+.windows li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.dim { color: var(--dim); }

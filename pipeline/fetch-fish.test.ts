@@ -24,3 +24,17 @@ it('fails when a species has no records anywhere', async () => {
   const f = vi.fn(async (_url: string) => ({ ok: true, status: 200, json: async () => ({ facetResults: [] }) }));
   await expect(fetchSpeciesGrid(SPECIES[0], f as any, 0)).rejects.toThrow('no records');
 });
+it('retries after a network error, not just a bad status', async () => {
+  let n = 0;
+  const f = vi.fn(async (_url: string) => {
+    if (++n === 1) throw new TypeError('fetch failed');
+    return { ok: true, status: 200, json: async () => facet() };
+  });
+  await fetchSpeciesGrid(SPECIES[0], f as any, 0);
+  expect(f).toHaveBeenCalledTimes(13);
+});
+it('gives up after 4 network errors in a row', async () => {
+  const f = vi.fn(async (_url: string) => { throw new TypeError('fetch failed'); });
+  await expect(fetchSpeciesGrid(SPECIES[0], f as any, 0)).rejects.toThrow(/after 4 tries/);
+  expect(f).toHaveBeenCalledTimes(4);
+});

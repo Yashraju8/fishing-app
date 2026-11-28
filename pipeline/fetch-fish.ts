@@ -8,9 +8,15 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 async function getJson(url: string, fetchImpl: typeof fetch, retryDelayMs: number): Promise<unknown> {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetchImpl(url);
-    if (res.ok) return res.json();
-    if (attempt >= 4) throw new Error(`ALA request failed after ${attempt} tries: HTTP ${res.status} ${url}`);
+    let why: string;
+    try {
+      const res = await fetchImpl(url);
+      if (res.ok) return await res.json();
+      why = `HTTP ${res.status}`;
+    } catch (e) {
+      why = e instanceof Error ? e.message : String(e); // network error or a body that isn't JSON
+    }
+    if (attempt >= 4) throw new Error(`ALA request failed after ${attempt} tries: ${why} ${url}`);
     await sleep(retryDelayMs * attempt);
   }
 }

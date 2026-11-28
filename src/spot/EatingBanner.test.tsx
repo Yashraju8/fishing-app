@@ -30,6 +30,7 @@ it('Botany Bay lists the PFAS serves and the salmon advice', () => {
   expect(screen.getByText('Tailor 3 / 6')).toBeInTheDocument();
   expect(screen.getByText('Dusky flathead 3 / no limit')).toBeInTheDocument();
   expect(screen.getByText(/Australian salmon: catch and release/)).toBeInTheDocument();
+  expect(screen.getByText(/yellowfin leatherjackets/)).toBeInTheDocument();
 });
 
 it('zone and eating advice both show, zone first', () => {

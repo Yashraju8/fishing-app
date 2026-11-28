@@ -14,7 +14,7 @@ function Pfas({ where, serves, extra }: { where: string; serves: string[]; extra
       <p className="zone-text">Eat less of some fish from here. NSW PFAS advice for {where}, most serves a week (children 2–6 / everyone else):</p>
       <ul className="serves">{serves.map(s => <li key={s}>{s}</li>)}</ul>
       {extra && <p className="zone-note">{extra}</p>}
-      <p className="zone-note">{SERVES_NOTE} Bream, sand whiting, leatherjackets, squid and blue swimmer crabs were tested and need no advice.</p>
+      <p className="zone-note">{SERVES_NOTE} Yellowfin bream, sand whiting, yellowfin leatherjackets, squid and blue swimmer crabs were tested and need no advice.</p>
       <a href={PFAS_URL} target="_blank" rel="noreferrer">Official eating advice</a>
     </>
   );

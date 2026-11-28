@@ -1,0 +1,15 @@
+import { allowedLicence, creditOf } from './photos';
+
+it.each([
+  ['CC BY-SA 4.0', true], ['CC BY 2.0', true], ['CC BY-SA 2.5 au', true], ['CC0', true], ['Public domain', true], ['PD-US', true],
+  ['CC BY-NC 4.0', false], ['CC BY-NC-SA 3.0', false], ['CC BY-ND 4.0', false], ['GFDL', false], ['', false],
+])('licence %s allowed: %s', (l, ok) => expect(allowedLicence(l)).toBe(ok));
+
+it('credit strips HTML from the artist', () => {
+  expect(creditOf({ Artist: { value: '<a href="x">Jane  Doe</a>' }, LicenseShortName: { value: 'CC BY 4.0' } }))
+    .toEqual({ credit: 'Jane Doe', licence: 'CC BY 4.0' });
+});
+it('credit falls back to the credit line, then to unknown', () => {
+  expect(creditOf({ Credit: { value: '<span>Own work</span>' }, LicenseShortName: { value: 'CC0' } }).credit).toBe('Own work');
+  expect(creditOf({ LicenseShortName: { value: 'CC0' } }).credit).toBe('Unknown author');
+});

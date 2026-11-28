@@ -58,3 +58,7 @@ it('tapping a fish name opens its card', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Yellowfin bream' }));
   expect(onOpenCard).toHaveBeenCalledWith('ybream');
 });
+it('the hour strip stays in view on the good times tab', () => {
+  good(['ybream']);
+  expect(document.querySelector('.sticky-top .hour-strip')).not.toBeNull();
+});

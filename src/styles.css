@@ -172,3 +172,5 @@ a { color: var(--accent); }
 .mini-card .chead { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 .mini-card .chead span { color: var(--dim); font-weight: 500; font-size: 12px; text-align: right; }
 .mini-card .yax span { font-size: 10px; }
+/* The hour ruler (and the readout on the Weather tab) stays at the top while the charts scroll up. */
+.sticky-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; }

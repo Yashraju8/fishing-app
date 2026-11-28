@@ -12,3 +12,12 @@ export function compass(deg: number): string {
   const d = ((deg % 360) + 360) % 360;
   return POINTS[Math.round(d / 22.5) % 16];
 }
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Fri 27 Nov" at the spot. */
+export function dayDate(unix: number, utcOffsetSec: number): string {
+  const d = new Date((unix + utcOffsetSec) * 1000);
+  return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH_SHORT[d.getUTCMonth()]}`;
+}

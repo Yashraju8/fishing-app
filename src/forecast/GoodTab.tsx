@@ -71,7 +71,7 @@ export function GoodTab({ c, tl, fishKeys, selected, onSelect, onOpenCard }: Pro
   return (
     <div role="tabpanel" aria-label="Good times">
       <p className="expl">{EXPLANATION}</p>
-      <HourStrip tl={tl} selected={selected} />
+      <div className="sticky-top"><HourStrip tl={tl} selected={selected} /></div>
       {shown.map(r => (
         <section key={r.key} className="good-row" data-testid={`good-${r.key}`}>
           <div className="good-head">

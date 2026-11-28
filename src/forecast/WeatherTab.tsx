@@ -22,8 +22,10 @@ export function WeatherTab({ c, tl, nowI, selected, onSelect }: Props) {
           <div><span>{Math.round(h.pressureHpa)}</span><small>{`hPa · ${trend.split(' ')[0]}`}</small></div>
         </div>
       )}
-      <HourStrip tl={tl} selected={selected} />
-      <p className="readout" data-testid="readout" aria-live="polite">{readout(c, selected)}</p>
+      <div className="sticky-top">
+        <HourStrip tl={tl} selected={selected} />
+        <p className="readout" data-testid="readout" aria-live="polite">{readout(c, selected)}</p>
+      </div>
 
       <h3 className="chart-title">Temperature and rain <small>°C · mm per hour</small></h3>
       <TempRainChart {...p} />

@@ -72,3 +72,23 @@ it('close button closes the sheet', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(onClose).toHaveBeenCalled();
 });
+
+// Final review fixes.
+it('a saved forecast says when it was saved', () => {
+  sheet(cond48(), T0 + 5 * H);
+  expect(screen.getByRole('status')).toHaveTextContent('Saved forecast from 8:00 am · Fri 27 Nov');
+});
+it('a live forecast shows no saved notice', () => {
+  sheet(cond48(), T0 + 20 * 60);
+  expect(screen.queryByRole('status')).toBeNull();
+});
+it('a saved forecast that has run out says so', () => {
+  sheet(cond48(), T0 + 50 * H);
+  expect(screen.getByRole('status')).toHaveTextContent('This saved forecast has run out. Connect to update it.');
+});
+it('the hour strip and readout stay in view while scrolling', () => {
+  sheet();
+  const top = screen.getByTestId('readout').closest('.sticky-top');
+  expect(top).not.toBeNull();
+  expect(top!.querySelector('.hour-strip')).not.toBeNull();
+});

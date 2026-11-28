@@ -16,16 +16,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # the script step gets no write token
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsx ${{ inputs.script }}
+      - run: npx tsx $SCRIPT   # input passed as data, split into arguments, never run as shell code
+        env:
+          SCRIPT: ${{ inputs.script }}
       - name: Publish probe output as a scratch release asset
         if: hashFiles('probe-out/**') != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           (cd probe-out && zip -qr ../probe-out.zip .)
           gh release view probe-out >/dev/null 2>&1 || gh release create probe-out --prerelease --title "Probe output (scratch)" --notes "Scratch output from probe.yml. Safe to delete."

@@ -1,5 +1,5 @@
 import * as SunCalc from 'suncalc';
-import type { Period } from './types';
+import type { Period, SkyEvent } from './types';
 
 const STEP_S = 300;
 const DAY_S = 86_400;
@@ -41,4 +41,26 @@ export function phaseLabel(phase: number): string {
 export function moonInfo(at: Date): { phase: string; illuminationPct: number } {
   const m = SunCalc.getMoonIllumination(at);
   return { phase: phaseLabel(m.phase), illuminationPct: Math.round(m.fraction * 100) };
+}
+
+/** Sunrise, sunset, moonrise and moonset between two times, in time order. Independent of the phone's time zone. */
+export function skyEvents(fromUnix: number, toUnix: number, lat: number, lon: number): SkyEvent[] {
+  const found: SkyEvent[] = [];
+  const add = (d: Date | null | undefined, kind: SkyEvent['kind']) => {
+    if (!d || isNaN(d.getTime())) return;
+    const time = Math.round(d.getTime() / 1000);
+    if (time < fromUnix || time > toUnix) return;
+    if (found.some(e => e.kind === kind && Math.abs(e.time - time) < 3600)) return;
+    found.push({ time, kind });
+  };
+  for (let t = fromUnix - DAY_S; t <= toUnix + DAY_S; t += DAY_S / 2) {
+    const at = new Date(t * 1000);
+    const sun = SunCalc.getTimes(at, lat, lon);
+    add(sun.sunrise, 'sunrise');
+    add(sun.sunset, 'sunset');
+    const moon = SunCalc.getMoonTimes(at, lat, lon) // the solar day around `at`, independent of the phone's time zone;
+    add(moon.rise, 'moonrise');
+    add(moon.set, 'moonset');
+  }
+  return found.sort((a, b) => a.time - b.time);
 }

@@ -22,7 +22,13 @@ export function cond(over: Partial<Conditions> = {}): Conditions {
     hours: Array.from({ length: 8 }, (_, i) => ({
       time: t0 + i * 3600, windKmh: 18, gustKmh: 27, windDirDeg: 157,
       waveM: 1.2, swellM: 1.4, swellPeriodS: 11, swellDirDeg: 135, seaTempC: 21.4, rainMm: 0,
+      tempC: 22, feelsC: 21, pressureHpa: 1009, weatherCode: 3, cloudPct: 60,
+      tideM: Math.round((0.965 + 0.655 * Math.cos((2 * Math.PI * (i - 1)) / 12)) * 100) / 100,
     })),
+    sky: [
+      { time: t0 + 11 * 3600 + 56 * 60, kind: 'sunset' },   // 7:56 pm
+      { time: t0 + 21 * 3600 + 42 * 60, kind: 'sunrise' },  // 5:42 am
+    ],
     rainLast72hMm: 5,
     moon: { phase: 'Waxing gibbous', illuminationPct: 78 },
     solunar: { majors: [{ start: t0 - 10_000, end: t0 - 2800 }], minors: [{ start: t0 + 10_000, end: t0 + 13_600 }] },

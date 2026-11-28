@@ -1,6 +1,6 @@
 import { tideCorrection } from './tideCorrection';
 import { findTideExtremes } from './tides';
-import { moonInfo, solunarPeriods } from './solunar';
+import { moonInfo, skyEvents, solunarPeriods } from './solunar';
 import type { Conditions, HourRow } from './types';
 
 export class ConditionsError extends Error {}
@@ -41,7 +41,10 @@ interface MarineResponse {
 }
 interface WeatherResponse {
   utc_offset_seconds: number;
-  hourly: { time: number[]; precipitation: number[]; wind_speed_10m: number[]; wind_gusts_10m: number[]; wind_direction_10m: number[] };
+  hourly: {
+    time: number[]; precipitation: number[]; wind_speed_10m: number[]; wind_gusts_10m: number[]; wind_direction_10m: number[];
+    temperature_2m?: number[]; apparent_temperature?: number[]; pressure_msl?: number[]; weather_code?: number[]; cloud_cover?: number[];
+  };
 }
 
 async function getJson<T>(fetchImpl: typeof fetch, url: string): Promise<T> {
@@ -79,7 +82,7 @@ export async function findSeaPoint(lat: number, lon: number, fetchImpl: typeof f
 
 export async function fetchConditions(lat: number, lon: number, fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<Conditions> {
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
-    + '&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m'
+    + '&hourly=temperature_2m,apparent_temperature,precipitation,pressure_msl,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m'
     + '&wind_speed_unit=kmh&past_days=3&forecast_days=7&timezone=auto&timeformat=unixtime';
   const [weatherRes, seaRes] = await Promise.allSettled([
     getJson<WeatherResponse>(fetchImpl, weatherUrl),
@@ -95,28 +98,56 @@ export async function fetchConditions(lat: number, lon: number, fetchImpl: typeo
   const mh = sea?.marine.hourly;
   const pick = (arr: (number | null)[] | undefined, i: number | undefined) => (arr && i !== undefined ? arr[i] ?? null : null);
 
+  const offset = w.utc_offset_seconds;
+  const correction = tideCorrection(lat, lon);
+  const shift = (correction?.offsetMin ?? 0) * 60;
+  /** Sea level at any time, by straight-line interpolation of the hourly model; null outside the data. */
+  const seaLevelAt = (t: number): number | null => {
+    if (!mh) return null;
+    const t0 = Math.floor(t / 3600) * 3600, i0 = marineAt.get(t0);
+    const a = pick(mh.sea_level_height_msl, i0);
+    if (t === t0) return a;
+    const b = pick(mh.sea_level_height_msl, marineAt.get(t0 + 3600));
+    if (a === null || b === null) return null;
+    return a + (b - a) * ((t - t0) / 3600);
+  };
+  const num = (arr: number[] | undefined, i: number, fallback = 0) => arr?.[i] ?? fallback;
+
+  const hourStart = Math.floor(nowS / 3600) * 3600;
   const hours: HourRow[] = [];
   let rain = 0;
   w.hourly.time.forEach((t, i) => {
-    if (t < nowS) {
-      if (t >= nowS - 72 * 3600) rain += w.hourly.precipitation[i] ?? 0;
+    if (t < hourStart) {
+      if (t >= hourStart - 72 * 3600) rain += w.hourly.precipitation[i] ?? 0;
       return;
     }
-    if (t > nowS + 72 * 3600) return;
+    if (t >= hourStart + 48 * 3600) return;
     const mi = marineAt.get(t);
+    const tide = seaLevelAt(t - shift);
     hours.push({
       time: t, windKmh: Math.round(w.hourly.wind_speed_10m[i]), gustKmh: Math.round(w.hourly.wind_gusts_10m[i]),
       windDirDeg: w.hourly.wind_direction_10m[i],
       waveM: pick(mh?.wave_height, mi), swellM: pick(mh?.swell_wave_height, mi), swellPeriodS: pick(mh?.swell_wave_period, mi),
       swellDirDeg: pick(mh?.swell_wave_direction, mi), seaTempC: pick(mh?.sea_surface_temperature, mi),
       rainMm: w.hourly.precipitation[i] ?? 0,
+      tempC: num(w.hourly.temperature_2m, i), feelsC: num(w.hourly.apparent_temperature, i),
+      pressureHpa: num(w.hourly.pressure_msl, i), weatherCode: num(w.hourly.weather_code, i),
+      cloudPct: num(w.hourly.cloud_cover, i),
+      tideM: tide === null ? null : Math.round(tide * 100) / 100,
     });
   });
 
-  const offset = w.utc_offset_seconds;
-  const correction = tideCorrection(lat, lon);
-  const shift = (correction?.offsetMin ?? 0) * 60;
-  const localMidnight = (Math.floor((nowS + offset) / 86_400) * 86_400 - offset) * 1000;
+  const end = hourStart + 48 * 3600;
+  const localMidnight = Math.floor((nowS + offset) / 86_400) * 86_400 - offset;
+  // Three local days cover any 48-hour window; keep the periods that touch it.
+  const days = [0, 1, 2].map(d => solunarPeriods(new Date((localMidnight + d * 86_400) * 1000), lat, lon));
+  const inWindow = (p: { start: number; end: number }) => p.end > hourStart && p.start < end;
+  const uniq = (list: { start: number; end: number }[]) =>
+    list.filter((p, i) => !list.slice(0, i).some(q => Math.abs(q.start - p.start) < 3600));
+  const solunar = {
+    majors: uniq(days.flatMap(d => d.majors).filter(inWindow)),
+    minors: uniq(days.flatMap(d => d.minors).filter(inWindow)),
+  };
   return {
     fetchedAt: nowS,
     utcOffsetSec: offset,
@@ -128,8 +159,9 @@ export async function fetchConditions(lat: number, lon: number, fetchImpl: typeo
           .filter(t => t.time >= nowS - 3600)
       : [],
     hours,
+    sky: skyEvents(hourStart, end, lat, lon),
     rainLast72hMm: Math.round(rain * 10) / 10,
     moon: moonInfo(now),
-    solunar: solunarPeriods(new Date(localMidnight), lat, lon),
+    solunar,
   };
 }

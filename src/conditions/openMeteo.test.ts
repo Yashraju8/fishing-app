@@ -28,7 +28,7 @@ it('fetchConditions returns upcoming tides, hours and the sea point', async () =
   expect(c.tides.every(t => t.time >= NOW / 1000)).toBe(true);
   expect(c.hours[0]).toMatchObject({ windKmh: 18, gustKmh: 27, windDirDeg: 157, swellM: 1, seaTempC: 21.4 });
   expect(c.utcOffsetSec).toBe(39600);
-  expect(c.solunar.majors).toHaveLength(2);
+  expect(c.solunar.majors.length).toBeGreaterThanOrEqual(3); // both days (Phase 3)
 });
 it('fetchConditions throws a friendly error when weather fails', async () => {
   const failing = (async () => ({ ok: false, status: 500, json: async () => ({}) })) as unknown as typeof fetch;
@@ -67,4 +67,46 @@ it('shifts tide times by the area correction and says so', async () => {
   expect(raw.tideCorrection).toBeNull();
   expect(fixed.tideCorrection).toEqual({ name: 'Sydney estuaries', offsetMin: 30 });
   expect(fixed.tides[0].time - raw.tides[0].time).toBe(1800);
+});
+
+// Phase 3: 48 hours of richer rows.
+const sine = (t: number) => Math.round(Math.sin(((t - NOW / 1000) / 3600) * (2 * Math.PI / 12.42)) * 100) / 100;
+
+it('hours start at the current hour and run 48 rows', async () => {
+  const c = await fetchConditions(-34.07, 151.15, bothMock({}), new Date(NOW + 20 * 60 * 1000));
+  expect(c.hours[0].time).toBe(NOW / 1000);
+  expect(c.hours).toHaveLength(48);
+  expect(c.hours[47].time).toBe(NOW / 1000 + 47 * 3600);
+});
+it('hours carry temperature, feels like, pressure, weather code and cloud', async () => {
+  const c = await fetchConditions(-34.07, 151.15, bothMock({}), new Date(NOW));
+  expect(c.hours[0]).toMatchObject({ tempC: 21, feelsC: 20, pressureHpa: 1012.3, weatherCode: 61, cloudPct: 80 });
+});
+it('hourly tide height is shifted by the tide correction', async () => {
+  const fixed = await fetchConditions(-34.0695, 151.1301, bothMock({}), new Date(NOW));
+  const raw = await fetchConditions(-32.92, 151.78, bothMock({}), new Date(NOW));
+  const t2 = NOW / 1000 + 2 * 3600;
+  expect(fixed.hours[2].tideM).toBe(Math.round(((sine(t2 - 3600) + sine(t2)) / 2) * 100) / 100);
+  expect(raw.hours[2].tideM).toBe(sine(t2));
+});
+it('hourly tide height is null without a sea point', async () => {
+  const noSea = (async (url: string) => {
+    const r = await (bothMock({}) as any)(url);
+    return String(url).includes('marine-api') ? { ok: true, status: 200, json: async () => [] } : r;
+  }) as unknown as typeof fetch;
+  const c = await fetchConditions(-34.07, 151.15, noSea, new Date(NOW));
+  expect(c.seaPoint).toBeNull();
+  expect(c.hours.every(h => h.tideM === null)).toBe(true);
+});
+it('solunar covers both days', async () => {
+  const c = await fetchConditions(-34.07, 151.15, bothMock({}), new Date(NOW));
+  const start = c.hours[0].time, end = c.hours[47].time + 3600;
+  expect(c.solunar.majors.length).toBeGreaterThanOrEqual(3);
+  expect(c.solunar.majors.every(p => p.end > start && p.start < end)).toBe(true);
+  expect(c.solunar.majors.some(p => p.start > start + 24 * 3600)).toBe(true);
+});
+it('sky events cover the 48 hours', async () => {
+  const c = await fetchConditions(-34.07, 151.15, bothMock({}), new Date(NOW));
+  expect(c.sky.filter(e => e.kind === 'sunrise')).toHaveLength(2);
+  expect(c.sky.filter(e => e.kind === 'sunset')).toHaveLength(2);
 });

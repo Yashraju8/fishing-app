@@ -3,7 +3,8 @@ import type { SelectedPlace } from '../shared/types';
 
 export interface RecentEntry { place: SelectedPlace; conditions: Conditions; savedAt: number }
 
-const KEY = 'fishing.recent.v1';
+// v2: Phase 3 conditions (48 hours, sky events). v1 entries lack fields the charts need, so they are ignored.
+const KEY = 'fishing.recent.v2';
 const MAX = 10;
 
 export function placeKey(place: SelectedPlace): string {

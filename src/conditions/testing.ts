@@ -40,7 +40,11 @@ export function bothMock({ pastRainMm = [], futureRainMm = [] }: { pastRainMm?: 
     utc_offset_seconds: 39600,
     hourly: {
       time, precipitation,
-      temperature_2m: time.map(() => 22),
+      temperature_2m: time.map(() => 21),
+      apparent_temperature: time.map(() => 20),
+      pressure_msl: time.map(() => 1012.3),
+      weather_code: time.map(() => 61),
+      cloud_cover: time.map(() => 80),
       wind_speed_10m: time.map(() => 18),
       wind_gusts_10m: time.map(() => 27),
       wind_direction_10m: time.map(() => 157),

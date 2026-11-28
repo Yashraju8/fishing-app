@@ -14,7 +14,7 @@ it('keeps the newest 10 and de-duplicates by spot id', () => {
   expect(new Set(r.map(e => (e.place as any).spot.id)).size).toBe(10);
 });
 it('survives corrupt storage', () => {
-  localStorage.setItem('fishing.recent.v1', '{bad');
+  localStorage.setItem('fishing.recent.v2', '{bad');
   expect(loadRecent()).toEqual([]);
 });
 it('keys checked points by coordinates to 4 decimals', () => {
@@ -25,4 +25,11 @@ it('finds the saved entry for a place', () => {
   saveRecent(spotPlace('n7'), COND, 5000);
   expect(findSaved(spotPlace('n7'))?.savedAt).toBe(5000);
   expect(findSaved(spotPlace('n8'))).toBeUndefined();
+});
+
+it('old saved forecasts are ignored', () => {
+  localStorage.setItem('fishing.recent.v1', JSON.stringify([{ place: spotPlace('n1'), conditions: {}, savedAt: 1 }]));
+  expect(loadRecent()).toEqual([]);
+  saveRecent(spotPlace('n2'), COND, 2);
+  expect(JSON.parse(localStorage.getItem('fishing.recent.v2')!)).toHaveLength(1);
 });

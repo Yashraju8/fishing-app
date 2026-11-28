@@ -5,6 +5,7 @@
 // size 8 long-shank hook, #00 and #2 ball sinkers, split shot, swivels, pencil floats.
 
 import type { BaitKey } from '../photos/baits';
+import type { BitePrefs } from './goodTimes';
 
 export interface Card {
   key: string;
@@ -13,6 +14,8 @@ export interface Card {
   photo?: { src: string; credit: string; licence: string };
   bestMonths: number[];
   bestTides: string;
+  /** bestTides as structured values for the Good times charts. Only what the text above says. */
+  bite: BitePrefs;
   whereItHolds: string;
   /** Bait photos to show, main bait first. */
   baits: BaitKey[];
@@ -76,6 +79,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Tarwhine have a rounder head and thin gold lines along the body. Black bream look similar but lack the yellow fins underneath.',
     bestMonths: ALL_YEAR,
     bestTides: 'Caught on any tide. Moving water beats slack water, and dawn, dusk and after dark are good times.',
+    bite: { tide: ['moving'], time: ['dawn-dusk', 'night'] },
     whereItHolds: 'Close to structure: jetty and wharf pylons, oyster racks, rock walls, moored boats and snags.',
     baits: ['prawn', 'nipper', 'worm', 'fishstrip'],
     bait: {
@@ -103,6 +107,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Other flathead look similar. The black spot on the tail fin is the key sign of a dusky.',
     bestMonths: OCT_TO_MAY,
     bestTides: 'Many anglers do best on the last of the run-out tide and the start of the run-in.',
+    bite: { tide: ['runout-end'], time: [] },
     whereItHolds: 'Lying on sand, mud or weed beds. Fish drop-offs, channel edges and the edges of weed beds.',
     baits: ['whitebait', 'prawn', 'livebait'],
     bait: {
@@ -132,6 +137,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Other whiting look alike. Sand whiting have plain sides with no spots or bars.',
     bestMonths: [10, 11, 12, 1, 2, 3, 4],
     bestTides: 'The rising tide, as whiting move up onto the shallow sand flats to feed.',
+    bite: { tide: ['rising'], time: [] },
     whereItHolds: 'Shallow sand flats and channel edges, often in water under 2 m deep. Look for yabby holes in the sand.',
     baits: ['nipper', 'worm', 'prawn'],
     bait: {
@@ -161,6 +167,7 @@ export const CARDS: Card[] = [
     lookalikes: 'NSW DPI lists no close lookalike. Small tailor are called choppers.',
     bestMonths: [11, 12, 1, 2, 3, 4],
     bestTides: 'Dawn and dusk, especially around a tide change. Diving birds often mean tailor are feeding below.',
+    bite: { tide: ['change'], time: ['dawn-dusk'] },
     whereItHolds: 'Moving water near bait schools: channel edges, points, river mouths, wharves and rock walls.',
     baits: ['pilchard', 'whitebait'],
     bait: {
@@ -189,6 +196,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Zebra fish have stripes as wide as the gaps between them, and are rare in southern NSW.',
     bestMonths: [5, 6, 7, 8, 9],
     bestTides: 'A steady run of current in clear water. They are caught year round, but winter is the peak.',
+    bite: { tide: ['moving'], time: [] },
     whereItHolds: 'Rock walls, jetty pylons and rocky shores with green weed growing on them.',
     baits: ['weed'],
     bait: {
@@ -218,6 +226,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Other trevally are hard to tell apart. Bream and tarwhine have no ridge of plates near the tail.',
     bestMonths: ALL_YEAR,
     bestTides: 'A moving tide. Trevally respond well to berley.',
+    bite: { tide: ['moving'], time: [] },
     whereItHolds: 'Drop-offs, flats and weed beds, often in schools near wharves.',
     baits: ['prawn', 'nipper', 'worm'],
     bait: {
@@ -244,6 +253,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Bream and tarwhine are silver without blue spots. Small snapper are called cockney bream or reddies.',
     bestMonths: ALL_YEAR,
     bestTides: 'Dawn, dusk and after dark, on a moving tide. Berley helps bring them in.',
+    bite: { tide: ['moving'], time: ['dawn-dusk', 'night'] },
     whereItHolds: 'Deeper water near rocky reef, wharves and channel edges in the lower estuary.',
     baits: ['pilchard', 'squidstrip', 'fishstrip'],
     bait: {
@@ -272,6 +282,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Teraglin look similar. Mulloway have a rounded tail edge; teraglin have an indented one.',
     bestMonths: OCT_TO_MAY,
     bestTides: 'Around the tide changes, especially at dawn, dusk and night.',
+    bite: { tide: ['change'], time: ['dawn-dusk', 'night'] },
     whereItHolds: 'Deep holes, bridges, river and creek mouths, and deep edges.',
     baits: ['squidstrip', 'livebait'],
     bait: {
@@ -301,6 +312,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Bream look very similar but have no gold lines. Tarwhine have 6–7 scale rows above the side line; bream have 4.',
     bestMonths: ALL_YEAR,
     bestTides: 'Same as bream: any tide, with moving water better than slack.',
+    bite: { tide: ['moving'], time: [] },
     whereItHolds: 'Weed beds, rocky edges and wharves in the lower estuary, often mixed in with bream.',
     baits: ['prawn', 'worm', 'bread'],
     bait: {
@@ -327,6 +339,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Triggerfish look similar but have a spiny fin on the back instead of one spine.',
     bestMonths: ALL_YEAR,
     bestTides: 'Any tide. They feed around pylons all day.',
+    bite: { tide: [], time: [] },
     whereItHolds: 'Around wharf and jetty pylons, and near seagrass beds.',
     baits: ['prawn', 'squidstrip'],
     bait: {
@@ -355,6 +368,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Other garfish look alike. Sea garfish have three thin brown lines along the back.',
     bestMonths: ALL_YEAR,
     bestTides: 'An incoming tide is often best. Night fishing near jetty lights can be good too.',
+    bite: { tide: ['rising'], time: ['night'] },
     whereItHolds: 'Near the surface over weed and seagrass by day, and near the surface at night.',
     baits: ['bread', 'prawn'],
     bait: {
@@ -384,6 +398,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Sand mullet are slimmer, with a pointed head and a small dark spot where the side fin joins the body.',
     bestMonths: ALL_YEAR,
     bestTides: 'Any tide. Calm water and steady bread berley bring them close.',
+    bite: { tide: [], time: [] },
     whereItHolds: 'All through estuaries: wharves, boat ramps, creek mouths and shallow edges.',
     baits: ['bread'],
     bait: {
@@ -414,6 +429,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Jack mackerel look very similar and share the same bag limit. Look for the yellow tail.',
     bestMonths: ALL_YEAR,
     bestTides: 'Any tide. Schools gather at wharves, often towards evening.',
+    bite: { tide: [], time: ['dawn-dusk'] },
     whereItHolds: 'In schools around deep wharves, jetties and moored boats.',
     baits: ['prawn', 'squidstrip', 'pilchard'],
     bait: {
@@ -443,6 +459,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Cuttlefish have a hard cuttlebone inside. Arrow squid have a narrow body with short fins at the tail end.',
     bestMonths: ALL_YEAR,
     bestTides: 'Dawn, dusk and night are best, especially around high tide.',
+    bite: { tide: ['high'], time: ['dawn-dusk', 'night'] },
     whereItHolds: 'Over weed and seagrass beds, along rocky edges, and under jetty lights at night.',
     baits: ['whitebait', 'pilchard'],
     bait: {
@@ -471,6 +488,7 @@ export const CARDS: Card[] = [
     lookalikes: 'Mud crabs are dark green-brown, heavier and have big rounded claws.',
     bestMonths: [11, 12, 1, 2, 3, 4],
     bestTides: 'Best in the warm months, on any tide. Set nets near seagrass and check them often.',
+    bite: { tide: [], time: [] },
     whereItHolds: 'Sand and seagrass beds in bays and estuaries, and next to weed beds or mangroves.',
     baits: ['frames', 'pilchard'],
     bait: {
@@ -494,3 +512,5 @@ export const CARDS: Card[] = [
     sources: [src.crab, src.sydneySouth, src.botanyBay, src.amCrab],
   },
 ];
+
+export const cardByKey: Record<string, Card> = Object.fromEntries(CARDS.map(c => [c.key, c]));

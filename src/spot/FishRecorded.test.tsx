@@ -8,13 +8,13 @@ it('shows No records nearby when the spot has no fish string', () => {
   expect(screen.getByRole('heading', { name: 'Fish recorded here' })).toBeInTheDocument();
 });
 
-it('only fish with cards are links', async () => {
+it('every recorded fish opens its guide', async () => {
   const open = vi.fn();
   render(<FishRecorded fish="ybream.4095.37|salmon.7.5" onOpenCard={open} />);
   await userEvent.click(screen.getByRole('button', { name: /Yellowfin bream/ }));
   expect(open).toHaveBeenCalledWith('ybream');
-  expect(screen.queryByRole('button', { name: /Australian salmon/ })).toBeNull();
-  expect(screen.getByText('Australian salmon')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Australian salmon' }));
+  expect(open).toHaveBeenCalledWith('salmon');
   expect(screen.getByText('Recorded here (sightings and surveys), not a forecast')).toBeInTheDocument();
 });
 
@@ -36,7 +36,7 @@ it('fish cards show photo, name, records and IN SEASON', () => {
   expect(bream).toHaveTextContent('388 records');
   expect(bream).toHaveTextContent('IN SEASON');
   expect(screen.getByTestId('fish-salmon')).toHaveTextContent('1,200 records');
-  expect(screen.getByTestId('fish-salmon')).not.toHaveTextContent('IN SEASON'); // no card, no season
+  expect(screen.getByTestId('fish-salmon')).toHaveTextContent('IN SEASON'); // salmon: Oct–Apr
 });
 it('no IN SEASON badge outside the best months', () => {
   render(<FishRecorded fish="swhiting.4095.71" onOpenCard={() => {}} month={7} />);

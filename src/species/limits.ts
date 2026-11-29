@@ -33,6 +33,12 @@ export const NSW_LIMITS: Limit[] = [
   { key: 'yscad', legalLengthCm: null, dailyBag: 50, notes: 'Baitfish limit, grouped with jack mackerel.' },
   { key: 'squid', legalLengthCm: null, dailyBag: 20, sharedGroup: 'squid' },
   { key: 'bscrab', legalLengthCm: 6.5, dailyBag: 10, possession: 20, notes: 'Crabs carrying eggs must be returned to the water.' },
+  { key: 'salmon', legalLengthCm: null, dailyBag: 5 },
+  { key: 'king', legalLengthCm: 65, dailyBag: 5 },
+  { key: 'twhiting', legalLengthCm: null, dailyBag: 20, sharedGroup: 'whiting', notes: 'Shared with other whiting: 20 in total.' },
+  { key: 'bsflat', legalLengthCm: 33, dailyBag: 10, sharedGroup: 'flathead', possession: 20, notes: 'Shared with other listed flathead (not dusky): 10 in total.' },
+  { key: 'flounder', legalLengthCm: 25, dailyBag: 20, sharedGroup: 'flounder-sole', notes: 'Grouped with sole, which can’t be kept.' },
+  { key: 'drummer', legalLengthCm: 30, dailyBag: 10 },
 ];
 
 export const limitFor = (key: string) => NSW_LIMITS.find(l => l.key === key);

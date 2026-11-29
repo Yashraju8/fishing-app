@@ -1,8 +1,16 @@
 import { SPECIES } from './catalogue';
-import { LIMITS_CHECKED, limitsStale, limitText, NSW_LIMITS, NSW_LIMITS_URL } from './limits';
+import { LIMITS_CHECKED, limitFor, limitsStale, limitText, NSW_LIMITS, NSW_LIMITS_URL } from './limits';
 
-it('every card species has a limit entry', () => {
-  for (const s of SPECIES.filter(s => s.hasCard)) expect(NSW_LIMITS.find(l => l.key === s.key), s.key).toBeDefined();
+it('every species has a limit entry', () => {
+  for (const s of SPECIES) expect(NSW_LIMITS.find(l => l.key === s.key), s.key).toBeDefined();
+});
+it('new limits match the official page', () => {
+  expect(limitFor('king')).toMatchObject({ legalLengthCm: 65, dailyBag: 5 });
+  expect(limitFor('salmon')).toMatchObject({ legalLengthCm: null, dailyBag: 5 });
+  expect(limitFor('twhiting')).toMatchObject({ legalLengthCm: null, dailyBag: 20, sharedGroup: 'whiting' });
+  expect(limitFor('bsflat')).toMatchObject({ legalLengthCm: 33, dailyBag: 10, sharedGroup: 'flathead', possession: 20 });
+  expect(limitFor('flounder')).toMatchObject({ legalLengthCm: 25, dailyBag: 20, sharedGroup: 'flounder-sole' });
+  expect(limitFor('drummer')).toMatchObject({ legalLengthCm: 30, dailyBag: 10 });
 });
 it('checked date is a real ISO date', () => expect(LIMITS_CHECKED).toMatch(/^2026-\d{2}-\d{2}$/));
 it('links to the official page', () => expect(NSW_LIMITS_URL).toBe('https://www.dpi.nsw.gov.au/fishing/recreational/fishing-rules-and-regs/saltwater-bag-and-size-limits'));

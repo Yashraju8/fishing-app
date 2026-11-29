@@ -13,9 +13,9 @@ it('shows the explanation exactly', () => {
 it('one chart per recorded card fish, top 3 first', () => {
   good(['ljacket', 'ybream', 'salmon', 'dflat', 'squid', 'gar']);
   const charts = screen.getAllByRole('img', { name: /^Good times for / });
-  expect(charts.map(c => c.getAttribute('aria-label'))).toEqual(['Good times for Leatherjackets', 'Good times for Yellowfin bream', 'Good times for Dusky flathead']);
-  fireEvent.click(screen.getByRole('button', { name: 'Show all 5 fish' }));
-  expect(screen.getAllByRole('img', { name: /^Good times for / })).toHaveLength(5);
+  expect(charts.map(c => c.getAttribute('aria-label'))).toEqual(['Good times for Leatherjackets', 'Good times for Yellowfin bream', 'Good times for Australian salmon']);
+  fireEvent.click(screen.getByRole('button', { name: 'Show all 6 fish' }));
+  expect(screen.getAllByRole('img', { name: /^Good times for / })).toHaveLength(6);
 });
 it('each fish row has its photo, IN SEASON badge and a reason line', () => {
   good(['ybream', 'swhiting']);
@@ -47,8 +47,13 @@ it('best windows list for the chosen fish', () => {
   fireEvent.click(screen.getByRole('radio', { name: 'Dusky flathead' }));
   expect(screen.getByRole('heading', { name: 'Best windows for Dusky flathead' })).toBeInTheDocument();
 });
+it('a fish with no tide or time preference says so', () => {
+  good(['flounder']);
+  expect(within(screen.getByTestId('good-flounder')).getByText('Any tide, any time')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Good times for Flounder' })).toBeInTheDocument();
+});
 it('no card fish recorded shows the general chart', () => {
-  good(['salmon']);
+  good([]);
   expect(screen.getByRole('img', { name: 'Good times for Any fish' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Best windows for Any fish' })).toBeInTheDocument();
 });

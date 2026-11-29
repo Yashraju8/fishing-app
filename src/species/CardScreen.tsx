@@ -57,6 +57,12 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
 
         <h3>Where to find it</h3>
         <p>{card.whereItHolds}</p>
+        {card.caution && (
+          <div role="note" aria-label="Caution" className="caution">
+            <strong>Caution</strong>
+            <p>{card.caution}</p>
+          </div>
+        )}
 
         <h3>Bait rig</h3>
         <ul className="carousel bait-cards in-card">
@@ -65,6 +71,7 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
           ))}
         </ul>
         <dl className="rig">
+          {card.outfit && <><dt>Outfit</dt><dd>{card.outfit}</dd></>}
           <dt>Bait</dt><dd>{card.bait.bait}</dd>
           <dt>Hook</dt><dd>{card.bait.hook}</dd>
           <dt>Sinker</dt><dd>{card.bait.sinker}</dd>

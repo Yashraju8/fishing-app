@@ -33,9 +33,7 @@ export function FishRecorded({ fish, from, month, onOpenCard }: FishRecordedProp
               return (
                 <li key={f.key} className="fish-card" data-testid={`fish-${f.key}`}>
                   <Photo subject={s.key} name={s.name} size="card" />
-                  {s.hasCard
-                    ? <button type="button" className="fish-name linklike" onClick={() => onOpenCard(s.key)}>{s.name}</button>
-                    : <span className="fish-name">{s.name}</span>}
+                  <button type="button" className="fish-name linklike" onClick={() => onOpenCard(s.key)}>{s.name}</button>
                   <small>{records(f.count)}</small>
                   {card && month && inSeason(card, month) && <span className="badge">IN SEASON</span>}
                   <MonthStrip months={months} label={`Recorded in ${monthList(months)}`} />

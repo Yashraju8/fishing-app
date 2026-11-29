@@ -1,9 +1,11 @@
-import { CARDS } from './cards';
+import { CARDS, cardByKey } from './cards';
 import { SPECIES } from './catalogue';
 
-it('one card per card species, none for extras', () => {
-  expect(CARDS.map(c => c.key).sort()).toEqual(SPECIES.filter(s => s.hasCard).map(s => s.key).sort());
+it('one card per species', () => {
+  expect(CARDS.map(c => c.key)).toEqual(SPECIES.map(s => s.key));
 });
+it('kingfish needs extra gear', () => expect(cardByKey.king.outfit).toMatch(/\$100–240/));
+it('rock blackfish carries the rock fishing caution', () => expect(cardByKey.drummer.caution).toMatch(/lifejacket/));
 
 it('every card is complete', () => {
   for (const c of CARDS) {
@@ -21,7 +23,7 @@ it('no card says safe or guaranteed', () => {
 
 it('sentences stay under 25 words', () => {
   const texts = (c: (typeof CARDS)[number]) => [
-    c.looksLike, c.lookalikes, c.bestTides, c.whereItHolds,
+    c.looksLike, c.lookalikes, c.bestTides, c.whereItHolds, c.outfit ?? '', c.caution ?? '',
     c.bait.bait, c.bait.hook, c.bait.sinker, c.bait.leader, ...c.bait.rigSteps,
     c.lure.lure, c.lure.how,
   ];

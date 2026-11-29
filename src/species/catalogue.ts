@@ -3,11 +3,10 @@ export interface SpeciesDef {
   name: string;
   /** ALA filter query (biocache fq) that selects this fish. */
   alaQuery: string;
-  hasCard: boolean;
 }
 
-const card = (key: string, name: string, alaQuery: string): SpeciesDef => ({ key, name, alaQuery, hasCard: true });
-const extra = (key: string, name: string, alaQuery: string): SpeciesDef => ({ key, name, alaQuery, hasCard: false });
+/** Every species has a guide card (src/species/cards.ts), in this order. */
+const card = (key: string, name: string, alaQuery: string): SpeciesDef => ({ key, name, alaQuery });
 
 export const SPECIES: SpeciesDef[] = [
   card('ybream', 'Yellowfin bream', 'taxon_name:"Acanthopagrus australis"'),
@@ -25,12 +24,12 @@ export const SPECIES: SpeciesDef[] = [
   card('yscad', 'Yellowtail scad', 'taxon_name:"Trachurus novaezelandiae"'),
   card('squid', 'Southern calamari', 'taxon_name:"Sepioteuthis australis"'),
   card('bscrab', 'Blue swimmer crab', 'taxon_name:"Portunus armatus"'),
-  extra('salmon', 'Australian salmon', 'taxon_name:"Arripis trutta"'),
-  extra('king', 'Yellowtail kingfish', 'taxon_name:"Seriola lalandi"'),
-  extra('twhiting', 'Trumpeter whiting', 'taxon_name:"Sillago maculata"'),
-  extra('bsflat', 'Bluespotted flathead', 'taxon_name:"Platycephalus caeruleopunctatus"'),
-  extra('flounder', 'Flounder', 'genus:"Pseudorhombus"'),
-  extra('drummer', 'Rock blackfish', 'taxon_name:"Girella elevata"'),
+  card('salmon', 'Australian salmon', 'taxon_name:"Arripis trutta"'),
+  card('king', 'Yellowtail kingfish', 'taxon_name:"Seriola lalandi"'),
+  card('twhiting', 'Trumpeter whiting', 'taxon_name:"Sillago maculata"'),
+  card('bsflat', 'Bluespotted flathead', 'taxon_name:"Platycephalus caeruleopunctatus"'),
+  card('flounder', 'Flounder', 'genus:"Pseudorhombus"'),
+  card('drummer', 'Rock blackfish', 'taxon_name:"Girella elevata"'),
 ];
 
 export const speciesByKey: Record<string, SpeciesDef> = Object.fromEntries(SPECIES.map(s => [s.key, s]));

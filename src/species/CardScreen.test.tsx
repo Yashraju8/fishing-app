@@ -47,3 +47,20 @@ it('bait rig shows the bait photos', () => {
   render(<CardScreen speciesKey="dflat" now={fresh} onClose={() => {}} />);
   for (const name of ['Whitebait', 'Peeled prawn', 'Live poddy mullet']) expect(screen.getByRole('img', { name })).toBeInTheDocument();
 });
+
+// Phase 3.1: optional guide parts.
+it('kingfish shows the Outfit row, tailor has none', () => {
+  const { unmount } = render(<CardScreen speciesKey="king" now={fresh} onClose={() => {}} />);
+  expect(screen.getByText('Outfit')).toBeInTheDocument();
+  expect(screen.getByText(/\$100–240/)).toBeInTheDocument();
+  unmount();
+  render(<CardScreen speciesKey="tailor" now={fresh} onClose={() => {}} />);
+  expect(screen.queryByText('Outfit')).toBeNull();
+});
+it('rock blackfish shows the Caution box, tailor has none', () => {
+  const { unmount } = render(<CardScreen speciesKey="drummer" now={fresh} onClose={() => {}} />);
+  expect(screen.getByRole('note', { name: 'Caution' })).toHaveTextContent(/lifejacket/);
+  unmount();
+  render(<CardScreen speciesKey="tailor" now={fresh} onClose={() => {}} />);
+  expect(screen.queryByRole('note')).toBeNull();
+});

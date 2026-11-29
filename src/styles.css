@@ -1,7 +1,7 @@
 /* Dark theme (Phase 3). Tokens are used everywhere below. */
 :root {
   --bg: #07111c; --card: #101c2a; --card2: #18263a; --line: #1f2f42; --grid: #2a3b50;
-  --text: #eef3f8; --dim: #8fa1b5; --accent: #35c3f0; --good: #2ed3a0; --ok: #a6e8cf; --quiet: #2a3b50;
+  --text: #eef3f8; --dim: #8fa1b5; --accent: #35c3f0; --good: #2ed3a0; --ok: #a6e8cf; --quiet: #2a3b50; --warn: #f2b84b;
 }
 :root { color-scheme: dark; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
 html, body, #root, .app { margin: 0; height: 100%; }
@@ -80,6 +80,9 @@ a { color: var(--accent); }
 .rig { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 15px; }
 .rig dt { font-weight: 700; color: var(--dim); }
 .rig dd { margin: 0; }
+.caution { background: var(--card2); border-left: 3px solid var(--warn); border-radius: 8px; padding: 12px; margin: 8px 0; }
+.caution strong { color: var(--warn); }
+.caution p { margin: 4px 0 0; }
 .steps { padding-left: 20px; font-size: 15px; line-height: 1.45; }
 .steps li { margin: 4px 0; }
 .steps svg { max-width: 240px; display: block; margin: 0 0 4px; background: #fff; color: var(--bg); border-radius: 8px; }

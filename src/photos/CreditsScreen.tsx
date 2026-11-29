@@ -14,7 +14,7 @@ export function CreditsScreen({ onClose }: { onClose(): void }) {
         <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body">
-        <p className="note">Photos from Wikimedia Commons, used under the licence shown. Tap one to see its source page.</p>
+        <p className="note">Photos from Wikimedia Commons and iNaturalist, used under the licence shown. Tap one to see its source page.</p>
         <ul className="credits" aria-label="Photo credits">
           {photos.map(([key, p]) => (
             <li key={key}>

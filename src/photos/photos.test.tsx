@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { allowedLicence } from '../../pipeline/photos';
 import { CARDS } from '../species/cards';
+import { SPECIES } from '../species/catalogue';
 import { BAITS } from './baits';
 import credits from './credits.json';
 import { Photo } from './Photo';
@@ -16,7 +17,7 @@ it('every photo in credits.json has a file, a credit and an allowed licence', ()
     expect(existsSync(resolve(__dirname, `../../public/photos/${key}.webp`)), key).toBe(true);
     expect(c.credit, key).toBeTruthy();
     expect(allowedLicence(c.licence), key).toBe(true);
-    expect(c.sourceUrl, key).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+    expect(c.sourceUrl, key).toMatch(/^https:\/\/(commons\.wikimedia\.org|www\.inaturalist\.org)\//);
   }
 });
 it('every card bait key is a known bait', () => {
@@ -36,4 +37,21 @@ it('a photo has the fish name as alt text', () => {
   render(<Photo subject={key} name="Some fish" size="card" />);
   expect(screen.getByRole('img', { name: 'Some fish' }).getAttribute('src')).toContain(`photos/${key}.webp`);
   expect(photoFor(key)?.licence).toBe(entries[0][1].licence);
+});
+
+// Phase 3.1: every fish and every bait has a photo, except fish frames: neither Commons nor iNaturalist
+// had a free photo of filleted fish frames (searched 29 Nov 2026), so that bait keeps the placeholder.
+const NO_FREE_PHOTO = ['frames'];
+it('every fish and bait has a credited photo', () => {
+  for (const key of [...SPECIES.map(s => s.key), ...BAITS.map(b => b.key)].filter(k => !NO_FREE_PHOTO.includes(k))) {
+    const p = photoFor(key);
+    expect(p, key).toBeDefined();
+    expect(p!.credit && p!.licence, key).toBeTruthy();
+    expect(p!.sourceUrl, key).toMatch(/^https:\/\//);
+  }
+});
+it('photo credits name both photo sources', async () => {
+  const { CreditsScreen } = await import('./CreditsScreen');
+  render(<CreditsScreen onClose={() => {}} />);
+  expect(screen.getByText('Photos from Wikimedia Commons and iNaturalist, used under the licence shown. Tap one to see its source page.')).toBeInTheDocument();
 });

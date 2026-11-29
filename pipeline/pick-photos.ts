@@ -1,8 +1,9 @@
 // Step 2 of the photo flow (step 1 is pipeline/photos.ts on GitHub Actions).
 //   npx tsx pipeline/pick-photos.ts sheets <candidates-dir> <sheets-dir>
 //     → numbered contact sheets, 6 subjects each, to check every candidate by eye
-//   npx tsx pipeline/pick-photos.ts write <candidates-dir>
+//   npx tsx pipeline/pick-photos.ts write <candidates-dir> [key ...]
 //     → reads pipeline/photo-picks.json ({ key: n } — every pick checked by eye on the sheets), writes public/photos/<key>.webp (640 px) and src/photos/credits.json
+//       With keys, only those photos are rewritten and their credits merged into the existing credits.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
@@ -38,27 +39,32 @@ function label(text: string, width: number, height: number): Buffer {
     + `<text x="6" y="${height - 8}" font-family="sans-serif" font-size="20" fill="#fff">${text}</text></svg>`);
 }
 
-async function write(dir: string) {
+async function write(dir: string, only: string[]) {
   const all: Record<string, Candidate[]> = JSON.parse(readFileSync(join(dir, 'candidates.json'), 'utf8'));
-  // { key: n } or { key: { n, credit } } when the file's own credit line is unusable (e.g. a bare URL).
-  const picks: Record<string, number | { n: number; credit?: string }> = JSON.parse(readFileSync('pipeline/photo-picks.json', 'utf8'));
+  // { key: n } or { key: { n, credit, turn } }: credit when the file's own credit line is unusable or must say what changed;
+  // turn (degrees clockwise) when a portrait photo is turned to fit the wide hero.
+  const picks: Record<string, number | { n: number; credit?: string; turn?: number }> = JSON.parse(readFileSync('pipeline/photo-picks.json', 'utf8'));
   mkdirSync('public/photos', { recursive: true });
-  const credits: Record<string, { credit: string; licence: string; sourceUrl: string }> = {};
+  const credits: Record<string, { credit: string; licence: string; sourceUrl: string }> =
+    only.length ? JSON.parse(readFileSync('src/photos/credits.json', 'utf8')) : {};
   let total = 0;
   for (const [key, pick] of Object.entries(picks).sort()) {
+    if (only.length && !only.includes(key)) continue;
     const n = typeof pick === 'number' ? pick : pick.n;
     const c = all[key]?.find(x => x.n === n);
     if (!c) throw new Error(`No candidate ${key}-${n}`);
-    const info = await sharp(join(dir, `${key}-${n}.jpg`)).rotate().resize({ width: 640, withoutEnlargement: true })
+    const turn = typeof pick === 'object' ? pick.turn ?? 0 : 0;
+    const info = await sharp(join(dir, `${key}-${n}.jpg`)).rotate().rotate(turn).resize({ width: 640, withoutEnlargement: true })
       .webp({ quality: 70 }).toFile(join('public/photos', `${key}.webp`));
     total += info.size;
     credits[key] = { credit: (typeof pick === 'object' && pick.credit) || c.credit, licence: c.licence, sourceUrl: c.sourceUrl };
   }
-  writeFileSync('src/photos/credits.json', JSON.stringify(credits, null, 2) + '\n');
+  const sorted = Object.fromEntries(Object.entries(credits).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync('src/photos/credits.json', JSON.stringify(sorted, null, 2) + '\n');
   console.log(`${Object.keys(credits).length} photos, ${(total / 1024 / 1024).toFixed(2)} MB`);
 }
 
-const [cmd, a, b] = process.argv.slice(2);
+const [cmd, a, b, ...rest] = process.argv.slice(2);
 if (cmd === 'sheets') await sheets(a, b);
-else if (cmd === 'write') await write(a);
+else if (cmd === 'write') await write(a, [b, ...rest].filter(Boolean));
 else console.log('usage: pick-photos.ts sheets <dir> <out> | write <dir>');

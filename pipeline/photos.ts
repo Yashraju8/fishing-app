@@ -1,9 +1,10 @@
-// Finds freely licensed photo candidates for every fish and bait on Wikimedia Commons.
+// Finds freely licensed photo candidates for every fish and bait on Wikimedia Commons, and for fish on iNaturalist.
 // Run on GitHub Actions (the dev sandbox can't reach Commons):
 //   probe.yml with script=pipeline/photos.ts → artifact probe-out/photos/<key>-<n>.jpg + candidates.json
 // Candidates are then checked by eye and picked with pipeline/pick-photos.ts.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SPECIES } from '../src/species/catalogue';
 
 type Meta = Record<string, { value?: string } | undefined>;
 
@@ -21,6 +22,26 @@ export function creditOf(meta: Meta): { credit: string; licence: string } {
   const credit = stripHtml(meta.Artist?.value) || stripHtml(meta.Credit?.value) || 'Unknown author';
   return { credit: credit.replace(/^User:/, '').slice(0, 120), licence: stripHtml(meta.LicenseShortName?.value) };
 }
+
+/** iNaturalist licence codes we can use: CC0, CC BY, CC BY-SA. The photo's own code decides, not the observation's. */
+export function inatLicenceOk(code: string | null | undefined): boolean {
+  return ['cc0', 'cc-by', 'cc-by-sa'].includes((code ?? '').toLowerCase());
+}
+
+export function inatLicence(code: string): string {
+  const c = code.toLowerCase();
+  return c === 'cc0' ? 'CC0' : c.toUpperCase().replace(/^CC-/, 'CC ');
+}
+
+/** "(c) Jane Citizen, some rights reserved (CC BY)" → "Jane Citizen". */
+export function inatCredit(attribution: string): string {
+  const uploaded = /uploaded by (.+)$/i.exec(attribution);
+  if (uploaded) return uploaded[1].trim();
+  return attribution.replace(/^\(c\)\s*/i, '').replace(/,\s*(some|no|all) rights reserved.*$/i, '').trim().slice(0, 120);
+}
+
+/** iNaturalist search results link the square thumbnail; the large size is about 1024 px. */
+export const inatLarge = (url: string) => url.replace(/\/square\.(jpe?g|png)/i, '/large.$1');
 
 /** Commons search terms per subject: scientific name first, then a plain-words fallback. */
 const FISH: Record<string, string[]> = {
@@ -57,10 +78,37 @@ const BAIT: Record<string, string[]> = {
   bread: ['white bread slice', 'white bread'],
   weed: ['Ulva intestinalis', 'Enteromorpha'],
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
-  frames: ['fish frame', 'fish head bones', 'fish heads'],
+  frames: ['fish frame', 'fish carcass', 'fish skeleton', 'fish head bones', 'fish heads'],
 };
 
 interface Candidate { n: number; title: string; sourceUrl: string; credit: string; licence: string; width: number; height: number }
+
+const INAT = 'https://api.inaturalist.org/v1/observations';
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** The scientific name from a catalogue ALA query, e.g. taxon_name:"Seriola lalandi" → Seriola lalandi. */
+const taxonOf = (key: string) => /"(.+)"/.exec(SPECIES.find(s => s.key === key)?.alaQuery ?? '')?.[1];
+
+/** Research-grade Australian sightings, most-voted first; only photos whose own licence passes. */
+async function inatPhotos(taxon: string): Promise<{ url: string; credit: string; licence: string; sourceUrl: string; id: number; width: number; height: number }[]> {
+  const q = new URLSearchParams({
+    taxon_name: taxon, quality_grade: 'research', photo_license: 'cc0,cc-by,cc-by-sa', photos: 'true',
+    place_id: '6744', per_page: '30', order_by: 'votes',
+  });
+  await sleep(1000); // iNaturalist asks for about one request a second
+  const res = await fetch(`${INAT}?${q}`, { headers: { 'User-Agent': UA } });
+  if (!res.ok) throw new Error(`iNaturalist search failed ${res.status} for ${taxon}`);
+  const json = await res.json();
+  const out = [];
+  for (const o of json.results ?? []) {
+    for (const p of o.photos ?? []) {
+      if (!inatLicenceOk(p.license_code) || !p.url) continue;
+      const d = p.original_dimensions ?? {};
+      out.push({ url: inatLarge(p.url), credit: inatCredit(p.attribution ?? ''), licence: inatLicence(p.license_code), sourceUrl: o.uri, id: o.id, width: d.width ?? 0, height: d.height ?? 0 });
+    }
+  }
+  return out;
+}
 
 const UA = 'fishing-app/1.0 (https://github.com/Yashraju8/fishing-app; photo credits shown in app)';
 const API = 'https://commons.wikimedia.org/w/api.php';
@@ -102,6 +150,22 @@ async function main() {
         const n = picked.length + 1;
         writeFileSync(join(out, `${key}-${n}.jpg`), Buffer.from(await img.arrayBuffer()));
         picked.push({ n, title: p.title, sourceUrl: ii.descriptionurl, credit, licence, width: ii.width, height: ii.height });
+      }
+    }
+    const taxon = key in FISH ? taxonOf(key) : undefined;
+    if (taxon) {
+      let found: Awaited<ReturnType<typeof inatPhotos>> = [];
+      try { found = await inatPhotos(taxon); } catch (e) { console.log(String(e)); }
+      let added = 0;
+      for (const f of found) {
+        if (added >= 6) break;
+        if (f.width && f.width < 500) continue;
+        const img = await fetch(f.url, { headers: { 'User-Agent': UA } });
+        if (!img.ok) continue;
+        const n = picked.length + 1;
+        writeFileSync(join(out, `${key}-${n}.jpg`), Buffer.from(await img.arrayBuffer()));
+        picked.push({ n, title: `iNaturalist observation ${f.id}`, sourceUrl: f.sourceUrl, credit: f.credit, licence: f.licence, width: f.width, height: f.height });
+        added++;
       }
     }
     all[key] = picked;

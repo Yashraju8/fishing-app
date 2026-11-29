@@ -1,4 +1,4 @@
-import { allowedLicence, creditOf } from './photos';
+import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk } from './photos';
 
 it.each([
   ['CC BY-SA 4.0', true], ['CC BY 2.0', true], ['CC BY-SA 2.5 au', true], ['CC0', true], ['Public domain', true], ['PD-US', true],
@@ -15,4 +15,25 @@ it('credit falls back to the credit line, then to unknown', () => {
 });
 it('credit drops a wiki "User:" prefix', () => {
   expect(creditOf({ Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Famartin">User:Famartin</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } }).credit).toBe('Famartin');
+});
+
+// Phase 3.1: iNaturalist.
+it.each([
+  ['cc0', true], ['cc-by', true], ['cc-by-sa', true], ['CC-BY', true],
+  ['cc-by-nc', false], ['cc-by-nd', false], ['cc-by-nc-sa', false], [null, false], ['', false],
+])('iNaturalist licence %s allowed: %s', (code, ok) => expect(inatLicenceOk(code)).toBe(ok));
+it('iNaturalist licence code becomes readable text', () => {
+  expect(inatLicence('cc0')).toBe('CC0');
+  expect(inatLicence('cc-by')).toBe('CC BY');
+  expect(inatLicence('cc-by-sa')).toBe('CC BY-SA');
+});
+it.each([
+  ['(c) Jane Citizen, some rights reserved (CC BY)', 'Jane Citizen'],
+  ['Sam Lee, no rights reserved (CC0)', 'Sam Lee'],
+  ['no rights reserved, uploaded by Sam', 'Sam'],
+  ['(c) Kim', 'Kim'],
+])('iNaturalist credit from %s', (attribution, credit) => expect(inatCredit(attribution)).toBe(credit));
+it('iNaturalist photo URL switches to the large size', () => {
+  expect(inatLarge('https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg')).toBe('https://inaturalist-open-data.s3.amazonaws.com/photos/1/large.jpg');
+  expect(inatLarge('https://static.inaturalist.org/photos/9/square.jpeg?1590')).toBe('https://static.inaturalist.org/photos/9/large.jpeg?1590');
 });

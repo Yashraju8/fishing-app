@@ -16,7 +16,7 @@ async function sheets(dir: string, outDir: string) {
   const keys = Object.keys(all);
   for (let s = 0; s * 6 < keys.length; s++) {
     const group = keys.slice(s * 6, s * 6 + 6);
-    const cols = 6, rows = group.length;
+    const cols = Math.max(6, ...group.map(k => all[k].length)), rows = group.length; // Commons + iNaturalist: up to 12 a row
     const layers: OverlayOptions[] = [];
     for (const [r, key] of group.entries()) {
       layers.push({ input: label(`${key}`, TILE * cols, LABEL), top: r * (TILE + LABEL), left: 0 });

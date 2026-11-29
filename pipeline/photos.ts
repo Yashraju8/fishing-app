@@ -86,7 +86,7 @@ const BAIT: Record<string, string[]> = {
   bread: ['white bread slice', 'white bread'],
   weed: ['Ulva intestinalis', 'Enteromorpha'],
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
-  frames: ['fish carcass', 'filleted fish carcass', 'fish heads market', 'fish head', 'fish bones'],
+  frames: ['salmon frame', 'filleted fish skeleton', 'fish skeleton fillet', 'fish rack bones', 'fish carcass'],
 };
 
 interface Candidate { n: number; title: string; sourceUrl: string; credit: string; licence: string; width: number; height: number }
@@ -96,6 +96,32 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** The scientific name from a catalogue ALA query, e.g. taxon_name:"Seriola lalandi" → Seriola lalandi. */
 const taxonOf = (key: string) => /"(.+)"/.exec(SPECIES.find(s => s.key === key)?.alaQuery ?? '')?.[1];
+
+interface InatPhoto { id: number; license_code?: string | null; attribution?: string; url?: string; original_dimensions?: { width?: number; height?: number } }
+type InatCandidate = { id: number; url: string; credit: string; licence: string; sourceUrl: string; width: number; height: number };
+
+/** A photo from iNaturalist's curated species photos, or null when its licence doesn't pass. */
+export function inatPhotoCandidate(p: InatPhoto): InatCandidate | null {
+  if (!inatLicenceOk(p.license_code) || !p.url) return null;
+  return {
+    id: p.id, url: inatLarge(p.url), credit: inatCredit(p.attribution ?? ''), licence: inatLicence(p.license_code!),
+    sourceUrl: `https://www.inaturalist.org/photos/${p.id}`, width: p.original_dimensions?.width ?? 0, height: p.original_dimensions?.height ?? 0,
+  };
+}
+
+/** The species' curated photos on iNaturalist (what its species page shows), best first. */
+async function inatTaxonPhotos(taxon: string): Promise<InatCandidate[]> {
+  await sleep(1000);
+  const found = await fetch(`https://api.inaturalist.org/v1/taxa?${new URLSearchParams({ q: taxon, per_page: '1' })}`, { headers: { 'User-Agent': UA } });
+  if (!found.ok) throw new Error(`iNaturalist taxa search failed ${found.status} for ${taxon}`);
+  const id = (await found.json()).results?.[0]?.id;
+  if (!id) return [];
+  await sleep(1000);
+  const res = await fetch(`https://api.inaturalist.org/v1/taxa/${id}`, { headers: { 'User-Agent': UA } });
+  if (!res.ok) throw new Error(`iNaturalist taxon ${id} failed ${res.status}`);
+  const photos: { photo: InatPhoto }[] = (await res.json()).results?.[0]?.taxon_photos ?? [];
+  return photos.map(tp => inatPhotoCandidate(tp.photo)).filter((c): c is InatCandidate => c !== null);
+}
 
 /** Research-grade Australian sightings, most-voted first; only photos whose own licence passes. */
 async function inatPhotos(taxon: string, anywhere: boolean): Promise<{ url: string; credit: string; licence: string; sourceUrl: string; id: number; width: number; height: number }[]> {
@@ -163,8 +189,9 @@ async function main() {
     }
     const taxon = key in FISH ? taxonOf(key) : undefined;
     if (taxon) {
-      let found: Awaited<ReturnType<typeof inatPhotos>> = [];
-      try { found = await inatPhotos(taxon, anywhere); } catch (e) { console.log(String(e)); }
+      let found: InatCandidate[] = [];
+      try { found.push(...await inatTaxonPhotos(taxon)); } catch (e) { console.log(String(e)); }
+      try { found.push(...await inatPhotos(taxon, anywhere)); } catch (e) { console.log(String(e)); }
       let added = 0;
       for (const f of found) {
         if (added >= 6) break;
@@ -173,7 +200,7 @@ async function main() {
         if (!img.ok) continue;
         const n = picked.length + 1;
         writeFileSync(join(out, `${key}-${n}.jpg`), Buffer.from(await img.arrayBuffer()));
-        picked.push({ n, title: `iNaturalist observation ${f.id}`, sourceUrl: f.sourceUrl, credit: f.credit, licence: f.licence, width: f.width, height: f.height });
+        picked.push({ n, title: f.sourceUrl.includes('/photos/') ? `iNaturalist photo ${f.id}` : `iNaturalist observation ${f.id}`, sourceUrl: f.sourceUrl, credit: f.credit, licence: f.licence, width: f.width, height: f.height });
         added++;
       }
     }

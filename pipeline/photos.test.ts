@@ -1,4 +1,4 @@
-import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, landscape, parseArgs } from './photos';
+import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, inatPhotoCandidate, landscape, parseArgs } from './photos';
 
 it.each([
   ['CC BY-SA 4.0', true], ['CC BY 2.0', true], ['CC BY-SA 2.5 au', true], ['CC0', true], ['Public domain', true], ['PD-US', true],
@@ -45,4 +45,9 @@ it('only landscape photos fit the guide hero', () => {
   expect(landscape(1024, 768)).toBe(true);
   expect(landscape(768, 1024)).toBe(false);
   expect(landscape(0, 0)).toBe(true); // size unknown: let the eye check decide
+});
+it('an iNaturalist species photo becomes a candidate with its own page', () => {
+  const photo = { id: 42, license_code: 'cc-by', attribution: '(c) Ann Lee, some rights reserved (CC BY)', url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/42/square.jpg', original_dimensions: { width: 2048, height: 1365 } };
+  expect(inatPhotoCandidate(photo)).toEqual({ id: 42, url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/42/large.jpg', credit: 'Ann Lee', licence: 'CC BY', sourceUrl: 'https://www.inaturalist.org/photos/42', width: 2048, height: 1365 });
+  expect(inatPhotoCandidate({ ...photo, license_code: 'cc-by-nc' })).toBeNull();
 });

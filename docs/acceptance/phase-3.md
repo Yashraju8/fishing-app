@@ -4,16 +4,16 @@ Phase 3 (pictures and graphs): 31 licensed photos for fish and baits, a dark the
 (fish photo cards, baits, next 24 hours charts) and a Forecast sheet with Weather and Good times tabs.
 Deployed 28 Nov 2026 from main @ 9817547 (deploy run 46141780871, green).
 
-Checks on Yash's iPhone (results pending). The six Phase 2 checks in `phase-2.md` are done in the same session.
+Checks on Yash's iPhone, 29 Nov 2026 (Wallys Wharf, online and in flight mode). Yash: "Everything works fine but the close button on the top right is too high up to the point I cannot click on it. Same as the recentering button in the top right." Both were fixed the same day (main @ 3dd8eeb, deploy run 46223278768, green): full-height sheets and the map's locate button now sit below the status bar.
 
 | # | Check | Result |
 |---|---|---|
-| 1 | Lilli Pilli wharf shows photo cards for the fish recorded (records and IN SEASON), "Baits for …" with photos, and the Tide, Good times and Wind and rain charts for the next 24 hours | pending |
-| 2 | Forecast (or Full forecast) opens the Weather tab: now summary, hour ruler, readout and six charts lined up by hour; tapping an hour changes the readout; swiping one chart sideways moves them all; the ruler stays at the top while scrolling down | pending |
-| 3 | Good times shows charts for the fish recorded there (Show all for more), with best windows; tapping a fish name opens its card | pending |
-| 4 | A fish card shows its photo and "Photo: … · licence" credit, and photo tiles for its baits; Getting started shows fish guides as photo tiles and a Photo credits list | pending |
-| 5 | Directions opens Apple Maps to the spot; Fish guides opens Getting started at the guides | pending |
-| 6 | In flight mode: photos, cards and Getting started still show; a spot opened before shows its saved forecast, and the Forecast sheet says "Saved forecast from …" | pending |
+| 1 | Lilli Pilli wharf shows photo cards for the fish recorded (records and IN SEASON), "Baits for …" with photos, and the Tide, Good times and Wind and rain charts for the next 24 hours | pass — photo cards with records and IN SEASON, baits with photos, next 24 hours charts (screenshots) |
+| 2 | Forecast (or Full forecast) opens the Weather tab: now summary, hour ruler, readout and six charts lined up by hour; tapping an hour changes the readout; swiping one chart sideways moves them all; the ruler stays at the top while scrolling down | pass — readout, lined-up Weather charts, sticky ruler (screenshots) |
+| 3 | Good times shows charts for the fish recorded there (Show all for more), with best windows; tapping a fish name opens its card | pass — per-fish charts, Show all 10 fish, best windows (screenshots) |
+| 4 | A fish card shows its photo and "Photo: … · licence" credit, and photo tiles for its baits; Getting started shows fish guides as photo tiles and a Photo credits list | pass, with one bug: the card's Close sat under the status bar and couldn't be tapped — fixed in 3dd8eeb |
+| 5 | Directions opens Apple Maps to the spot; Fish guides opens Getting started at the guides | pass — Directions opened Apple Maps to the spot (screenshot); Fish guides reported working |
+| 6 | In flight mode: photos, cards and Getting started still show; a spot opened before shows its saved forecast, and the Forecast sheet says "Saved forecast from …" | pass — flight mode showed the saved forecast with "Saved 2:55 pm · Sun 29 Nov" (screenshot) |
 
 ## Decisions made during the build
 
@@ -47,6 +47,9 @@ Calls I made where the plan was silent or didn't fit, with what it costs if a ca
 - Fish cards keep the Phase 2 month strip under the photo.
 - Next 24 hours uses the fish with the most records here (or "Any fish") for its Good times chart.
 - The Forecast button waits until conditions have loaded (or a saved forecast exists). Fish guides opens Getting started at its fish list.
+
+**Found on the phone and fixed**
+- Close on full-height sheets and the map's locate button were under the iPhone status bar and couldn't be tapped. Phase 3 had made those sheets 94% of the screen (Phase 2 used 88%), and the locate button never had a status-bar offset. Both now start below `env(safe-area-inset-top)`; a test checks the rules.
 
 **Build and checks**
 - The probe workflow was made safer: its input is passed as data and the script step gets no write access.

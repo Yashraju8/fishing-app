@@ -1,4 +1,4 @@
-import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk } from './photos';
+import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, landscape, parseArgs } from './photos';
 
 it.each([
   ['CC BY-SA 4.0', true], ['CC BY 2.0', true], ['CC BY-SA 2.5 au', true], ['CC0', true], ['Public domain', true], ['PD-US', true],
@@ -36,4 +36,13 @@ it.each([
 it('iNaturalist photo URL switches to the large size', () => {
   expect(inatLarge('https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg')).toBe('https://inaturalist-open-data.s3.amazonaws.com/photos/1/large.jpg');
   expect(inatLarge('https://static.inaturalist.org/photos/9/square.jpeg?1590')).toBe('https://static.inaturalist.org/photos/9/large.jpeg?1590');
+});
+it('arguments pick subjects and an optional worldwide iNaturalist search', () => {
+  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true });
+  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false });
+});
+it('only landscape photos fit the guide hero', () => {
+  expect(landscape(1024, 768)).toBe(true);
+  expect(landscape(768, 1024)).toBe(false);
+  expect(landscape(0, 0)).toBe(true); // size unknown: let the eye check decide
 });

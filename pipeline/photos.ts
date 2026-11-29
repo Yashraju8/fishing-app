@@ -40,6 +40,14 @@ export function inatCredit(attribution: string): string {
   return attribution.replace(/^\(c\)\s*/i, '').replace(/,\s*(some|no|all) rights reserved.*$/i, '').trim().slice(0, 120);
 }
 
+/** Command line: subject keys, plus --anywhere to search iNaturalist worldwide instead of Australia only. */
+export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean } {
+  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere') };
+}
+
+/** The guide hero is wide, so tall photos crop badly. Unknown sizes (0) pass to the eye check. */
+export const landscape = (width: number, height: number) => !width || !height || width >= height;
+
 /** iNaturalist search results link the square thumbnail; the large size is about 1024 px. */
 export const inatLarge = (url: string) => url.replace(/\/square\.(jpe?g|png)/i, '/large.$1');
 
@@ -78,7 +86,7 @@ const BAIT: Record<string, string[]> = {
   bread: ['white bread slice', 'white bread'],
   weed: ['Ulva intestinalis', 'Enteromorpha'],
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
-  frames: ['fish frame', 'fish carcass', 'fish skeleton', 'fish head bones', 'fish heads'],
+  frames: ['fish carcass', 'filleted fish carcass', 'fish heads market', 'fish head', 'fish bones'],
 };
 
 interface Candidate { n: number; title: string; sourceUrl: string; credit: string; licence: string; width: number; height: number }
@@ -90,10 +98,11 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const taxonOf = (key: string) => /"(.+)"/.exec(SPECIES.find(s => s.key === key)?.alaQuery ?? '')?.[1];
 
 /** Research-grade Australian sightings, most-voted first; only photos whose own licence passes. */
-async function inatPhotos(taxon: string): Promise<{ url: string; credit: string; licence: string; sourceUrl: string; id: number; width: number; height: number }[]> {
+async function inatPhotos(taxon: string, anywhere: boolean): Promise<{ url: string; credit: string; licence: string; sourceUrl: string; id: number; width: number; height: number }[]> {
   const q = new URLSearchParams({
     taxon_name: taxon, quality_grade: 'research', photo_license: 'cc0,cc-by,cc-by-sa', photos: 'true',
-    place_id: '6744', per_page: '30', order_by: 'votes',
+    per_page: '30', order_by: 'votes',
+    ...(anywhere ? {} : { place_id: '6744' }),
   });
   await sleep(1000); // iNaturalist asks for about one request a second
   const res = await fetch(`${INAT}?${q}`, { headers: { 'User-Agent': UA } });
@@ -128,7 +137,7 @@ async function main() {
   const out = join('probe-out', 'photos');
   mkdirSync(out, { recursive: true });
   const all: Record<string, Candidate[]> = {};
-  const only = process.argv.slice(2); // optional: just these subjects
+  const { subjects: only, anywhere } = parseArgs(process.argv.slice(2)); // optional: just these subjects
   for (const [key, terms] of Object.entries({ ...FISH, ...BAIT })) {
     if (only.length && !only.includes(key)) continue;
     const picked: Candidate[] = [];
@@ -142,7 +151,7 @@ async function main() {
         const ii = p.imageinfo?.[0];
         if (!ii || seen.has(p.title)) continue;
         seen.add(p.title);
-        if (!['image/jpeg', 'image/png'].includes(ii.mime) || ii.width < 500) continue;
+        if (!['image/jpeg', 'image/png'].includes(ii.mime) || ii.width < 500 || !landscape(ii.width, ii.height)) continue;
         const { credit, licence } = creditOf(ii.extmetadata ?? {});
         if (!allowedLicence(licence)) continue;
         const img = await fetch(ii.thumburl, { headers: { 'User-Agent': UA } });
@@ -155,11 +164,11 @@ async function main() {
     const taxon = key in FISH ? taxonOf(key) : undefined;
     if (taxon) {
       let found: Awaited<ReturnType<typeof inatPhotos>> = [];
-      try { found = await inatPhotos(taxon); } catch (e) { console.log(String(e)); }
+      try { found = await inatPhotos(taxon, anywhere); } catch (e) { console.log(String(e)); }
       let added = 0;
       for (const f of found) {
         if (added >= 6) break;
-        if (f.width && f.width < 500) continue;
+        if ((f.width && f.width < 500) || !landscape(f.width, f.height)) continue;
         const img = await fetch(f.url, { headers: { 'User-Agent': UA } });
         if (!img.ok) continue;
         const n = picked.length + 1;

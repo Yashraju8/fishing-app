@@ -11,6 +11,8 @@ export interface LogApi {
   /** Visible records only (no tombstones). */
   data: LogData;
   ready: boolean;
+  /** Everything, tombstones included (for backups). */
+  allRecords(): LogData;
   /** The log's clock, unix seconds. */
   now(): number;
   openTrip(now?: number): Trip | null;
@@ -29,7 +31,7 @@ export interface LogApi {
 const EMPTY: LogData = { trips: [], catches: [] };
 const nope = () => Promise.reject(new Error('The catch log isn’t available here.'));
 const empty: LogApi = {
-  data: EMPTY, ready: false, now: () => Math.floor(Date.now() / 1000), openTrip: () => null,
+  data: EMPTY, ready: false, allRecords: () => EMPTY, now: () => Math.floor(Date.now() / 1000), openTrip: () => null,
   startTrip: nope, endTrip: nope, logCatch: nope, updateCatch: nope, deleteCatch: nope, renameTrip: nope, deleteTrip: nope, applyRecords: nope,
 };
 const LogCtx = createContext<LogApi>(empty);
@@ -95,6 +97,7 @@ export function LogProvider({ store: given, fetchImpl, clock = realClock, childr
   const api: LogApi = {
     data: visible(all),
     ready,
+    allRecords: () => allRef.current,
     now: clock,
     openTrip: (now = clock()) => findOpenTrip(visible(allRef.current), now),
     async startTrip(place, now = clock()) {

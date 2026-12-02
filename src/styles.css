@@ -74,6 +74,13 @@ a { color: var(--accent); }
 .rename input { flex: 1; font: inherit; font-size: 17px; color: var(--text); background: var(--bg); border: 1px solid var(--grid); border-radius: 8px; padding: 6px 10px; }
 .pb { color: var(--warn); font-weight: 700; }
 .log-sheet .chips { margin: 0 0 12px; }
+.backup-reminder { background: var(--card2); border-left: 3px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin: 4px 0 8px; }
+.backup-reminder { display: flex; align-items: center; gap: 10px; }
+.backup-reminder p { margin: 0; flex: 1; }
+.backup { margin-top: 12px; }
+.backup .btns { margin: 0; }
+.file-btn { position: relative; overflow: hidden; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .forecast-sheet .sheet-head { align-items: center; }
 .forecast-sheet .sheet-head h2 { flex: 1; text-align: center; margin-right: 40px; font-size: 20px; }
 .note { font-size: 13px; color: var(--dim); margin: 4px 0; }

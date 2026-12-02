@@ -88,3 +88,34 @@ it('What’s working before 3 catches explains itself', async () => {
   await tab('What’s working');
   expect(screen.getByText('Log 3 of a fish to see what’s working for it.')).toBeInTheDocument();
 });
+
+// Backup and restore.
+it('restoring the same file twice adds nothing the second time', async () => {
+  const { backupFile } = await import('./backup');
+  await show({ trips: [], catches: [] });
+  const file = backupFile({ trips: [trip({ end: T + H })], catches: [fish()] }, T);
+  const input = screen.getByLabelText('Restore from a backup file');
+  await userEvent.upload(input, file);
+  expect(await screen.findByText('Restored: 1 trips and 1 fish added or updated.')).toBeInTheDocument();
+  await userEvent.upload(input, file);
+  expect(await screen.findByText('Restored: 0 trips and 0 fish added or updated.')).toBeInTheDocument();
+});
+it('a wrong file says so', async () => {
+  await show({ trips: [], catches: [] });
+  await userEvent.upload(screen.getByLabelText('Restore from a backup file'), new File(['hello'], 'notes.json', { type: 'application/json' }));
+  expect(await screen.findByText('This isn’t a catch log backup.')).toBeInTheDocument();
+});
+it('Back up saves the file and remembers when', async () => {
+  URL.createObjectURL = vi.fn(() => 'blob:x');
+  URL.revokeObjectURL = vi.fn();
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  await userEvent.click(screen.getByRole('button', { name: 'Back up' }));
+  expect(await screen.findByText('Backup saved. Keep it in Files or iCloud Drive.')).toBeInTheDocument();
+  expect(localStorage.getItem('fishing.log.backup.v1')).not.toBeNull();
+});
+it('the reminder shows when a backup is due', async () => {
+  localStorage.removeItem('fishing.log.backup.v1');
+  await show({ trips: [trip({ start: T - 20 * 86_400, end: T - 20 * 86_400 + H })], catches: [] });
+  expect(screen.getByText('Back up your log: it only lives on this phone.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Back up now' })).toBeInTheDocument();
+});

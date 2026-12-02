@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { NSW_LIMITS_URL } from '../species/limits';
+import { backupDue, backupFile, parseBackup, readLastBackup, saveBackup, writeLastBackup } from './backup';
 import { catchLabel, catchLine, conditionsLine, lengthRow, pbLine, tripTitle } from './format';
 import { useLog } from './LogContext';
 import { LogFishSheet } from './LogFishSheet';
+import { mergeLog } from './store';
 import { bagToday, lengths, personalBests, speciesId, speciesName, spotHistory, whatsWorking, type Count } from './records';
 import type { Catch, LogData, Trip } from './types';
 
@@ -13,6 +15,32 @@ export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void;
   const log = useLog();
   const [tab, setTab] = useState<Tab>('Trips');
   const [editing, setEditing] = useState<{ c: Catch; t: Trip } | null>(null);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [lastBackup, setLastBackup] = useState(readLastBackup);
+  const due = log.ready && backupDue(log.data, lastBackup, log.now());
+
+  async function backUp() {
+    try {
+      const result = await saveBackup(backupFile(log.allRecords(), log.now()));
+      if (result === 'cancelled') return;
+      const at = { at: log.now() };
+      writeLastBackup(at);
+      setLastBackup(at);
+      setBackupMsg('Backup saved. Keep it in Files or iCloud Drive.');
+    } catch {
+      setBackupMsg('Couldn’t save the backup. Try again.');
+    }
+  }
+  async function restore(file: File | undefined) {
+    if (!file) return;
+    try {
+      const records = mergeLog(log.allRecords(), parseBackup(await file.text()));
+      await log.applyRecords(records);
+      setBackupMsg(`Restored: ${records.trips.length} trips and ${records.catches.length} fish added or updated.`);
+    } catch (e) {
+      setBackupMsg((e as Error).message);
+    }
+  }
   return (
     <aside className="sheet log-sheet" role="dialog" aria-label="My log">
       <header className="sheet-head">
@@ -20,6 +48,12 @@ export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void;
         <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body">
+        {due && (
+          <div className="backup-reminder">
+            <p>Back up your log: it only lives on this phone.</p>
+            <button type="button" className="mini" onClick={backUp}>Back up now</button>
+          </div>
+        )}
         <div className="btns"><button type="button" className="primary" onClick={onLogFish}>Log a fish</button></div>
         <div className="chips" role="radiogroup" aria-label="Log view">
           {TABS.map(t => (
@@ -30,6 +64,16 @@ export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void;
         {tab === 'My fish' && <MyFish d={log.data} onOpenCard={onOpenCard} />}
         {tab === 'Today' && <Today d={log.data} now={log.now()} />}
         {tab === 'What’s working' && <Working d={log.data} />}
+        <div className="backup">
+          <div className="btns">
+            <button type="button" onClick={backUp}>Back up</button>
+            <label className="btn file-btn">Restore
+              <input type="file" accept="application/json,.json" aria-label="Restore from a backup file"
+                onChange={e => { restore(e.target.files?.[0]); e.target.value = ''; }} />
+            </label>
+          </div>
+          {backupMsg && <p role="status" className="note">{backupMsg}</p>}
+        </div>
       </div>
       {editing && <LogFishSheet place={editing.t.place} edit={editing.c} onClose={() => setEditing(null)} />}
     </aside>

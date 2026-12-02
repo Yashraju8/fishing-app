@@ -30,6 +30,18 @@ export const SPECIES: SpeciesDef[] = [
   card('bsflat', 'Bluespotted flathead', 'taxon_name:"Platycephalus caeruleopunctatus"'),
   card('flounder', 'Flounder', 'genus:"Pseudorhombus"'),
   card('drummer', 'Rock blackfish', 'taxon_name:"Girella elevata"'),
+  // Phase 5: offshore, then freshwater.
+  card('tflat', 'Tiger flathead', 'taxon_name:"Platycephalus richardsoni"'),
+  card('mahi', 'Mahi mahi', 'taxon_name:"Coryphaena hippurus"'),
+  card('bonito', 'Australian bonito', 'taxon_name:"Sarda australis"'),
+  card('morwong', 'Grey morwong', 'taxon_name:"Nemadactylus douglasii"'),
+  card('bass', 'Australian bass', 'taxon_name:"Percalates novemaculeata"'),
+  card('cod', 'Murray cod', 'taxon_name:"Maccullochella peelii"'),
+  card('gperch', 'Golden perch', 'taxon_name:"Macquaria ambigua"'),
+  card('rtrout', 'Rainbow trout', 'taxon_name:"Oncorhynchus mykiss"'),
+  card('btrout', 'Brown trout', 'taxon_name:"Salmo trutta"'),
+  card('carp', 'Carp', 'taxon_name:"Cyprinus carpio"'),
+  card('redfin', 'Redfin', 'taxon_name:"Perca fluviatilis"'),
 ];
 
 export const speciesByKey: Record<string, SpeciesDef> = Object.fromEntries(SPECIES.map(s => [s.key, s]));

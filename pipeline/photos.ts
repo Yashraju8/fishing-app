@@ -74,6 +74,17 @@ const FISH: Record<string, string[]> = {
   bsflat: ['bluespotted flathead', 'Platycephalus caeruleopunctatus'],
   flounder: ['Pseudorhombus arsius', 'Pseudorhombus jenynsii'],
   drummer: ['rock blackfish', 'Girella elevata'],
+  tflat: ['Platycephalus richardsoni', 'tiger flathead'],
+  mahi: ['Coryphaena hippurus', 'mahi-mahi fish'],
+  bonito: ['Sarda australis', 'Australian bonito'],
+  morwong: ['Nemadactylus douglasii', 'grey morwong'],
+  bass: ['Macquaria novemaculeata', 'Percalates novemaculeata', 'Australian bass fish'],
+  cod: ['Maccullochella peelii', 'Murray cod'],
+  gperch: ['Macquaria ambigua', 'golden perch fish'],
+  rtrout: ['Oncorhynchus mykiss', 'rainbow trout'],
+  btrout: ['Salmo trutta', 'brown trout'],
+  carp: ['Cyprinus carpio', 'common carp'],
+  redfin: ['Perca fluviatilis', 'European perch'],
 };
 const BAIT: Record<string, string[]> = {
   prawn: ['Penaeus plebejus', 'Melicertus plebejus', 'Metapenaeus macleayi', 'raw prawns'],
@@ -87,6 +98,12 @@ const BAIT: Record<string, string[]> = {
   weed: ['Ulva intestinalis', 'Enteromorpha'],
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
   frames: ['salmon frame', 'filleted fish skeleton', 'fish skeleton fillet', 'fish rack bones', 'fish carcass'],
+  earthworm: ['earthworms', 'earthworm Lumbricus', 'fishing worms'],
+  fwshrimp: ['Paratya australiensis', 'Macrobrachium australiense', 'freshwater shrimp'],
+  fwyabby: ['Cherax destructor', 'yabby crayfish'],
+  grub: ['witchetty grub', 'Endoxyla larva', 'Cossidae larva'],
+  mudeye: ['dragonfly nymph', 'Anisoptera larva', 'dragonfly larva'],
+  corn: ['sweet corn kernels', 'corn kernels'],
 };
 
 interface Candidate { n: number; title: string; sourceUrl: string; credit: string; licence: string; width: number; height: number }

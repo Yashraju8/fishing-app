@@ -3,6 +3,7 @@ import { CreditsScreen } from '../photos/CreditsScreen';
 import { Photo } from '../photos/Photo';
 import { CARDS } from '../species/cards';
 import { speciesByKey } from '../species/catalogue';
+import { limitFor } from '../species/limits';
 import { BASICS, LICENCE } from './basics';
 import { KIT, kitTotal } from './kit';
 import { KNOTS } from './knots';
@@ -60,16 +61,21 @@ export function StartScreen({ onClose, onOpenCard, startAt }: { onClose(): void;
         {onOpenCard && (
           <>
             <h3 ref={guides}>Fish guides</h3>
-            <ul className="guides">
-              {CARDS.map(c => (
-                <li key={c.key}>
-                  <button type="button" aria-label={speciesByKey[c.key].name} onClick={() => onOpenCard(c.key)}>
-                    <Photo subject={c.key} name="" size="card" />
-                    <span>{speciesByKey[c.key].name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {(['Saltwater', 'Freshwater'] as const).map(water => (
+              <section key={water}>
+                <h4 id={`guides-${water}`}>{water}</h4>
+                <ul className="guides" aria-labelledby={`guides-${water}`}>
+                  {CARDS.filter(c => !!limitFor(c.key)?.fresh === (water === 'Freshwater')).map(c => (
+                    <li key={c.key}>
+                      <button type="button" aria-label={speciesByKey[c.key].name} onClick={() => onOpenCard(c.key)}>
+                        <Photo subject={c.key} name="" size="card" />
+                        <span>{speciesByKey[c.key].name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </>
         )}
 

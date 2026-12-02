@@ -89,14 +89,14 @@ export const NSW_LIMITS: Limit[] = [
   {
     key: 'carp', legalLengthCm: null, dailyBag: null, fresh: true,
     pest: {
-      guide: 'Pest fish. NSW says captured carp must be killed humanely, then used or disposed of properly. Putting one straight back isn’t currently illegal, but NSW asks you to keep it.',
+      guide: 'NSW says captured carp must be killed humanely, then used or disposed of properly. Putting one straight back isn’t currently illegal, but NSW asks you to keep it.',
       released: 'Carp are pests. NSW asks you not to put them back: kill it humanely straight away.',
     },
   },
   {
     key: 'redfin', legalLengthCm: null, dailyBag: null, fresh: true,
     pest: {
-      guide: 'Pest fish. Kill it humanely straight away. It’s illegal to keep a redfin alive or to use one as bait. Releasing one straight away isn’t an offence, but NSW prefers you don’t.',
+      guide: 'Kill it humanely straight away. It’s illegal to keep a redfin alive or to use one as bait. Releasing one straight away isn’t an offence, but NSW prefers you don’t.',
       released: 'Redfin are pests. NSW prefers you don’t put them back: kill it humanely straight away. Keeping one alive is illegal.',
     },
   },

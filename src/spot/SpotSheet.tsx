@@ -134,7 +134,7 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
         <TripBar place={place} />
         {banners}
         {access && <p className="access">{access}</p>}
-        <FishRecorded fish={fish} from={fishFrom} month={month} onOpenCard={onOpenCard} />
+        <FishRecorded fish={fish} from={fishFrom} month={month} now={nowS} onOpenCard={onOpenCard} />
         <BaitCarousel fishKeys={fishKeys} />
         {load.state === 'loading' && !(saved && !online) && <p className="note pad">Loading conditions…</p>}
         {showSaved && <p className="saved-label">{savedLabel(saved.savedAt, saved.conditions.utcOffsetSec)}</p>}

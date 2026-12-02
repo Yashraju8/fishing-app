@@ -1,6 +1,7 @@
 import { baitByKey } from '../photos/baits';
 import { speciesByKey } from '../species/catalogue';
 import { limitFor } from '../species/limits';
+import { fillSeason, seasonStatus } from '../species/seasons';
 import { visible } from './store';
 import { sydneyDay } from './trips';
 import type { Catch, LogData, Place } from './types';
@@ -37,6 +38,7 @@ export const lengths = (d: LogData, id: string): Catch[] =>
 export const GROUP_LABELS: Record<string, string> = {
   'bream-tarwhine': 'bream and tarwhine', whiting: 'whiting', trevallies: 'trevallies', leatherjackets: 'leatherjackets',
   mullet: 'mullet', squid: 'squid', flathead: 'flathead (not dusky)', 'flounder-sole': 'flounder',
+  'bass-perch': 'bass and estuary perch', trout: 'trout and salmon',
 };
 
 function bagGroup(species: string): { key: string; label: string; bag: number } | null {
@@ -49,14 +51,16 @@ function bagGroup(species: string): { key: string; label: string; bag: number } 
 const keptToday = (d: LogData, day: string, key: string, except?: string) =>
   visible(d).catches.filter(c => c.kept && c.id !== except && sydneyDay(c.at) === day && bagGroup(c.species)?.key === key).length;
 
-/** Today's kept fish against each bag limit, for the groups with kept fish today. */
-export function bagToday(d: LogData, now: number): { label: string; kept: number; bag: number }[] {
+export interface BagRow { label: string; kept: number; bag: number; fresh?: true }
+
+/** Today's kept fish against each bag limit, for the groups with kept fish today. Freshwater groups say so. */
+export function bagToday(d: LogData, now: number): BagRow[] {
   const day = sydneyDay(now);
-  const groups = new Map<string, { label: string; kept: number; bag: number }>();
+  const groups = new Map<string, BagRow>();
   for (const c of visible(d).catches) {
     const g = c.kept && sydneyDay(c.at) === day ? bagGroup(c.species) : null;
     if (!g) continue;
-    const row = groups.get(g.key) ?? { label: g.label, kept: 0, bag: g.bag };
+    const row = groups.get(g.key) ?? { label: g.label, kept: 0, bag: g.bag, ...(limitFor(c.species)?.fresh ? { fresh: true as const } : {}) };
     row.kept++;
     groups.set(g.key, row);
   }
@@ -71,12 +75,23 @@ export function saveMessages(d: LogData, c: Catch): string[] {
     if (limit.legalLengthCm != null && c.lengthCm < limit.legalLengthCm) out.push(`Under the ${limit.legalLengthCm} cm legal length. It must go back.`);
     if (limit.maxLengthCm != null && c.lengthCm > limit.maxLengthCm) out.push(`Over the ${limit.maxLengthCm} cm maximum. It must go back.`);
   }
+  if (c.kept && limit?.season) {
+    const st = seasonStatus(limit.season, c.at);
+    if (st.inForce) out.push(fillSeason(limit.season.warning, st));
+  }
+  const over = limit?.oneOver;
+  if (c.kept && over && c.lengthCm != null && c.lengthCm > over.cm) {
+    const day = sydneyDay(c.at);
+    const another = visible(d).catches.some(x => x.id !== c.id && x.kept && x.species === c.species && sydneyDay(x.at) === day && x.lengthCm != null && x.lengthCm > over.cm);
+    if (another) out.push(over.warning);
+  }
   const g = c.kept ? bagGroup(c.species) : null;
   if (g) {
     const n = keptToday(d, sydneyDay(c.at), g.key, c.id) + 1;
     if (n === g.bag) out.push(`That’s today’s bag limit: ${g.bag} ${g.label}. Any more must go back.`);
     if (n > g.bag) out.push(`Over today’s bag limit of ${g.bag} ${g.label}. This one must go back.`);
   }
+  if (!c.kept && limit?.pest) out.push(limit.pest.released);
   if (c.lengthCm != null) {
     const others = { trips: d.trips, catches: d.catches.filter(x => x.id !== c.id) };
     const prev = personalBests(others).get(speciesId(c));

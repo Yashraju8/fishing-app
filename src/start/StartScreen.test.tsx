@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { KNOTS } from './knots';
 import { StartScreen } from './StartScreen';
@@ -45,4 +45,16 @@ it('photo credits screen lists every photo with its licence', async () => {
   expect(list).toHaveTextContent('Yellowfin bream');
   expect(list).toHaveTextContent('Fish strips');
   expect(list).toHaveTextContent('CC BY-SA 4.0');
+});
+
+// Phase 5: grouped guides.
+it('fish guides are grouped under Saltwater and Freshwater', () => {
+  render(<StartScreen onOpenCard={() => {}} onClose={() => {}} />);
+  const salt = screen.getByRole('list', { name: 'Saltwater' });
+  const fresh = screen.getByRole('list', { name: 'Freshwater' });
+  expect(within(salt).getByRole('button', { name: 'Yellowfin bream' })).toBeInTheDocument();
+  expect(within(salt).getByRole('button', { name: 'Mahi mahi' })).toBeInTheDocument();
+  expect(within(fresh).getByRole('button', { name: 'Murray cod' })).toBeInTheDocument();
+  expect(within(fresh).queryByRole('button', { name: 'Yellowfin bream' })).toBeNull();
+  expect(within(salt).queryByRole('button', { name: 'Carp' })).toBeNull();
 });

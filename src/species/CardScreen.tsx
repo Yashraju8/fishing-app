@@ -6,7 +6,8 @@ import { Photo } from '../photos/Photo';
 import { photoFor } from '../photos/photos';
 import { CARDS } from './cards';
 import { speciesByKey } from './catalogue';
-import { LIMITS_CHECKED, limitFor, limitsStale, limitText, NSW_LIMITS_URL } from './limits';
+import { checkedFor, limitFor, limitsStale, limitsUrl, limitText } from './limits';
+import { fillSeason, seasonStatus } from './seasons';
 import { MONTH_NAMES, MonthStrip, monthList } from './MonthStrip';
 
 const FISHSMART = 'https://www.dpi.nsw.gov.au/fishing/recreational/resources/fishsmart-app';
@@ -27,7 +28,9 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   const pb = personalBests(log.data).get(speciesKey);
   const pbPlace = pb ? log.data.trips.find(t => t.id === pb.tripId)?.place.name ?? 'Unknown place' : '';
   if (!card || !species) return null;
-  const checked = dayMonthYear(LIMITS_CHECKED);
+  const checkedIso = limit ? checkedFor(limit) : '';
+  const checked = checkedIso ? dayMonthYear(checkedIso) : '';
+  const season = limit?.season ? seasonStatus(limit.season, now.getTime() / 1000) : null;
   const allYear = card.bestMonths.length === 12;
   const hero = photoFor(card.key);
 
@@ -50,10 +53,18 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
         {limit && (
           <div className="limits">
             <p className="limit-text">{limitText(limit)}</p>
+            {limit.season && season && <p className="season">{fillSeason(limit.season.guide, season)}</p>}
+            {limit.season && season?.inForce && <p className="season-now">{fillSeason(limit.season.now, season)}</p>}
             {limit.notes && <p className="note">{limit.notes}</p>}
-            {limitsStale(now) && <p className="limits-stale" role="alert">NSW limits last checked {checked}, over 6 months ago. Check the official page.</p>}
+            {limitsStale(now, checkedIso) && <p className="limits-stale" role="alert">NSW limits last checked {checked}, over 6 months ago. Check the official page.</p>}
             <p className="note">Last checked {checked}</p>
-            <a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a>
+            <a href={limitsUrl(limit)} target="_blank" rel="noreferrer">{limit.fresh ? 'Official NSW freshwater limits' : 'Official NSW limits'}</a>
+          </div>
+        )}
+        {limit?.pest && (
+          <div role="note" aria-label="Pest fish" className="caution">
+            <strong>Pest fish</strong>
+            <p>{limit.pest.guide}</p>
           </div>
         )}
 

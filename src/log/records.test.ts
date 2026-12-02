@@ -77,3 +77,60 @@ it('spot history counts blank trips', () => {
   const trips = [trip(), trip({ id: 't2', start: T + 24 * H }), trip({ id: 't3', start: T + 48 * H })];
   expect(spotHistory(log([fish()], trips))).toEqual([{ place: 'Wallys Wharf', trips: 3, withFish: 1 }]);
 });
+
+// Phase 5: seasons, "only 1 over", pests, freshwater.
+const sydney = (iso: string) => Date.parse(`${iso}T09:00:00+10:00`) / 1000;
+it('a trout kept in the stream closure warns, by the catch’s own date', () => {
+  const closed = fish({ id: 'n', species: 'rtrout', lengthCm: 30, at: sydney('2027-06-15') }); // first day of the closure
+  expect(saveMessages(log([]), closed)).toContain('Trout streams are closed to all fishing until 1 Oct. Trout dams and other waters are open all year.');
+  const lastDay = { ...closed, at: sydney('2027-10-01') };
+  expect(saveMessages(log([]), lastDay).some(m => /closed to all fishing/.test(m))).toBe(true);
+  const after = { ...closed, at: sydney('2027-10-02') };
+  expect(saveMessages(log([]), after).some(m => /closed to all fishing/.test(m))).toBe(false);
+  expect(saveMessages(log([]), { ...closed, kept: false }).some(m => /closed to all fishing/.test(m))).toBe(false);
+});
+it('an edited catch moved out of the closure loses the warning', () => {
+  const c = fish({ id: 'e', species: 'bass', lengthCm: 30, at: sydney('2027-06-20') });
+  const d = log([c]);
+  expect(saveMessages(d, c).some(m => /bass kept in rivers and estuaries must go back/.test(m))).toBe(true);
+  expect(saveMessages(d, { ...c, at: sydney('2027-09-05') }).some(m => /must go back/.test(m))).toBe(false);
+});
+it('a second kept bass over 35 cm the same Sydney day warns; a released first one does not count', () => {
+  const day = sydney('2027-01-10');
+  const first = fish({ id: 'a', species: 'bass', lengthCm: 38, at: day });
+  const second = fish({ id: 'b', species: 'bass', lengthCm: 40, at: day + 2 * H });
+  const msg = 'Only 1 bass over 35 cm a day in rivers. In a river, this one must go back.';
+  expect(saveMessages(log([first]), second)).toContain(msg);
+  expect(saveMessages(log([{ ...first, kept: false }]), second)).not.toContain(msg);
+  expect(saveMessages(log([{ ...first, lengthCm: 34 }]), second)).not.toContain(msg);
+  expect(saveMessages(log([{ ...first, at: day - 24 * H }]), second)).not.toContain(msg);
+  expect(saveMessages(log([]), second)).not.toContain(msg);
+});
+it('a second mahi mahi over 110 cm warns', () => {
+  const day = sydney('2027-02-01');
+  const a = fish({ id: 'a', species: 'mahi', lengthCm: 115, at: day });
+  expect(saveMessages(log([a]), fish({ id: 'b', species: 'mahi', lengthCm: 120, at: day + H }))).toContain('Only 1 mahi mahi over 110 cm a day. This one must go back.');
+});
+it('a released pest gives NSW’s advice; a kept one says nothing of it', () => {
+  const carp = fish({ id: 'c', species: 'carp', kept: false, lengthCm: null });
+  expect(saveMessages(log([]), carp)).toContain('Carp are pests. NSW asks you not to put them back: kill it humanely straight away.');
+  expect(saveMessages(log([]), { ...carp, kept: true }).some(m => /pests/.test(m))).toBe(false);
+  expect(saveMessages(log([]), { ...carp, species: 'redfin' })).toContain('Redfin are pests. NSW prefers you don’t put them back: kill it humanely straight away. Keeping one alive is illegal.');
+});
+it('a typed fish runs no season, pest or only-1-over logic', () => {
+  const c = fish({ id: 'o', species: 'other', otherName: 'Trout', kept: false, lengthCm: null, at: sydney('2027-07-01') });
+  expect(saveMessages(log([]), c)).toEqual([]);
+});
+it('a bass kept in the closure still counts in today’s bag; freshwater rows say so', () => {
+  const day = sydney('2027-06-20');
+  const d = log([fish({ id: 'a', species: 'bass', lengthCm: 30, at: day }), fish({ id: 'b', species: 'ybream', at: day })]);
+  expect(bagToday(d, day + H)).toEqual([
+    { label: 'bass and estuary perch', kept: 1, bag: 2, fresh: true },
+    { label: 'bream and tarwhine', kept: 1, bag: 10 },
+  ]);
+});
+it('trout share a bag as trout and salmon', () => {
+  const day = sydney('2027-01-10');
+  const d = log([fish({ id: 'a', species: 'rtrout', at: day }), fish({ id: 'b', species: 'btrout', at: day })]);
+  expect(bagToday(d, day)).toEqual([{ label: 'trout and salmon', kept: 2, bag: 5, fresh: true }]);
+});

@@ -1,8 +1,8 @@
 import { Photo } from '../photos/Photo';
 import { decodeFish, monthsOf } from '../shared/fish';
-import { cardByKey, inSeason } from '../species/cards';
 import { speciesByKey } from '../species/catalogue';
 import { MonthStrip, monthList } from '../species/MonthStrip';
+import { SeasonBadge } from '../species/SeasonBadge';
 
 export interface FishRecordedProps {
   fish?: string;
@@ -10,13 +10,15 @@ export interface FishRecordedProps {
   from?: string;
   /** This month (1–12) at the spot, for IN SEASON badges. */
   month?: number;
+  /** Now (unix s), for SEASON RULES badges. Defaults to the current time. */
+  now?: number;
   onOpenCard(key: string): void;
 }
 
 const records = (n: number) => `${n.toLocaleString('en-AU')} ${n === 1 ? 'record' : 'records'}`;
 
 /** Photo cards for the fish recorded near a spot, most records first. */
-export function FishRecorded({ fish, from, month, onOpenCard }: FishRecordedProps) {
+export function FishRecorded({ fish, from, month, now = Date.now() / 1000, onOpenCard }: FishRecordedProps) {
   const rows = decodeFish(fish).filter(f => speciesByKey[f.key]);
   return (
     <section className="fish" aria-labelledby="fish-h">
@@ -29,13 +31,12 @@ export function FishRecorded({ fish, from, month, onOpenCard }: FishRecordedProp
             {rows.map(f => {
               const s = speciesByKey[f.key];
               const months = monthsOf(f.months);
-              const card = cardByKey[s.key];
               return (
                 <li key={f.key} className="fish-card" data-testid={`fish-${f.key}`}>
                   <Photo subject={s.key} name={s.name} size="card" />
                   <button type="button" className="fish-name linklike" onClick={() => onOpenCard(s.key)}>{s.name}</button>
                   <small>{records(f.count)}</small>
-                  {card && month && inSeason(card, month) && <span className="badge">IN SEASON</span>}
+                  <SeasonBadge speciesKey={s.key} month={month} now={now} />
                   <MonthStrip months={months} label={`Recorded in ${monthList(months)}`} />
                 </li>
               );

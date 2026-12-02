@@ -5,6 +5,7 @@ import { LogScreen } from './LogScreen';
 import { memoryStore } from './store';
 import { fish, offline, snap, T, trip } from './testing';
 import type { LogData } from './types';
+import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from '../species/limits';
 
 const H = 3600;
 const rising = { tide: 'rising' as const, tideM: 1, windKmh: 12, windDirDeg: 45, seaTempC: 21, weatherCode: 1 };
@@ -118,4 +119,19 @@ it('the reminder shows when a backup is due', async () => {
   await show({ trips: [trip({ start: T - 20 * 86_400, end: T - 20 * 86_400 + H })], catches: [] });
   expect(screen.getByText('Back up your log: it only lives on this phone.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Back up now' })).toBeInTheDocument();
+});
+
+// Phase 5: one limits link per kind of water among today's fish.
+it('Today with only freshwater fish links the freshwater page', async () => {
+  await show({ trips: [trip()], catches: [fish({ id: 'g', species: 'gperch', lengthCm: 40 })] });
+  await tab('Today');
+  expect(screen.getByText('Golden perch 1 of 5')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toHaveAttribute('href', NSW_FRESH_LIMITS_URL);
+  expect(screen.queryByRole('link', { name: 'Official NSW limits' })).toBeNull();
+});
+it('Today with salt and fresh fish links both pages', async () => {
+  await show({ trips: [trip()], catches: [fish({ id: 'g', species: 'gperch', lengthCm: 40 }), fish({ id: 'f' })] });
+  await tab('Today');
+  expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Official NSW limits' })).toHaveAttribute('href', NSW_LIMITS_URL);
 });

@@ -40,9 +40,10 @@ export function inatCredit(attribution: string): string {
   return attribution.replace(/^\(c\)\s*/i, '').replace(/,\s*(some|no|all) rights reserved.*$/i, '').trim().slice(0, 120);
 }
 
-/** Command line: subject keys, plus --anywhere to search iNaturalist worldwide instead of Australia only. */
-export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean } {
-  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere') };
+/** Command line: subject keys, plus --anywhere to search iNaturalist worldwide instead of Australia only,
+ *  and --any-shape to keep tall photos too (picked with a turn). */
+export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean; anyShape: boolean } {
+  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere'), anyShape: argv.includes('--any-shape') };
 }
 
 /** The guide hero is wide, so tall photos crop badly. Unknown sizes (0) pass to the eye check. */
@@ -74,6 +75,17 @@ const FISH: Record<string, string[]> = {
   bsflat: ['bluespotted flathead', 'Platycephalus caeruleopunctatus'],
   flounder: ['Pseudorhombus arsius', 'Pseudorhombus jenynsii'],
   drummer: ['rock blackfish', 'Girella elevata'],
+  tflat: ['Platycephalus richardsoni', 'Neoplatycephalus richardsoni'],
+  mahi: ['Coryphaena hippurus', 'mahi-mahi fish'],
+  bonito: ['Sarda australis', 'Australian bonito'],
+  morwong: ['Nemadactylus douglasii', 'grey morwong'],
+  bass: ['Macquaria novemaculeata', 'Percalates novemaculeata', 'Australian bass fish'],
+  cod: ['Maccullochella peelii', 'Murray cod'],
+  gperch: ['Macquaria ambigua', 'golden perch fish'],
+  rtrout: ['Oncorhynchus mykiss', 'rainbow trout'],
+  btrout: ['Salmo trutta', 'brown trout'],
+  carp: ['Cyprinus carpio', 'common carp'],
+  redfin: ['Perca fluviatilis', 'European perch'],
 };
 const BAIT: Record<string, string[]> = {
   prawn: ['Penaeus plebejus', 'Melicertus plebejus', 'Metapenaeus macleayi', 'raw prawns'],
@@ -87,6 +99,12 @@ const BAIT: Record<string, string[]> = {
   weed: ['Ulva intestinalis', 'Enteromorpha'],
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
   frames: ['salmon frame', 'filleted fish skeleton', 'fish skeleton fillet', 'fish rack bones', 'fish carcass'],
+  earthworm: ['earthworms', 'earthworm Lumbricus', 'fishing worms'],
+  fwshrimp: ['Paratya australiensis', 'Macrobrachium australiense'],
+  fwyabby: ['Cherax destructor', 'yabby crayfish'],
+  grub: ['witchetty grub', 'Endoxyla larva', 'Cossidae larva'],
+  mudeye: ['dragonfly nymph', 'Anisoptera larva', 'dragonfly larva'],
+  corn: ['sweet corn kernels', 'corn kernels'],
 };
 
 interface Candidate { n: number; title: string; sourceUrl: string; credit: string; licence: string; width: number; height: number }
@@ -96,6 +114,14 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** The scientific name from a catalogue ALA query, e.g. taxon_name:"Seriola lalandi" → Seriola lalandi. */
 const taxonOf = (key: string) => /"(.+)"/.exec(SPECIES.find(s => s.key === key)?.alaQuery ?? '')?.[1];
+
+/** Where iNaturalist files a subject under another name than the catalogue, or a bait that is one species. */
+const INAT_NAME: Record<string, string> = {
+  fwshrimp: 'Paratya australiensis',
+};
+
+/** The name to search iNaturalist with, or undefined to skip iNaturalist. */
+export const inatTaxonFor = (key: string): string | undefined => INAT_NAME[key] ?? (key in FISH ? taxonOf(key) : undefined);
 
 interface InatPhoto { id: number; license_code?: string | null; attribution?: string; url?: string; original_dimensions?: { width?: number; height?: number } }
 type InatCandidate = { id: number; url: string; credit: string; licence: string; sourceUrl: string; width: number; height: number };
@@ -114,12 +140,15 @@ async function inatTaxonPhotos(taxon: string): Promise<InatCandidate[]> {
   await sleep(1000);
   const found = await fetch(`https://api.inaturalist.org/v1/taxa?${new URLSearchParams({ q: taxon, per_page: '1' })}`, { headers: { 'User-Agent': UA } });
   if (!found.ok) throw new Error(`iNaturalist taxa search failed ${found.status} for ${taxon}`);
-  const id = (await found.json()).results?.[0]?.id;
+  const top = (await found.json()).results?.[0];
+  const id = top?.id;
+  console.log(`  iNaturalist taxa search ${taxon}: ${top ? `${top.id} ${top.name}` : 'none'}`);
   if (!id) return [];
   await sleep(1000);
   const res = await fetch(`https://api.inaturalist.org/v1/taxa/${id}`, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`iNaturalist taxon ${id} failed ${res.status}`);
   const photos: { photo: InatPhoto }[] = (await res.json()).results?.[0]?.taxon_photos ?? [];
+  console.log(`  iNaturalist taxon ${id} (${taxon}): ${photos.length} curated photos`);
   return photos.map(tp => inatPhotoCandidate(tp.photo)).filter((c): c is InatCandidate => c !== null);
 }
 
@@ -134,6 +163,7 @@ async function inatPhotos(taxon: string, anywhere: boolean): Promise<{ url: stri
   const res = await fetch(`${INAT}?${q}`, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`iNaturalist search failed ${res.status} for ${taxon}`);
   const json = await res.json();
+  console.log(`  iNaturalist sightings for ${taxon}: ${json.total_results ?? 0}`);
   const out = [];
   for (const o of json.results ?? []) {
     for (const p of o.photos ?? []) {
@@ -163,7 +193,8 @@ async function main() {
   const out = join('probe-out', 'photos');
   mkdirSync(out, { recursive: true });
   const all: Record<string, Candidate[]> = {};
-  const { subjects: only, anywhere } = parseArgs(process.argv.slice(2)); // optional: just these subjects
+  const { subjects: only, anywhere, anyShape } = parseArgs(process.argv.slice(2)); // optional: just these subjects
+  const shapeOk = (w: number, h: number) => anyShape || landscape(w, h);
   for (const [key, terms] of Object.entries({ ...FISH, ...BAIT })) {
     if (only.length && !only.includes(key)) continue;
     const picked: Candidate[] = [];
@@ -177,7 +208,7 @@ async function main() {
         const ii = p.imageinfo?.[0];
         if (!ii || seen.has(p.title)) continue;
         seen.add(p.title);
-        if (!['image/jpeg', 'image/png'].includes(ii.mime) || ii.width < 500 || !landscape(ii.width, ii.height)) continue;
+        if (!['image/jpeg', 'image/png'].includes(ii.mime) || ii.width < 500 || !shapeOk(ii.width, ii.height)) continue;
         const { credit, licence } = creditOf(ii.extmetadata ?? {});
         if (!allowedLicence(licence)) continue;
         const img = await fetch(ii.thumburl, { headers: { 'User-Agent': UA } });
@@ -187,7 +218,7 @@ async function main() {
         picked.push({ n, title: p.title, sourceUrl: ii.descriptionurl, credit, licence, width: ii.width, height: ii.height });
       }
     }
-    const taxon = key in FISH ? taxonOf(key) : undefined;
+    const taxon = inatTaxonFor(key);
     if (taxon) {
       let found: InatCandidate[] = [];
       try { found.push(...await inatTaxonPhotos(taxon)); } catch (e) { console.log(String(e)); }
@@ -195,7 +226,7 @@ async function main() {
       let added = 0;
       for (const f of found) {
         if (added >= 6) break;
-        if ((f.width && f.width < 500) || !landscape(f.width, f.height)) continue;
+        if ((f.width && f.width < 500) || !shapeOk(f.width, f.height)) continue;
         const img = await fetch(f.url, { headers: { 'User-Agent': UA } });
         if (!img.ok) continue;
         const n = picked.length + 1;

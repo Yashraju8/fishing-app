@@ -25,6 +25,18 @@ export const LENGTH_WEIGHT: Record<string, LengthWeight> = {
   bsflat: { a: 0.00457, b: 3.09, source: fb('Platycephalus-caeruleopunctatus') },
   flounder: { a: 0.00589, b: 3.16, source: fb('Pseudorhombus-arsius') },
   drummer: { a: 0.01479, b: 3.08, source: fb('Girella-elevata') },
+  // Phase 5, checked 2 Dec 2026 (docs/content/phase-5-weights.md).
+  tflat: { a: 0.00457, b: 3.09, source: fb('Platycephalus-richardsoni') },
+  mahi: { a: 0.01175, b: 2.88, source: fb('Coryphaena-hippurus') },
+  bonito: { a: 0.00933, b: 3.06, source: fb('Sarda-australis') },
+  morwong: { a: 0.01175, b: 3.04, source: fb('Nemadactylus-douglasii') },
+  bass: { a: 0.01122, b: 3.05, source: fb('Macquaria-novemaculeata') },
+  cod: { a: 0.01047, b: 3.01, source: fb('Maccullochella-peelii') },
+  gperch: { a: 0.01778, b: 3.06, source: fb('Macquaria-ambigua') },
+  rtrout: { a: 0.00933, b: 3.03, source: fb('Oncorhynchus-mykiss') },
+  btrout: { a: 0.00871, b: 3.03, source: fb('Salmo-trutta') },
+  carp: { a: 0.01778, b: 2.95, source: fb('Cyprinus-carpio') },
+  redfin: { a: 0.00912, b: 3.11, source: fb('Perca-fluviatilis') },
 };
 
 /** "≈ 680 g" under 1 kg (to 10 g), "≈ 1.4 kg" from 1 kg (to 0.1 kg). */

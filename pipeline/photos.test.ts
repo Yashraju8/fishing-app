@@ -1,4 +1,4 @@
-import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, inatPhotoCandidate, landscape, parseArgs } from './photos';
+import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, inatPhotoCandidate, inatTaxonFor, landscape, parseArgs } from './photos';
 
 it.each([
   ['CC BY-SA 4.0', true], ['CC BY 2.0', true], ['CC BY-SA 2.5 au', true], ['CC0', true], ['Public domain', true], ['PD-US', true],
@@ -38,8 +38,8 @@ it('iNaturalist photo URL switches to the large size', () => {
   expect(inatLarge('https://static.inaturalist.org/photos/9/square.jpeg?1590')).toBe('https://static.inaturalist.org/photos/9/large.jpeg?1590');
 });
 it('arguments pick subjects and an optional worldwide iNaturalist search', () => {
-  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true });
-  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false });
+  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true, anyShape: false });
+  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false, anyShape: false });
 });
 it('only landscape photos fit the guide hero', () => {
   expect(landscape(1024, 768)).toBe(true);
@@ -50,4 +50,16 @@ it('an iNaturalist species photo becomes a candidate with its own page', () => {
   const photo = { id: 42, license_code: 'cc-by', attribution: '(c) Ann Lee, some rights reserved (CC BY)', url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/42/square.jpg', original_dimensions: { width: 2048, height: 1365 } };
   expect(inatPhotoCandidate(photo)).toEqual({ id: 42, url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/42/large.jpg', credit: 'Ann Lee', licence: 'CC BY', sourceUrl: 'https://www.inaturalist.org/photos/42', width: 2048, height: 1365 });
   expect(inatPhotoCandidate({ ...photo, license_code: 'cc-by-nc' })).toBeNull();
+});
+
+// Phase 5: iNaturalist names that differ from the catalogue, and baits worth a sightings search.
+it('iNaturalist taxon: the catalogue name unless iNaturalist files the subject under another', () => {
+  expect(inatTaxonFor('ybream')).toBe('Acanthopagrus australis');
+  expect(inatTaxonFor('tflat')).toBe('Platycephalus richardsoni'); // iNaturalist's accepted name, as in the catalogue
+  expect(inatTaxonFor('fwshrimp')).toBe('Paratya australiensis');
+  expect(inatTaxonFor('bread')).toBeUndefined();
+});
+it('--any-shape keeps tall photos (to be turned when picked)', () => {
+  expect(parseArgs(['tflat', '--any-shape'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: true });
+  expect(parseArgs(['tflat'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: false });
 });

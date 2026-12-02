@@ -4,8 +4,9 @@ import { ChartFrame } from '../charts/ChartFrame';
 import { HourStrip } from '../charts/HourStrip';
 import { colX, hourLabel, type Timeline } from '../charts/timeline';
 import { Photo } from '../photos/Photo';
-import { cardByKey, inSeason } from '../species/cards';
+import { cardByKey } from '../species/cards';
 import { speciesByKey } from '../species/catalogue';
+import { SeasonBadge } from '../species/SeasonBadge';
 import { band, bestWindows, goodTimes, prefsText, type BitePrefs, type Window } from '../species/goodTimes';
 
 export const EXPLANATION = 'Each fish’s chart adds up what its guide says it likes (its best tides and times) with dawn, dusk and the moon’s feeding periods. It’s a guide, not a catch prediction.';
@@ -79,7 +80,7 @@ export function GoodTab({ c, tl, fishKeys, selected, onSelect, onOpenCard }: Pro
               {r.key === 'any'
                 ? <b>{r.name}</b>
                 : <button type="button" className="linklike good-name" onClick={() => onOpenCard(r.key)}>{r.name}</button>}
-              {r.key !== 'any' && inSeason(cardByKey[r.key], month) && <span className="badge">IN SEASON</span>}
+              {r.key !== 'any' && <SeasonBadge speciesKey={r.key} month={month} now={tl.now} />}
               <p className="why">{r.reason}</p>
             </div>
             {r.key !== 'any' && <Photo subject={r.key} name={r.name} size="thumb" />}

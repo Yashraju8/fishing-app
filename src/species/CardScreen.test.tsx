@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { CardScreen } from './CardScreen';
-import { NSW_LIMITS_URL } from './limits';
+import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from './limits';
 
 const fresh = new Date('2026-12-01T10:00:00+11:00');
 
@@ -75,4 +75,37 @@ it('CardScreen shows your PB only when you have one', async () => {
   unmount();
   render(<LogProvider store={memoryStore({ trips: [trip()], catches: [fish()] })} fetchImpl={offline}><CardScreen speciesKey="dflat" now={fresh} onClose={() => {}} /></LogProvider>);
   expect(await screen.findByText('Your PB: 41 cm · Wallys Wharf · 6 Dec')).toBeInTheDocument();
+});
+
+// Phase 5: seasons, pests, freshwater page.
+it('bass guide states its season and where it applies', () => {
+  render(<CardScreen speciesKey="bass" now={fresh} onClose={() => {}} />);
+  expect(screen.getByText('Rivers below dams, and estuaries: catch and release only, 1 May to 31 Aug. Dams, and rivers above dams, are open all year.')).toBeInTheDocument();
+  expect(screen.queryByText(/ now, until /)).toBeNull();
+});
+it('trout guide shows the next closure dates, and a closed-now line while it is on', () => {
+  const { unmount } = render(<CardScreen speciesKey="rtrout" now={fresh} onClose={() => {}} />);
+  expect(screen.getByText(/\(15 Jun to 1 Oct 2027\)/)).toBeInTheDocument();
+  expect(screen.queryByText(/closed now/i)).toBeNull();
+  unmount();
+  render(<CardScreen speciesKey="rtrout" now={new Date('2027-06-20T10:00:00+10:00')} onClose={() => {}} />);
+  const line = screen.getByText('Trout streams are closed now, until 1 Oct.');
+  expect(line).toHaveClass('season-now');
+});
+it('carp guide has a Pest fish note', () => {
+  render(<CardScreen speciesKey="carp" now={fresh} onClose={() => {}} />);
+  expect(screen.getByRole('note', { name: 'Pest fish' })).toHaveTextContent(/killed humanely/);
+});
+it('freshwater guide links the freshwater page with its own checked date', () => {
+  render(<CardScreen speciesKey="gperch" now={fresh} onClose={() => {}} />);
+  expect(screen.getByText('Last checked 2 Dec 2026')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toHaveAttribute('href', NSW_FRESH_LIMITS_URL);
+});
+it('freshwater staleness counts from the freshwater checked date', () => {
+  const day = new Date('2027-05-31T10:00:00+10:00'); // saltwater (28 Nov) is over 183 days old, freshwater (2 Dec) is not
+  const { unmount } = render(<CardScreen speciesKey="swhiting" now={day} onClose={() => {}} />);
+  expect(screen.getByText(/over 6 months ago/)).toBeInTheDocument();
+  unmount();
+  render(<CardScreen speciesKey="gperch" now={day} onClose={() => {}} />);
+  expect(screen.queryByText(/over 6 months ago/)).toBeNull();
 });

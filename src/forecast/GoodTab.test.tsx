@@ -67,3 +67,12 @@ it('the hour strip stays in view on the good times tab', () => {
   good(['ybream']);
   expect(document.querySelector('.sticky-top .hour-strip')).not.toBeNull();
 });
+
+// Phase 5: season rules replace IN SEASON.
+it('a trout row in the stream closure shows SEASON RULES instead of IN SEASON', () => {
+  const july = T0 - 140 * 86_400; // July 2026: trout streams closed, and July is a best month
+  render(<ForecastSheet c={cond48()} fishKeys={['rtrout']} initialTab="good" onOpenCard={() => {}} onClose={() => {}} now={july} />);
+  const row = screen.getByTestId('good-rtrout');
+  expect(within(row).getByText('SEASON RULES')).toHaveClass('badge', 'warn');
+  expect(within(row).queryByText('IN SEASON')).toBeNull();
+});

@@ -14,12 +14,12 @@ it('every fish has a figure; squid and crab don’t', () => {
 });
 it('weight text rounds by size', () => {
   const fig = { a: 0.01, b: 3, source: 'x' };
-  expect(weightFrom(fig, 40)).toBe('≈ 640 g');
-  expect(weightFrom(fig, 60)).toBe('≈ 2.2 kg');
+  expect(weightFrom(fig, 40)).toBe('≈\u00a0640\u00a0g');
+  expect(weightFrom(fig, 60)).toBe('≈\u00a02.2\u00a0kg');
 });
 it('no figure or no length gives nothing', () => {
   expect(weightText('squid', 20)).toBeNull();
   expect(weightText('dflat', null)).toBeNull();
   expect(weightText('other', 30)).toBeNull();
 });
-it('a 40 cm snapper is about 1.3 kg', () => expect(weightText('snapper', 40)).toBe('≈ 1.3 kg'));
+it('a 40 cm snapper is about 1.3 kg', () => expect(weightText('snapper', 40)).toBe('≈\u00a01.3\u00a0kg'));

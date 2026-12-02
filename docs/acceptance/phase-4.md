@@ -4,13 +4,21 @@ Built 2 Dec 2026 from `docs/superpowers/plans/2026-12-02-fishing-app-phase-4-cat
 
 | Check (phone) | Result |
 |---|---|
-| A trip with two fish, then Done: both show under Trips with conditions | waiting for phone check |
-| A kept undersize fish gives the must-go-back warning; a released one doesn't | waiting for phone check |
-| A new longest fish shows the New PB message and appears on that fish's guide | waiting for phone check |
-| Back up, delete the app's data, restore: everything comes back once | waiting for phone check |
-| Your catches show on the map with their counts (gold edge for PB places) | waiting for phone check |
+| A trip with two fish, then Done: both show under Trips with conditions | Pass (2 Dec): Wallys Wharf 1:01–1:03 pm, two dusky flathead, "Rising tide · 12 km/h NNE · Last quarter" |
+| A kept undersize fish gives the must-go-back warning; a released one doesn't | Pass for the kept fish (30 cm dusky: "Under the 36 cm legal length. It must go back."); the released case is covered by tests only |
+| A new longest fish shows the New PB message and appears on that fish's guide | Message passes ("New PB: 100 cm, beats 30 cm", with "Over the 70 cm maximum"); the PB on the dusky flathead guide is still to check |
+| Back up, delete the app's data, restore: everything comes back once | Back up passes: the phone saved `fishing-log-2026-12-02.json` (1 trip, 2 fish, plus the deleted empty trip as a tombstone). Restoring that file twice in a test adds nothing, on the same phone or a fresh one, and the deleted trip stays deleted. Restore on the phone is still to check |
+| Your catches show on the map with their counts (gold edge for PB places) | Pass: a "2" dot with a gold edge at Wallys Wharf |
 
-Automated: 416 tests pass; `npm run build` green.
+Also seen: an empty trip was started, ended and deleted; it left Trips and What's working.
+
+Automated: 419 tests pass; `npm run build` green.
+
+## Found in the phone check and fixed (2 Dec)
+
+- My fish flagged an undersize fish ("under 36 cm") but not one over a maximum. A 100 cm dusky now shows "over 70 cm".
+- The Today card had a stray line above its first row.
+- Numbers wrapped away from their units ("≈" at the end of a line, "6.9 kg" on the next; "under 36" / "cm"). They now stay together.
 
 ## Decisions made during the build
 

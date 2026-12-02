@@ -67,6 +67,8 @@ a { color: var(--accent); }
 .fish-rows li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .fish-rows li > span { flex: 1; }
 .fish-rows li.at-limit { color: var(--warn); font-weight: 700; }
+.log-card > .fish-rows:first-child { margin-top: 0; }
+.log-card > .fish-rows:first-child > li:first-child { border-top: 0; padding-top: 0; }
 .mini { border: 0; background: var(--card2); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; }
 .row-actions, .confirm { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 .confirm button { border: 0; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 14px; background: var(--card2); color: var(--text); }

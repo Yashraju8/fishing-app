@@ -5,7 +5,6 @@ import { LogScreen } from './LogScreen';
 import { memoryStore } from './store';
 import { fish, offline, snap, T, trip } from './testing';
 import type { LogData } from './types';
-import { weightText } from './weights';
 
 const H = 3600;
 const rising = { tide: 'rising' as const, tideM: 1, windKmh: 12, windDirDeg: 45, seaTempC: 21, weatherCode: 1 };
@@ -52,8 +51,9 @@ it('My fish shows each PB with its weight, and every length with undersize notes
   const onOpenCard = vi.fn();
   await show({ trips: [trip({ end: T + H })], catches: [fish({ id: 'a', lengthCm: 52, kept: false }), fish({ id: 'b', lengthCm: 30, at: T + 600 })] }, { onOpenCard });
   await tab('My fish');
-  expect(screen.getByText(`PB 52 cm · Wallys Wharf · 6 Dec · released · ${weightText('dflat', 52)}`)).toBeInTheDocument();
+  expect(screen.getByText('PB 52 cm · Wallys Wharf · 6 Dec · released · ≈ 920 g')).toBeInTheDocument();
   expect(screen.getByText('30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm')).toBeInTheDocument();
+  expect(screen.getByText('52 cm · Wallys Wharf · 6 Dec · released')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead · 2 caught' }));
   expect(onOpenCard).toHaveBeenCalledWith('dflat');
 });

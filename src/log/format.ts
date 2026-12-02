@@ -37,14 +37,21 @@ export const catchLine = (c: Catch, name: string) => `${name}${c.lengthCm != nul
 /** The fish's name and length, for button labels: "Dusky flathead 41 cm" */
 export const catchLabel = (c: Catch, name: string) => `${name}${c.lengthCm != null ? ` ${c.lengthCm} cm` : ''}`;
 
-/** "30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm" */
+/** Keeps a number with its unit and the words around it on one line: "under 36 cm". */
+const together = (s: string) => s.replace(/ /g, '\u00a0');
+
+/** "30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm", or "… · over 70 cm" past a maximum. */
 export function lengthRow(c: Catch, place: string): string {
-  const legal = limitFor(c.species)?.legalLengthCm;
-  const under = legal != null && c.lengthCm != null && c.lengthCm < legal;
-  return [c.lengthCm != null ? `${c.lengthCm} cm` : 'not measured', place, shortDate(c.at), keptWord(c), under && `under ${legal} cm`]
+  const lim = limitFor(c.species);
+  const len = c.lengthCm;
+  const flag = len == null || !lim ? null
+    : lim.legalLengthCm != null && len < lim.legalLengthCm ? `under ${lim.legalLengthCm} cm`
+    : lim.maxLengthCm != null && len > lim.maxLengthCm ? `over ${lim.maxLengthCm} cm`
+    : null;
+  return [len != null ? together(`${len} cm`) : 'not measured', place, shortDate(c.at), keptWord(c), flag && together(flag)]
     .filter(Boolean).join(' · ');
 }
 
 /** "PB 52 cm · Lilli Pilli · 14 Dec · released · ≈ 920 g" */
 export const pbLine = (c: Catch, place: string) =>
-  [`PB ${c.lengthCm} cm`, place, shortDate(c.at), keptWord(c), weightText(c.species, c.lengthCm)].filter(Boolean).join(' · ');
+  [together(`PB ${c.lengthCm} cm`), place, shortDate(c.at), keptWord(c), weightText(c.species, c.lengthCm)].filter(Boolean).join(' · ');

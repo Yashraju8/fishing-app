@@ -17,3 +17,7 @@ it('full-height sheets start below the status bar', () => {
 it('the map’s locate button sits below the status bar', () => {
   expect(rule('.maplibregl-ctrl-top-right')).toMatch(/top: env\(safe-area-inset-top\)/);
 });
+it('a list that opens a log card has no line above its first row', () => {
+  expect(rule('.log-card > .fish-rows:first-child')).toMatch(/margin-top: 0/);
+  expect(rule('.log-card > .fish-rows:first-child > li:first-child')).toMatch(/border-top: 0/);
+});

@@ -30,7 +30,8 @@ export const LENGTH_WEIGHT: Record<string, LengthWeight> = {
 /** "≈ 680 g" under 1 kg (to 10 g), "≈ 1.4 kg" from 1 kg (to 0.1 kg). */
 export function weightFrom(f: LengthWeight, lengthCm: number): string {
   const g = f.a * lengthCm ** f.b;
-  return g < 1000 ? `≈ ${Math.round(g / 10) * 10} g` : `≈ ${(g / 1000).toFixed(1)} kg`;
+  // No-break spaces keep "≈ 6.9 kg" on one line.
+  return g < 1000 ? `≈\u00a0${Math.round(g / 10) * 10}\u00a0g` : `≈\u00a0${(g / 1000).toFixed(1)}\u00a0kg`;
 }
 
 /** An estimated weight for a measured fish, or null when there's no published figure or no length. */

@@ -12,7 +12,7 @@ Built 2 Dec 2026 from `docs/superpowers/plans/2026-12-02-fishing-app-phase-4-cat
 
 Also seen: an empty trip was started, ended and deleted; it left Trips and What's working.
 
-Automated: 419 tests pass; `npm run build` green.
+Automated: 421 tests pass; `npm run build` green.
 
 ## Found in the phone check and fixed (2 Dec)
 
@@ -28,3 +28,4 @@ Automated: 419 tests pass; `npm run build` green.
 - The 14-day backup reminder only shows if something changed since your last backup.
 - Weight estimates use FishBase's length–weight figures for each fish; squid and crab have none (`docs/content/phase-4-weights.md`).
 - A tapped point 1–2 km from a spot is "Unnamed place" (rename it in Trips).
+- Every fish now shows its estimated weight, not just the PB: in My fish ("… · kept · ≈ 6.9 kg · over 70 cm") and in Trips ("Dusky flathead 100 cm (≈ 6.9 kg) kept"). Squid, crab, other fish and unmeasured fish show none. Wrapped lines never start with "·". (Asked for by Yash, 2 Dec.)

@@ -24,7 +24,7 @@ it('trips show place, day, times, conditions and fish', async () => {
   await show({ trips: [trip({ end: T + 2.5 * H, startConditions: snap(T, { weather: rising }) })], catches: [fish()] });
   expect(await screen.findByText('Wallys Wharf · Sun 6 Dec · 6:00–8:30 am')).toBeInTheDocument();
   expect(screen.getByText('Rising tide · 12 km/h NE · Full moon')).toBeInTheDocument();
-  expect(screen.getByText('Dusky flathead 41 cm kept')).toBeInTheDocument();
+  expect(screen.getByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeInTheDocument();
 });
 it('a blank trip says No fish', async () => {
   await show({ trips: [trip({ end: T + H })], catches: [] });
@@ -39,7 +39,7 @@ it('a trip can be renamed and a fish deleted', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save name' }));
   expect(await screen.findByText(/^Home wharf · /)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Delete Dusky flathead 41 cm' }));
-  await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm kept')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeNull());
 });
 it('Edit opens the fish in the form', async () => {
   await show({ trips: [trip({ end: T + H })], catches: [fish()] });
@@ -52,8 +52,8 @@ it('My fish shows each PB with its weight, and every length with undersize notes
   await show({ trips: [trip({ end: T + H })], catches: [fish({ id: 'a', lengthCm: 52, kept: false }), fish({ id: 'b', lengthCm: 30, at: T + 600 })] }, { onOpenCard });
   await tab('My fish');
   expect(screen.getByText('PB 52 cm · Wallys Wharf · 6 Dec · released · ≈ 920 g')).toBeInTheDocument();
-  expect(screen.getByText('30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm')).toBeInTheDocument();
-  expect(screen.getByText('52 cm · Wallys Wharf · 6 Dec · released')).toBeInTheDocument();
+  expect(screen.getByText('30 cm · Wallys Wharf · 6 Dec · kept · ≈ 170 g · under 36 cm')).toBeInTheDocument();
+  expect(screen.getByText('52 cm · Wallys Wharf · 6 Dec · released · ≈ 920 g')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead · 2 caught' }));
   expect(onOpenCard).toHaveBeenCalledWith('dflat');
 });

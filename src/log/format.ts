@@ -32,15 +32,20 @@ export function conditionsLine(s: Snapshot): string {
 
 const keptWord = (c: Catch) => (c.kept ? 'kept' : 'released');
 
-/** "Dusky flathead 41 cm kept" */
-export const catchLine = (c: Catch, name: string) => `${name}${c.lengthCm != null ? ` ${c.lengthCm} cm` : ''} ${keptWord(c)}`;
+/** "Dusky flathead 41 cm (≈ 440 g) kept"; no weight when there's no length or no published figure. */
+export function catchLine(c: Catch, name: string): string {
+  const w = weightText(c.species, c.lengthCm);
+  return `${name}${c.lengthCm != null ? ` ${together(`${c.lengthCm} cm`)}` : ''}${w ? ` (${w})` : ''} ${keptWord(c)}`;
+}
 /** The fish's name and length, for button labels: "Dusky flathead 41 cm" */
 export const catchLabel = (c: Catch, name: string) => `${name}${c.lengthCm != null ? ` ${c.lengthCm} cm` : ''}`;
 
 /** Keeps a number with its unit and the words around it on one line: "under 36 cm". */
 const together = (s: string) => s.replace(/ /g, '\u00a0');
+/** " · " that wraps after the dot, so a wrapped line never starts with one. */
+const SEP = '\u00a0· ';
 
-/** "30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm", or "… · over 70 cm" past a maximum. */
+/** "30 cm · Wallys Wharf · 6 Dec · kept · ≈ 170 g · under 36 cm", or "… · over 70 cm" past a maximum. */
 export function lengthRow(c: Catch, place: string): string {
   const lim = limitFor(c.species);
   const len = c.lengthCm;
@@ -48,10 +53,10 @@ export function lengthRow(c: Catch, place: string): string {
     : lim.legalLengthCm != null && len < lim.legalLengthCm ? `under ${lim.legalLengthCm} cm`
     : lim.maxLengthCm != null && len > lim.maxLengthCm ? `over ${lim.maxLengthCm} cm`
     : null;
-  return [len != null ? together(`${len} cm`) : 'not measured', place, shortDate(c.at), keptWord(c), flag && together(flag)]
-    .filter(Boolean).join(' · ');
+  return [len != null ? together(`${len} cm`) : 'not measured', place, shortDate(c.at), keptWord(c), weightText(c.species, len), flag && together(flag)]
+    .filter(Boolean).join(SEP);
 }
 
 /** "PB 52 cm · Lilli Pilli · 14 Dec · released · ≈ 920 g" */
 export const pbLine = (c: Catch, place: string) =>
-  [together(`PB ${c.lengthCm} cm`), place, shortDate(c.at), keptWord(c), weightText(c.species, c.lengthCm)].filter(Boolean).join(' · ');
+  [together(`PB ${c.lengthCm} cm`), place, shortDate(c.at), keptWord(c), weightText(c.species, c.lengthCm)].filter(Boolean).join(SEP);

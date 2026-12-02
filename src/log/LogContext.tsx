@@ -94,8 +94,9 @@ export function LogProvider({ store: given, fetchImpl, clock = realClock, childr
     fetchSeaWeather(lat, lon, at, get).then(save).catch(() => { /* filled in later */ });
   };
 
+  const data = useMemo(() => visible(all), [all]);
   const api: LogApi = {
-    data: visible(all),
+    data,
     ready,
     allRecords: () => allRef.current,
     now: clock,

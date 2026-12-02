@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
 import { ARCGIS_KEY } from './config';
 import { fetchConditions } from './conditions/openMeteo';
@@ -19,6 +19,10 @@ import { useLog } from './log/LogContext';
 import { LogFishSheet } from './log/LogFishSheet';
 import { LogScreen } from './log/LogScreen';
 import type { Place } from './log/types';
+import { catchMarkers } from './log/markers';
+import { placeFromPosition } from './log/trips';
+import type { SpotCandidate } from './map/nearSpot';
+import type { SpotProps } from './shared/types';
 
 const loadConditions = (lat: number, lon: number) => fetchConditions(lat, lon);
 
@@ -44,15 +48,31 @@ export default function App() {
     setToast(message);
     setTimeout(() => setToast(null), 4000);
   };
-  /** From the Log screen: log at the open trip's place, or ask Yash to choose a spot. */
+  const mapRef = useRef<MlMap | null>(null);
+  const markers = useMemo(() => catchMarkers(log.data), [log.data]);
+  /** Spots in the map's loaded tiles, for naming where the phone is. */
+  const loadedSpots = (): SpotCandidate[] => {
+    const map = mapRef.current;
+    if (!map?.getSource('spots')) return [];
+    return map.querySourceFeatures('spots', { sourceLayer: 'spots' }).flatMap(f => (f.geometry.type === 'Point'
+      ? [{ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], props: f.properties as SpotProps }] : []));
+  };
+  /** From the Log screen: log at the open trip's place, or where the phone is, or ask Yash to choose a spot. */
   const logFish = () => {
     const open = log.openTrip();
-    if (open) setLogFishAt(open.place);
-    else showToast('Choose your spot on the map, then tap Start fishing.');
+    if (open) return setLogFishAt(open.place);
+    const ask = () => showToast('Choose your spot on the map, then tap Start fishing.');
+    if (!navigator.geolocation) return ask();
+    navigator.geolocation.getCurrentPosition(
+      p => setLogFishAt(placeFromPosition(p.coords.latitude, p.coords.longitude, loadedSpots())),
+      ask,
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
   };
   const online = useOnline();
 
   const onReady = useCallback((map: MlMap) => {
+    mapRef.current = map;
     initialView(browserPosition).then(v => {
       map.jumpTo({ center: [v.lon, v.lat], zoom: v.zoom });
       if (!v.message) setYou({ lat: v.lat, lon: v.lon });
@@ -66,7 +86,7 @@ export default function App() {
   return (
     <main className="app">
       <h1 className="visually-hidden">Fishing spots</h1>
-      <MapView basemap={basemap} showDepth={showDepth} onSelect={setSelected} onReady={onReady} />
+      <MapView basemap={basemap} showDepth={showDepth} onSelect={setSelected} onReady={onReady} catches={markers} />
       <BasemapSwitcher
         basemap={basemap} showDepth={showDepth} satelliteAvailable={Boolean(ARCGIS_KEY)}
         onBasemap={setBasemap} onDepth={setShowDepth}

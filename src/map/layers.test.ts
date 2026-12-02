@@ -30,3 +30,13 @@ it('worstZoneHit picks the no-take zone among overlaps', () => {
   expect(hit?.name).toBe('Sanctuary');
   expect(worstZoneHit([])).toBeNull();
 });
+
+// Phase 4: your catches.
+it('my catches layers read the my-catches source with a gold stroke for PB places', async () => {
+  const { myCatchesLayers } = await import('./layers');
+  const [circle, count] = myCatchesLayers();
+  expect(circle).toMatchObject({ id: 'my-catches', type: 'circle', source: 'my-catches' });
+  expect(JSON.stringify(circle.paint)).toMatch(/pb.*#f2b84b/);
+  expect(count).toMatchObject({ id: 'my-catches-count', type: 'symbol', source: 'my-catches' });
+  expect(JSON.stringify(count.layout)).toContain('fish');
+});

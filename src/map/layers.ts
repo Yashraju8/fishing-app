@@ -1,4 +1,4 @@
-import type { CircleLayerSpecification, FillLayerSpecification, LineLayerSpecification, RasterSourceSpecification } from 'maplibre-gl';
+import type { CircleLayerSpecification, FillLayerSpecification, LineLayerSpecification, RasterSourceSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 import type { ZoneProps, ZoneStatus } from '../shared/types';
 
 export const STREET_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
@@ -21,6 +21,25 @@ export function zoneLayers(): (FillLayerSpecification | LineLayerSpecification)[
       },
     },
     { id: 'zones-line', type: 'line', source: 'zones', 'source-layer': 'zones', paint: { 'line-color': zoneColour, 'line-width': 1.5 } },
+  ];
+}
+
+/** Your catches (Phase 4): a blue dot per place you've fished, gold-edged where a PB came from, with the fish count. */
+export function myCatchesLayers(): [CircleLayerSpecification, SymbolLayerSpecification] {
+  return [
+    {
+      id: 'my-catches', type: 'circle', source: 'my-catches',
+      paint: {
+        'circle-radius': 10, 'circle-color': '#35c3f0',
+        'circle-stroke-color': ['case', ['get', 'pb'], '#f2b84b', '#ffffff'] as any,
+        'circle-stroke-width': ['case', ['get', 'pb'], 3, 1.5] as any,
+      },
+    },
+    {
+      id: 'my-catches-count', type: 'symbol', source: 'my-catches',
+      layout: { 'text-field': ['to-string', ['get', 'fish']] as any, 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
+      paint: { 'text-color': '#07111c' },
+    },
   ];
 }
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { addProtocol, GeolocateControl, Map as MlMap, setWorkerUrl } from 'maplibre-gl';
+import { addProtocol, GeolocateControl, Map as MlMap, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ARCGIS_KEY, DATA_URL, SYDNEY } from '../config';
 import type { SelectedPlace, SpotProps } from '../shared/types';
-import { depthSource, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
+import { depthSource, myCatchesLayers, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
 import { nearestSpot, pxForKm, type SpotCandidate } from './nearSpot';
 
 setWorkerUrl(workerUrl);
@@ -17,17 +18,23 @@ export interface MapViewProps {
   showDepth: boolean;
   onSelect(place: SelectedPlace): void;
   onReady(map: MlMap): void;
+  /** Your catches (Phase 4), as a GeoJSON FeatureCollection from catchMarkers. */
+  catches?: FeatureCollection;
 }
 
 function setVisible(map: MlMap, id: string, visible: boolean) {
   if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
 }
 
-export function MapView({ basemap, showDepth, onSelect, onReady }: MapViewProps) {
+const NO_CATCHES: FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+export function MapView({ basemap, showDepth, onSelect, onReady, catches }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const catchesRef = useRef(catches);
+  catchesRef.current = catches;
 
   useEffect(() => {
     const map = new MlMap({
@@ -51,6 +58,8 @@ export function MapView({ basemap, showDepth, onSelect, onReady }: MapViewProps)
       map.addSource('spots', { type: 'vector', url: `pmtiles://${DATA_URL}spots.pmtiles` });
       for (const layer of zoneLayers()) map.addLayer(layer);
       map.addLayer(spotLayer());
+      map.addSource('my-catches', { type: 'geojson', data: catchesRef.current ?? NO_CATCHES });
+      for (const layer of myCatchesLayers()) map.addLayer(layer);
       onReady(map);
     });
 
@@ -75,6 +84,11 @@ export function MapView({ basemap, showDepth, onSelect, onReady }: MapViewProps)
     if (map.isStyleLoaded()) apply();
     else map.once('load', apply);
   }, [basemap, showDepth]);
+
+  useEffect(() => {
+    const src = mapRef.current?.getSource('my-catches') as GeoJSONSource | undefined;
+    src?.setData(catches ?? NO_CATCHES);
+  }, [catches]);
 
   const checkHere = () => {
     const map = mapRef.current;

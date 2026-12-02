@@ -222,3 +222,4 @@ a { color: var(--accent); }
 .mini-card .yax span { font-size: 10px; }
 /* The hour ruler (and the readout on the Weather tab) stays at the top while the charts scroll up. */
 .sticky-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; }
+.log-card.today a { display: block; margin-top: 4px; }

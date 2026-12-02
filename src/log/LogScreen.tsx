@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NSW_LIMITS_URL } from '../species/limits';
+import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from '../species/limits';
 import { backupDue, backupFile, parseBackup, readLastBackup, saveBackup, writeLastBackup } from './backup';
 import { catchLabel, catchLine, conditionsLine, lengthRow, pbLine, tripTitle } from './format';
 import { useLog } from './LogContext';
@@ -162,15 +162,17 @@ function MyFish({ d, onOpenCard }: { d: LogData; onOpenCard(key: string): void }
 
 function Today({ d, now }: { d: LogData; now: number }) {
   const rows = bagToday(d, now);
+  const fresh = rows.some(r => r.fresh), salt = rows.some(r => !r.fresh);
   return (
-    <div className="log-card">
+    <div className="log-card today">
       {rows.length ? (
         <ul className="fish-rows">
           {rows.map(r => <li key={r.label} className={r.kept >= r.bag ? 'at-limit' : undefined}>{`${r.label[0].toUpperCase()}${r.label.slice(1)} ${r.kept} of ${r.bag}`}</li>)}
         </ul>
       ) : <p>No fish kept today</p>}
       <p className="note">Only kept fish count. Released fish don’t.</p>
-      <a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a>
+      {(salt || !fresh) && <a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a>}
+      {fresh && <a href={NSW_FRESH_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW freshwater limits</a>}
     </div>
   );
 }

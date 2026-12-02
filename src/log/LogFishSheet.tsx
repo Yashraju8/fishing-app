@@ -3,11 +3,12 @@ import { createPortal } from 'react-dom';
 import { BAITS, baitByKey } from '../photos/baits';
 import { cardByKey } from '../species/cards';
 import { SPECIES } from '../species/catalogue';
-import { limitFor, NSW_LIMITS_URL } from '../species/limits';
+import { limitFor, limitsUrl, NSW_LIMITS_URL } from '../species/limits';
 import { useLog, type CatchInput } from './LogContext';
 import type { Catch, CatchBait, Place } from './types';
 
 const BY_NAME = [...SPECIES].sort((a, b) => a.name.localeCompare(b.name));
+const isFresh = (key: string) => !!limitFor(key)?.fresh;
 
 /** Guide baits first, then the rest, then Lure. */
 function baitOrder(species: string): CatchBait[] {
@@ -37,7 +38,9 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
   const [species, setSpecies] = useState(edit?.species ?? recent[0] ?? '');
   const [otherName, setOtherName] = useState(edit?.otherName ?? '');
   const [length, setLength] = useState(edit?.lengthCm != null ? String(edit.lengthCm) : '');
-  const [kept, setKept] = useState(edit?.kept ?? false);
+  const [chosenKept, setKept] = useState<boolean | null>(edit?.kept ?? null);
+  // Pest fish start on Kept until Yash picks Kept or Released himself.
+  const kept = chosenKept ?? !!limitFor(species)?.pest;
   const [bait, setBait] = useState<CatchBait | null>(edit?.bait ?? null);
   const [note, setNote] = useState(edit?.note ?? '');
   const [saved, setSaved] = useState<string[] | null>(null);
@@ -64,7 +67,9 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
     setSaved(await log.logCatch(input, place));
   }
 
-  const limitMsg = saved?.some(m => /must go back|bag limit/.test(m));
+  // Every message but a PB is a rule, so it gets the official page.
+  const limitMsg = saved?.some(m => !/^(First|New) PB:/.test(m));
+  const limit = limitFor(species);
   // Sheets are positioned against the app, so the form is drawn at app level wherever it's opened from.
   return createPortal(
     <aside className="sheet log-fish-sheet" role="dialog" aria-label={edit ? 'Edit fish' : 'Log a fish'}>
@@ -81,7 +86,7 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
             <div role="status">
               {saved.length ? <ul>{saved.map(m => <li key={m}>{m}</li>)}</ul> : <p>Saved.</p>}
             </div>
-            {limitMsg && <p><a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a></p>}
+            {limitMsg && <p><a href={limit ? limitsUrl(limit) : NSW_LIMITS_URL} target="_blank" rel="noreferrer">{limit?.fresh ? 'Official NSW freshwater limits' : 'Official NSW limits'}</a></p>}
             <div className="btns">
               <button type="button" onClick={() => { setSaved(null); setLength(''); setNote(''); }}>Log another</button>
               <button type="button" className="primary" onClick={onClose}>Done</button>
@@ -95,7 +100,11 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
                 {recent.length > 0 && (
                   <optgroup label="Recent">{recent.map(k => <option key={`r-${k}`} value={k}>{cardByKey[k] ? SPECIES.find(s => s.key === k)!.name : k}</option>)}</optgroup>
                 )}
-                <optgroup label="All fish">{BY_NAME.filter(s => !recent.includes(s.key)).map(s => <option key={s.key} value={s.key}>{s.name}</option>)}</optgroup>
+                {(['Saltwater fish', 'Freshwater fish'] as const).map(label => (
+                  <optgroup key={label} label={label}>
+                    {BY_NAME.filter(s => !recent.includes(s.key) && isFresh(s.key) === (label === 'Freshwater fish')).map(s => <option key={s.key} value={s.key}>{s.name}</option>)}
+                  </optgroup>
+                ))}
                 <option value="other">Other…</option>
               </select>
             </label>

@@ -5,6 +5,7 @@ import { LogProvider } from './LogContext';
 import { memoryStore, type LogStore } from './store';
 import { offline, T } from './testing';
 import type { Place } from './types';
+import { NSW_FRESH_LIMITS_URL } from '../species/limits';
 
 const A: Place = { name: 'Wallys Wharf', spotId: 's1', lat: -34.05, lon: 151.1 };
 let store: LogStore;
@@ -61,4 +62,36 @@ it('unmeasured fish save with no length, released by default', async () => {
 it('Save waits until a fish is chosen', async () => {
   await show();
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+});
+
+// Phase 5: pests start on Kept; fish grouped by water; the fish's own limits page.
+it('a pest fish starts on Kept, until Yash picks Kept or Released himself', async () => {
+  await show();
+  await pick('Carp');
+  expect(screen.getByRole('radio', { name: 'Kept' })).toBeChecked();
+  await userEvent.click(screen.getByRole('radio', { name: 'Released' }));
+  await pick('Redfin');
+  expect(screen.getByRole('radio', { name: 'Released' })).toBeChecked();
+});
+it('a non-pest fish still starts on Released', async () => {
+  await show();
+  await pick('Golden perch');
+  expect(screen.getByRole('radio', { name: 'Released' })).toBeChecked();
+});
+it('the fish picker groups fish by water', async () => {
+  await show();
+  const salt = screen.getByRole('group', { name: 'Saltwater fish' });
+  const fresh = screen.getByRole('group', { name: 'Freshwater fish' });
+  expect(within(fresh).getByRole('option', { name: 'Murray cod' })).toBeInTheDocument();
+  expect(within(salt).getByRole('option', { name: 'Mahi mahi' })).toBeInTheDocument();
+  expect(within(salt).queryByRole('option', { name: 'Carp' })).toBeNull();
+});
+it('a released carp gives NSW’s advice with the freshwater limits link', async () => {
+  await show();
+  await pick('Carp');
+  await userEvent.click(screen.getByRole('radio', { name: 'Released' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  const status = await screen.findByRole('status');
+  expect(within(status).getByText('Carp are pests. NSW asks you not to put them back: kill it humanely straight away.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toHaveAttribute('href', NSW_FRESH_LIMITS_URL);
 });

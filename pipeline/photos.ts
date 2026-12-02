@@ -140,12 +140,15 @@ async function inatTaxonPhotos(taxon: string): Promise<InatCandidate[]> {
   await sleep(1000);
   const found = await fetch(`https://api.inaturalist.org/v1/taxa?${new URLSearchParams({ q: taxon, per_page: '1' })}`, { headers: { 'User-Agent': UA } });
   if (!found.ok) throw new Error(`iNaturalist taxa search failed ${found.status} for ${taxon}`);
-  const id = (await found.json()).results?.[0]?.id;
+  const top = (await found.json()).results?.[0];
+  const id = top?.id;
+  console.log(`  iNaturalist taxa search ${taxon}: ${top ? `${top.id} ${top.name}` : 'none'}`);
   if (!id) return [];
   await sleep(1000);
   const res = await fetch(`https://api.inaturalist.org/v1/taxa/${id}`, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`iNaturalist taxon ${id} failed ${res.status}`);
   const photos: { photo: InatPhoto }[] = (await res.json()).results?.[0]?.taxon_photos ?? [];
+  console.log(`  iNaturalist taxon ${id} (${taxon}): ${photos.length} curated photos`);
   return photos.map(tp => inatPhotoCandidate(tp.photo)).filter((c): c is InatCandidate => c !== null);
 }
 
@@ -160,6 +163,7 @@ async function inatPhotos(taxon: string, anywhere: boolean): Promise<{ url: stri
   const res = await fetch(`${INAT}?${q}`, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`iNaturalist search failed ${res.status} for ${taxon}`);
   const json = await res.json();
+  console.log(`  iNaturalist sightings for ${taxon}: ${json.total_results ?? 0}`);
   const out = [];
   for (const o of json.results ?? []) {
     for (const p of o.photos ?? []) {

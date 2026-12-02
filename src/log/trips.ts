@@ -48,3 +48,10 @@ export function placeFromPosition(lat: number, lon: number, candidates: SpotCand
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' });
 /** The Sydney calendar day of a unix time, as YYYY-MM-DD. */
 export const sydneyDay = (unix: number): string => DAY.format(new Date(unix * 1000));
+
+const PARTS = new Intl.DateTimeFormat('en-US', { timeZone: 'Australia/Sydney', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+/** Sydney's UTC offset at a unix time, in seconds (39600 in summer, 36000 in winter). For formatTime and dayDate. */
+export function sydneyOffset(unix: number): number {
+  const p = Object.fromEntries(PARTS.formatToParts(new Date(unix * 1000)).map(x => [x.type, Number(x.value)]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) / 1000 - Math.floor(unix);
+}

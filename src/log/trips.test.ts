@@ -1,6 +1,6 @@
 import type { SelectedPlace, SpotProps } from '../shared/types';
 import { fish, T, trip } from './testing';
-import { openTrip, placeFromPosition, placeFromSelected, samePlace, spotTitle, staleEnd, sydneyDay } from './trips';
+import { openTrip, placeFromPosition, placeFromSelected, samePlace, spotTitle, staleEnd, sydneyDay, sydneyOffset } from './trips';
 
 const H = 3600;
 const spot = (over: Partial<SpotProps> = {}): SpotProps => ({ id: 's1', type: 'jetty', zone: 'none', name: 'Wallys Wharf', ...over });
@@ -51,4 +51,8 @@ it('places match by spot, or within 100 m without one', () => {
 it('sydney day follows Sydney midnight', () => {
   expect(sydneyDay(Date.UTC(2026, 11, 5, 13, 30) / 1000)).toBe('2026-12-06');
   expect(sydneyDay(Date.UTC(2026, 11, 5, 12, 30) / 1000)).toBe('2026-12-05');
+});
+it('sydney offset follows daylight saving', () => {
+  expect(sydneyOffset(Date.UTC(2026, 11, 5) / 1000)).toBe(11 * 3600);
+  expect(sydneyOffset(Date.UTC(2026, 6, 5) / 1000)).toBe(10 * 3600);
 });

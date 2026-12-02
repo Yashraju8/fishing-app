@@ -10,7 +10,7 @@ const rule = (selector: string) => {
 };
 
 it('full-height sheets start below the status bar', () => {
-  const r = rule('.start-sheet, .card-sheet, .forecast-sheet, .credits-sheet');
+  const r = rule('.start-sheet, .card-sheet, .forecast-sheet, .credits-sheet, .log-sheet, .log-fish-sheet');
   expect(r).toMatch(/top: calc\(env\(safe-area-inset-top\) \+ \d+px\)/);
   expect(r).not.toMatch(/height: 9\d%/);
 });

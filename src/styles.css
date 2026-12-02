@@ -39,10 +39,25 @@ a { color: var(--accent); }
 /* Spot and Forecast sheets run edge to edge; their parts set their own 16px margins. */
 .spot-sheet .sheet-body, .forecast-sheet .sheet-body { padding: 0 0 24px; }
 /* Full-height sheets stop below the status bar and Dynamic Island so Close stays tappable. */
-.start-sheet, .card-sheet, .forecast-sheet, .credits-sheet { top: calc(env(safe-area-inset-top) + 8px); max-height: none; z-index: 3; }
+.start-sheet, .card-sheet, .forecast-sheet, .credits-sheet, .log-sheet, .log-fish-sheet { top: calc(env(safe-area-inset-top) + 8px); max-height: none; z-index: 3; }
 .card-sheet { z-index: 5; }
 .forecast-sheet { z-index: 4; }
 .credits-sheet { z-index: 6; }
+/* Catch log (Phase 4). The log-a-fish form sits above everything it can be opened from. */
+.log-sheet { z-index: 4; }
+.log-fish-sheet { z-index: 7; }
+.trip-bar { margin-bottom: 4px; }
+.log-form { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.log-form > label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--dim); }
+.log-form select, .log-form input:not([type=radio]) { font: inherit; font-size: 17px; color: var(--text); background: var(--card); border: 1px solid var(--grid); border-radius: 10px; padding: 10px 12px; }
+.log-form .btns { margin: 8px 0 0; }
+.segmented, .bait-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.segmented .chip, .bait-chips .chip { cursor: pointer; }
+.segmented .chip { flex: 1; text-align: center; padding: 10px 12px; font-size: 15px; }
+.segmented input, .bait-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.saved [role=status] { background: var(--card); border-radius: 12px; padding: 12px 16px; font-size: 16px; }
+.saved ul { margin: 0; padding-left: 18px; }
+.saved .btns { margin: 12px 0 0; }
 .forecast-sheet .sheet-head { align-items: center; }
 .forecast-sheet .sheet-head h2 { flex: 1; text-align: center; margin-right: 40px; font-size: 20px; }
 .note { font-size: 13px; color: var(--dim); margin: 4px 0; }

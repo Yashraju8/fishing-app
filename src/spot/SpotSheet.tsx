@@ -8,6 +8,7 @@ import { saveRecent } from '../offline/recent';
 import { useOnline } from '../offline/useOnline';
 import { SPOT_LABEL } from '../shared/labels';
 import { spotTitle } from '../log/trips';
+import { TripBar } from '../log/TripBar';
 import type { SelectedPlace } from '../shared/types';
 import { eatingAdvice } from '../zones/eatingAdvice';
 import { EatingBanner } from './EatingBanner';
@@ -130,6 +131,7 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
           <a className="btn" href={`https://maps.apple.com/?daddr=${place.lat},${place.lon}&dirflg=d`} target="_blank" rel="noreferrer">Directions</a>
           <button type="button" onClick={onOpenGuides}>Fish guides</button>
         </div>
+        <TripBar place={place} />
         {banners}
         {access && <p className="access">{access}</p>}
         <FishRecorded fish={fish} from={fishFrom} month={month} onOpenCard={onOpenCard} />

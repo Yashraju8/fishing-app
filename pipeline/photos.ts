@@ -40,9 +40,10 @@ export function inatCredit(attribution: string): string {
   return attribution.replace(/^\(c\)\s*/i, '').replace(/,\s*(some|no|all) rights reserved.*$/i, '').trim().slice(0, 120);
 }
 
-/** Command line: subject keys, plus --anywhere to search iNaturalist worldwide instead of Australia only. */
-export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean } {
-  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere') };
+/** Command line: subject keys, plus --anywhere to search iNaturalist worldwide instead of Australia only,
+ *  and --any-shape to keep tall photos too (picked with a turn). */
+export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean; anyShape: boolean } {
+  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere'), anyShape: argv.includes('--any-shape') };
 }
 
 /** The guide hero is wide, so tall photos crop badly. Unknown sizes (0) pass to the eye check. */
@@ -74,7 +75,7 @@ const FISH: Record<string, string[]> = {
   bsflat: ['bluespotted flathead', 'Platycephalus caeruleopunctatus'],
   flounder: ['Pseudorhombus arsius', 'Pseudorhombus jenynsii'],
   drummer: ['rock blackfish', 'Girella elevata'],
-  tflat: ['Neoplatycephalus richardsoni', 'Platycephalus richardsoni'],
+  tflat: ['Platycephalus richardsoni', 'Neoplatycephalus richardsoni'],
   mahi: ['Coryphaena hippurus', 'mahi-mahi fish'],
   bonito: ['Sarda australis', 'Australian bonito'],
   morwong: ['Nemadactylus douglasii', 'grey morwong'],
@@ -116,7 +117,6 @@ const taxonOf = (key: string) => /"(.+)"/.exec(SPECIES.find(s => s.key === key)?
 
 /** Where iNaturalist files a subject under another name than the catalogue, or a bait that is one species. */
 const INAT_NAME: Record<string, string> = {
-  tflat: 'Neoplatycephalus richardsoni',
   fwshrimp: 'Paratya australiensis',
 };
 
@@ -193,7 +193,8 @@ async function main() {
   const out = join('probe-out', 'photos');
   mkdirSync(out, { recursive: true });
   const all: Record<string, Candidate[]> = {};
-  const { subjects: only, anywhere } = parseArgs(process.argv.slice(2)); // optional: just these subjects
+  const { subjects: only, anywhere, anyShape } = parseArgs(process.argv.slice(2)); // optional: just these subjects
+  const shapeOk = (w: number, h: number) => anyShape || landscape(w, h);
   for (const [key, terms] of Object.entries({ ...FISH, ...BAIT })) {
     if (only.length && !only.includes(key)) continue;
     const picked: Candidate[] = [];
@@ -207,7 +208,7 @@ async function main() {
         const ii = p.imageinfo?.[0];
         if (!ii || seen.has(p.title)) continue;
         seen.add(p.title);
-        if (!['image/jpeg', 'image/png'].includes(ii.mime) || ii.width < 500 || !landscape(ii.width, ii.height)) continue;
+        if (!['image/jpeg', 'image/png'].includes(ii.mime) || ii.width < 500 || !shapeOk(ii.width, ii.height)) continue;
         const { credit, licence } = creditOf(ii.extmetadata ?? {});
         if (!allowedLicence(licence)) continue;
         const img = await fetch(ii.thumburl, { headers: { 'User-Agent': UA } });
@@ -225,7 +226,7 @@ async function main() {
       let added = 0;
       for (const f of found) {
         if (added >= 6) break;
-        if ((f.width && f.width < 500) || !landscape(f.width, f.height)) continue;
+        if ((f.width && f.width < 500) || !shapeOk(f.width, f.height)) continue;
         const img = await fetch(f.url, { headers: { 'User-Agent': UA } });
         if (!img.ok) continue;
         const n = picked.length + 1;

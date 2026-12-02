@@ -38,8 +38,8 @@ it('iNaturalist photo URL switches to the large size', () => {
   expect(inatLarge('https://static.inaturalist.org/photos/9/square.jpeg?1590')).toBe('https://static.inaturalist.org/photos/9/large.jpeg?1590');
 });
 it('arguments pick subjects and an optional worldwide iNaturalist search', () => {
-  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true });
-  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false });
+  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true, anyShape: false });
+  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false, anyShape: false });
 });
 it('only landscape photos fit the guide hero', () => {
   expect(landscape(1024, 768)).toBe(true);
@@ -55,7 +55,11 @@ it('an iNaturalist species photo becomes a candidate with its own page', () => {
 // Phase 5: iNaturalist names that differ from the catalogue, and baits worth a sightings search.
 it('iNaturalist taxon: the catalogue name unless iNaturalist files the subject under another', () => {
   expect(inatTaxonFor('ybream')).toBe('Acanthopagrus australis');
-  expect(inatTaxonFor('tflat')).toBe('Neoplatycephalus richardsoni');
+  expect(inatTaxonFor('tflat')).toBe('Platycephalus richardsoni'); // iNaturalist's accepted name, as in the catalogue
   expect(inatTaxonFor('fwshrimp')).toBe('Paratya australiensis');
   expect(inatTaxonFor('bread')).toBeUndefined();
+});
+it('--any-shape keeps tall photos (to be turned when picked)', () => {
+  expect(parseArgs(['tflat', '--any-shape'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: true });
+  expect(parseArgs(['tflat'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: false });
 });

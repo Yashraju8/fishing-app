@@ -5,7 +5,7 @@ import { SPECIES } from '../src/species/catalogue';
 import { ALA_BASE, alaSearchUrl, SINCE_YEAR } from './ala';
 
 const ALTERNATIVES: Record<string, string[]> = {
-  bass: ['taxon_name:"Macquaria novemaculeata"'],
+  bass: ['taxon_name:"Percalates novemaculeata"'],
   tflat: ['taxon_name:"Neoplatycephalus richardsoni"'],
 };
 

@@ -35,7 +35,7 @@ export const SPECIES: SpeciesDef[] = [
   card('mahi', 'Mahi mahi', 'taxon_name:"Coryphaena hippurus"'),
   card('bonito', 'Australian bonito', 'taxon_name:"Sarda australis"'),
   card('morwong', 'Grey morwong', 'taxon_name:"Nemadactylus douglasii"'),
-  card('bass', 'Australian bass', 'taxon_name:"Percalates novemaculeata"'),
+  card('bass', 'Australian bass', 'taxon_name:"Macquaria novemaculeata"'),
   card('cod', 'Murray cod', 'taxon_name:"Maccullochella peelii"'),
   card('gperch', 'Golden perch', 'taxon_name:"Macquaria ambigua"'),
   card('rtrout', 'Rainbow trout', 'taxon_name:"Oncorhynchus mykiss"'),

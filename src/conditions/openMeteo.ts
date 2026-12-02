@@ -47,33 +47,36 @@ interface WeatherResponse {
   };
 }
 
-async function getJson<T>(fetchImpl: typeof fetch, url: string): Promise<T> {
+export async function getJson<T>(fetchImpl: typeof fetch, url: string): Promise<T> {
   const res = await fetchImpl(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }
 
+/** A span of whole UTC days (YYYY-MM-DD) to ask for instead of the next 7 days. Open-Meteo keeps 92 past days. */
+export interface DayRange { start: string; end: string }
+
 /** Nearest of 33 nearby points that the marine model actually covers (estuary spots often aren't). */
-const marineUrl = (pts: [number, number][]) => 'https://marine-api.open-meteo.com/v1/marine'
+const marineUrl = (pts: [number, number][], range?: DayRange) => 'https://marine-api.open-meteo.com/v1/marine'
   + `?latitude=${pts.map(c => c[0]).join(',')}&longitude=${pts.map(c => c[1]).join(',')}`
   + '&hourly=sea_level_height_msl,wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature'
-  + '&forecast_days=7&timezone=auto&timeformat=unixtime';
+  + (range ? `&start_date=${range.start}&end_date=${range.end}&timezone=GMT` : '&forecast_days=7&timezone=auto') + '&timeformat=unixtime';
 
-export async function findSeaPoint(lat: number, lon: number, fetchImpl: typeof fetch) {
+export async function findSeaPoint(lat: number, lon: number, fetchImpl: typeof fetch, range?: DayRange) {
   let cands = seaCandidates(lat, lon);
   let list: MarineResponse[];
   try {
-    const json = await getJson<MarineResponse | MarineResponse[]>(fetchImpl, marineUrl(cands));
+    const json = await getJson<MarineResponse | MarineResponse[]>(fetchImpl, marineUrl(cands, range));
     list = Array.isArray(json) ? json : [json];
   } catch {
     // If the many-point request is refused, at least try the spot itself.
     cands = [cands[0]];
-    list = [await getJson<MarineResponse>(fetchImpl, marineUrl(cands))];
+    list = [await getJson<MarineResponse>(fetchImpl, marineUrl(cands, range))];
   }
   let best: { lat: number; lon: number; distanceKm: number; marine: MarineResponse } | null = null;
   list.forEach((m, i) => {
     const valid = m?.hourly?.sea_level_height_msl?.filter(v => v !== null).length ?? 0;
-    if (valid < 24 || !cands[i]) return;
+    if (valid < (range ? 2 : 24) || !cands[i]) return;
     const d = distanceKm(lat, lon, cands[i][0], cands[i][1]);
     if (!best || d < best.distanceKm) best = { lat: cands[i][0], lon: cands[i][1], distanceKm: Math.round(d * 10) / 10, marine: m };
   });

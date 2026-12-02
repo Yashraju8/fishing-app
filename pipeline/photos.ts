@@ -74,7 +74,7 @@ const FISH: Record<string, string[]> = {
   bsflat: ['bluespotted flathead', 'Platycephalus caeruleopunctatus'],
   flounder: ['Pseudorhombus arsius', 'Pseudorhombus jenynsii'],
   drummer: ['rock blackfish', 'Girella elevata'],
-  tflat: ['Platycephalus richardsoni', 'tiger flathead'],
+  tflat: ['Neoplatycephalus richardsoni', 'Platycephalus richardsoni'],
   mahi: ['Coryphaena hippurus', 'mahi-mahi fish'],
   bonito: ['Sarda australis', 'Australian bonito'],
   morwong: ['Nemadactylus douglasii', 'grey morwong'],
@@ -99,7 +99,7 @@ const BAIT: Record<string, string[]> = {
   livebait: ['Mugil cephalus juvenile', 'juvenile mullet'],
   frames: ['salmon frame', 'filleted fish skeleton', 'fish skeleton fillet', 'fish rack bones', 'fish carcass'],
   earthworm: ['earthworms', 'earthworm Lumbricus', 'fishing worms'],
-  fwshrimp: ['Paratya australiensis', 'Macrobrachium australiense', 'freshwater shrimp'],
+  fwshrimp: ['Paratya australiensis', 'Macrobrachium australiense'],
   fwyabby: ['Cherax destructor', 'yabby crayfish'],
   grub: ['witchetty grub', 'Endoxyla larva', 'Cossidae larva'],
   mudeye: ['dragonfly nymph', 'Anisoptera larva', 'dragonfly larva'],
@@ -113,6 +113,15 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** The scientific name from a catalogue ALA query, e.g. taxon_name:"Seriola lalandi" → Seriola lalandi. */
 const taxonOf = (key: string) => /"(.+)"/.exec(SPECIES.find(s => s.key === key)?.alaQuery ?? '')?.[1];
+
+/** Where iNaturalist files a subject under another name than the catalogue, or a bait that is one species. */
+const INAT_NAME: Record<string, string> = {
+  tflat: 'Neoplatycephalus richardsoni',
+  fwshrimp: 'Paratya australiensis',
+};
+
+/** The name to search iNaturalist with, or undefined to skip iNaturalist. */
+export const inatTaxonFor = (key: string): string | undefined => INAT_NAME[key] ?? (key in FISH ? taxonOf(key) : undefined);
 
 interface InatPhoto { id: number; license_code?: string | null; attribution?: string; url?: string; original_dimensions?: { width?: number; height?: number } }
 type InatCandidate = { id: number; url: string; credit: string; licence: string; sourceUrl: string; width: number; height: number };
@@ -204,7 +213,7 @@ async function main() {
         picked.push({ n, title: p.title, sourceUrl: ii.descriptionurl, credit, licence, width: ii.width, height: ii.height });
       }
     }
-    const taxon = key in FISH ? taxonOf(key) : undefined;
+    const taxon = inatTaxonFor(key);
     if (taxon) {
       let found: InatCandidate[] = [];
       try { found.push(...await inatTaxonPhotos(taxon)); } catch (e) { console.log(String(e)); }

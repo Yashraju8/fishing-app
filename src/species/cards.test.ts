@@ -33,3 +33,22 @@ it('sentences stay under 25 words', () => {
     }
   }
 });
+
+// Phase 5
+it('offshore guides warn about going out in a boat; bonito also about the rocks', () => {
+  for (const k of ['tflat', 'mahi', 'bonito', 'morwong']) expect(cardByKey[k].caution, k).toMatch(/seaworthy boat/);
+  expect(cardByKey.bonito.caution).toMatch(/lifejacket/);
+  expect(cardByKey.tflat.caution).toMatch(/venomous/);
+});
+it('freshwater guides only use freshwater baits, and never live fish', () => {
+  const fresh = ['earthworm', 'fwshrimp', 'fwyabby', 'grub', 'mudeye', 'corn', 'bread'];
+  for (const k of ['bass', 'cod', 'gperch', 'rtrout', 'btrout', 'carp', 'redfin']) {
+    for (const b of cardByKey[k].baits) expect(fresh, `${k}: ${b}`).toContain(b);
+    expect(cardByKey[k].bait.bait, k).not.toMatch(/live (yakka|poddy|mullet|baitfish|minnow)/i);
+  }
+});
+it('the trout guides mention the roe ban; cod and golden perch need the stronger outfit only for cod', () => {
+  for (const k of ['rtrout', 'btrout']) expect(cardByKey[k].bait.bait, k).toMatch(/roe is banned/);
+  expect(cardByKey.cod.outfit).toMatch(/6–8 kg/);
+  expect(cardByKey.gperch.outfit).toBeUndefined();
+});

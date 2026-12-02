@@ -1,4 +1,7 @@
 import { baitByKey } from '../photos/baits';
+import { useLog } from '../log/LogContext';
+import { personalBests } from '../log/records';
+import { shortDate } from '../log/format';
 import { Photo } from '../photos/Photo';
 import { photoFor } from '../photos/photos';
 import { CARDS } from './cards';
@@ -20,6 +23,9 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   const card = CARDS.find(c => c.key === speciesKey);
   const species = speciesByKey[speciesKey];
   const limit = limitFor(speciesKey);
+  const log = useLog();
+  const pb = personalBests(log.data).get(speciesKey);
+  const pbPlace = pb ? log.data.trips.find(t => t.id === pb.tripId)?.place.name ?? 'Unknown place' : '';
   if (!card || !species) return null;
   const checked = dayMonthYear(LIMITS_CHECKED);
   const allYear = card.bestMonths.length === 12;
@@ -50,6 +56,8 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
             <a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a>
           </div>
         )}
+
+        {pb && <p className="pb">{`Your PB: ${pb.lengthCm} cm · ${pbPlace} · ${shortDate(pb.at)}`}</p>}
 
         <h3>Best time</h3>
         <MonthStrip months={card.bestMonths} label={allYear ? 'Best all year' : `Best in ${monthList(card.bestMonths)}`} />

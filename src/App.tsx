@@ -15,6 +15,10 @@ import { CardScreen } from './species/CardScreen';
 import { StartScreen } from './start/StartScreen';
 import { ForecastSheet } from './forecast/ForecastSheet';
 import type { Conditions } from './conditions/types';
+import { useLog } from './log/LogContext';
+import { LogFishSheet } from './log/LogFishSheet';
+import { LogScreen } from './log/LogScreen';
+import type { Place } from './log/types';
 
 const loadConditions = (lat: number, lon: number) => fetchConditions(lat, lon);
 
@@ -33,6 +37,19 @@ export default function App() {
   }, []);
   const [toast, setToast] = useState<string | null>(null);
   const [recentOpen, setRecentOpen] = useState<RecentEntry[] | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
+  const [logFishAt, setLogFishAt] = useState<Place | null>(null);
+  const log = useLog();
+  const showToast = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 4000);
+  };
+  /** From the Log screen: log at the open trip's place, or ask Yash to choose a spot. */
+  const logFish = () => {
+    const open = log.openTrip();
+    if (open) setLogFishAt(open.place);
+    else showToast('Choose your spot on the map, then tap Start fishing.');
+  };
   const online = useOnline();
 
   const onReady = useCallback((map: MlMap) => {
@@ -55,8 +72,9 @@ export default function App() {
         onBasemap={setBasemap} onDepth={setShowDepth}
       />
       {toast && <div className="toast" role="status">{toast}</div>}
-      <button type="button" className="recent-button" onClick={() => { setSelected(null); setStartOpen(false); setRecentOpen(loadRecent()); }}>Recent</button>
-      <button type="button" className="start-button" onClick={() => { setRecentOpen(null); setStartOpen('top'); }}>Getting started</button>
+      <button type="button" className="recent-button" onClick={() => { setSelected(null); setStartOpen(false); setLogOpen(false); setRecentOpen(loadRecent()); }}>Recent</button>
+      <button type="button" className="start-button" onClick={() => { setRecentOpen(null); setLogOpen(false); setStartOpen('top'); }}>Getting started</button>
+      <button type="button" className="log-button" onClick={() => { setRecentOpen(null); setStartOpen(false); setLogOpen(true); }}>Log</button>
       {!online && <div className="offline" role="status">No signal. Showing saved info.</div>}
       {recentOpen && !selected && (
         <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
@@ -79,6 +97,8 @@ export default function App() {
         <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
       )}
       {startOpen && <StartScreen startAt={startOpen === 'guides' ? 'guides' : undefined} onOpenCard={setCard} onClose={() => setStartOpen(false)} />}
+      {logOpen && <LogScreen onClose={() => setLogOpen(false)} onOpenCard={setCard} onLogFish={logFish} />}
+      {logFishAt && <LogFishSheet place={logFishAt} onClose={() => setLogFishAt(null)} />}
       {card && <CardScreen speciesKey={card} onClose={() => setCard(null)} />}
     </main>
   );

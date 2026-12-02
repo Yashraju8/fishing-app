@@ -64,3 +64,15 @@ it('rock blackfish shows the Caution box, tailor has none', () => {
   render(<CardScreen speciesKey="tailor" now={fresh} onClose={() => {}} />);
   expect(screen.queryByRole('note')).toBeNull();
 });
+
+// Phase 4: your PB on the guide.
+it('CardScreen shows your PB only when you have one', async () => {
+  const { LogProvider } = await import('../log/LogContext');
+  const { memoryStore } = await import('../log/store');
+  const { fish, offline, trip } = await import('../log/testing');
+  const { unmount } = render(<CardScreen speciesKey="dflat" now={fresh} onClose={() => {}} />);
+  expect(screen.queryByText(/^Your PB/)).toBeNull();
+  unmount();
+  render(<LogProvider store={memoryStore({ trips: [trip()], catches: [fish()] })} fetchImpl={offline}><CardScreen speciesKey="dflat" now={fresh} onClose={() => {}} /></LogProvider>);
+  expect(await screen.findByText('Your PB: 41 cm · Wallys Wharf · 6 Dec')).toBeInTheDocument();
+});

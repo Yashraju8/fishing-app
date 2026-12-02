@@ -1,0 +1,90 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { LogProvider } from './LogContext';
+import { LogScreen } from './LogScreen';
+import { memoryStore } from './store';
+import { fish, offline, snap, T, trip } from './testing';
+import type { LogData } from './types';
+import { weightText } from './weights';
+
+const H = 3600;
+const rising = { tide: 'rising' as const, tideM: 1, windKmh: 12, windDirDeg: 45, seaTempC: 21, weatherCode: 1 };
+const falling = { ...rising, tide: 'falling' as const };
+
+async function show(initial: LogData, props: { onOpenCard?: (k: string) => void } = {}) {
+  render(
+    <LogProvider store={memoryStore(initial)} fetchImpl={offline} clock={() => T + 3 * H}>
+      <LogScreen onClose={() => {}} onOpenCard={props.onOpenCard ?? (() => {})} onLogFish={() => {}} />
+    </LogProvider>,
+  );
+  await screen.findByRole('dialog', { name: 'My log' });
+}
+const tab = (name: string) => userEvent.click(screen.getByRole('radio', { name }));
+
+it('trips show place, day, times, conditions and fish', async () => {
+  await show({ trips: [trip({ end: T + 2.5 * H, startConditions: snap(T, { weather: rising }) })], catches: [fish()] });
+  expect(await screen.findByText('Wallys Wharf · Sun 6 Dec · 6:00–8:30 am')).toBeInTheDocument();
+  expect(screen.getByText('Rising tide · 12 km/h NE · Full moon')).toBeInTheDocument();
+  expect(screen.getByText('Dusky flathead 41 cm kept')).toBeInTheDocument();
+});
+it('a blank trip says No fish', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [] });
+  expect(await screen.findByText('No fish')).toBeInTheDocument();
+});
+it('a trip can be renamed and a fish deleted', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  await userEvent.click(await screen.findByRole('button', { name: 'Rename' }));
+  const box = screen.getByRole('textbox', { name: 'Place name' });
+  await userEvent.clear(box);
+  await userEvent.type(box, 'Home wharf');
+  await userEvent.click(screen.getByRole('button', { name: 'Save name' }));
+  expect(await screen.findByText(/^Home wharf · /)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Delete Dusky flathead 41 cm' }));
+  await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm kept')).toBeNull());
+});
+it('Edit opens the fish in the form', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit Dusky flathead 41 cm' }));
+  expect(screen.getByRole('dialog', { name: 'Edit fish' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Length (cm)')).toHaveValue(41);
+});
+it('My fish shows each PB with its weight, and every length with undersize notes', async () => {
+  const onOpenCard = vi.fn();
+  await show({ trips: [trip({ end: T + H })], catches: [fish({ id: 'a', lengthCm: 52, kept: false }), fish({ id: 'b', lengthCm: 30, at: T + 600 })] }, { onOpenCard });
+  await tab('My fish');
+  expect(screen.getByText(`PB 52 cm · Wallys Wharf · 6 Dec · released · ${weightText('dflat', 52)}`)).toBeInTheDocument();
+  expect(screen.getByText('30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead · 2 caught' }));
+  expect(onOpenCard).toHaveBeenCalledWith('dflat');
+});
+it('Today shows kept fish against the bag, with the limits link', async () => {
+  await show({ trips: [trip()], catches: [1, 2, 3].map(i => fish({ id: `b${i}`, species: 'bsflat' }))});
+  await tab('Today');
+  expect(screen.getByText('Flathead (not dusky) 3 of 10')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Official NSW limits' })).toBeInTheDocument();
+});
+it('Today with nothing kept says so', async () => {
+  await show({ trips: [], catches: [] });
+  await tab('Today');
+  expect(screen.getByText('No fish kept today')).toBeInTheDocument();
+});
+it('What’s working lists tides, times, baits and spots after 3 catches', async () => {
+  const c = [
+    fish({ id: 'a', conditions: snap(T, { weather: rising }) }),
+    fish({ id: 'b', conditions: snap(T, { weather: rising }) }),
+    fish({ id: 'c', bait: 'lure', conditions: snap(T, { weather: falling, timeOfDay: 'dusk' }) }),
+  ];
+  await show({ trips: [trip({ end: T + H })], catches: c });
+  await tab('What’s working');
+  const section = screen.getByRole('region', { name: 'Dusky flathead' });
+  expect(within(section).getByText('Tide: rising 2, falling 1')).toBeInTheDocument();
+  expect(within(section).getByText('Time: dawn 2, dusk 1')).toBeInTheDocument();
+  expect(within(section).getByText('Bait: Peeled prawn 2, Lure 1')).toBeInTheDocument();
+  expect(within(section).getByText('Spot: Wallys Wharf 3')).toBeInTheDocument();
+  expect(screen.getByText('Wallys Wharf: 1 of 1 trips with fish')).toBeInTheDocument();
+});
+it('What’s working before 3 catches explains itself', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  await tab('What’s working');
+  expect(screen.getByText('Log 3 of a fish to see what’s working for it.')).toBeInTheDocument();
+});

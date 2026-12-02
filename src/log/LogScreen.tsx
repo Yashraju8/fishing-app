@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { NSW_LIMITS_URL } from '../species/limits';
+import { catchLabel, catchLine, conditionsLine, lengthRow, pbLine, tripTitle } from './format';
+import { useLog } from './LogContext';
+import { LogFishSheet } from './LogFishSheet';
+import { bagToday, lengths, personalBests, speciesId, speciesName, spotHistory, whatsWorking, type Count } from './records';
+import type { Catch, LogData, Trip } from './types';
+
+const TABS = ['Trips', 'My fish', 'Today', 'What’s working'] as const;
+type Tab = (typeof TABS)[number];
+
+export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void; onOpenCard(key: string): void; onLogFish(): void }) {
+  const log = useLog();
+  const [tab, setTab] = useState<Tab>('Trips');
+  const [editing, setEditing] = useState<{ c: Catch; t: Trip } | null>(null);
+  return (
+    <aside className="sheet log-sheet" role="dialog" aria-label="My log">
+      <header className="sheet-head">
+        <h2>My log</h2>
+        <button type="button" className="close" onClick={onClose}>Close</button>
+      </header>
+      <div className="sheet-body">
+        <div className="btns"><button type="button" className="primary" onClick={onLogFish}>Log a fish</button></div>
+        <div className="chips" role="radiogroup" aria-label="Log view">
+          {TABS.map(t => (
+            <button key={t} type="button" role="radio" aria-checked={t === tab} className={t === tab ? 'chip on' : 'chip'} onClick={() => setTab(t)}>{t}</button>
+          ))}
+        </div>
+        {tab === 'Trips' && <Trips d={log.data} onEdit={(c, t) => setEditing({ c, t })} />}
+        {tab === 'My fish' && <MyFish d={log.data} onOpenCard={onOpenCard} />}
+        {tab === 'Today' && <Today d={log.data} now={log.now()} />}
+        {tab === 'What’s working' && <Working d={log.data} />}
+      </div>
+      {editing && <LogFishSheet place={editing.t.place} edit={editing.c} onClose={() => setEditing(null)} />}
+    </aside>
+  );
+}
+
+function Trips({ d, onEdit }: { d: LogData; onEdit(c: Catch, t: Trip): void }) {
+  const log = useLog();
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const trips = [...d.trips].sort((a, b) => b.start - a.start);
+  if (!trips.length) return <p className="note">No trips yet. Tap Start fishing on a spot, or Log a fish.</p>;
+  return (
+    <ul className="log-list">
+      {trips.map(t => {
+        const fish = d.catches.filter(c => c.tripId === t.id).sort((a, b) => a.at - b.at);
+        return (
+          <li key={t.id} className="log-card">
+            {renaming?.id === t.id ? (
+              <form className="rename" onSubmit={e => { e.preventDefault(); log.renameTrip(t.id, renaming.name); setRenaming(null); }}>
+                <input aria-label="Place name" value={renaming.name} onChange={e => setRenaming({ id: t.id, name: e.target.value })} />
+                <button type="submit">Save name</button>
+              </form>
+            ) : <h3>{tripTitle(t)}</h3>}
+            <p className="note">{conditionsLine(t.startConditions)}</p>
+            {fish.length ? (
+              <ul className="fish-rows">
+                {fish.map(c => {
+                  const name = speciesName(speciesId(c), d);
+                  return (
+                    <li key={c.id}>
+                      <span>{catchLine(c, name)}</span>
+                      <button type="button" className="mini" aria-label={`Edit ${catchLabel(c, name)}`} onClick={() => onEdit(c, t)}>Edit</button>
+                      <button type="button" className="mini" aria-label={`Delete ${catchLabel(c, name)}`} onClick={() => log.deleteCatch(c.id)}>Delete</button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : <p>No fish</p>}
+            {confirm === t.id ? (
+              <div className="confirm">
+                <span>Delete this trip and its fish?</span>
+                <button type="button" onClick={() => log.deleteTrip(t.id)}>Yes, delete</button>
+                <button type="button" onClick={() => setConfirm(null)}>Keep</button>
+              </div>
+            ) : (
+              <div className="row-actions">
+                <button type="button" className="mini" onClick={() => setRenaming({ id: t.id, name: t.place.name })}>Rename</button>
+                <button type="button" className="mini" onClick={() => setConfirm(t.id)}>Delete trip</button>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function placeOf(d: LogData, c: Catch): string {
+  return d.trips.find(t => t.id === c.tripId)?.place.name ?? 'Unknown place';
+}
+
+function MyFish({ d, onOpenCard }: { d: LogData; onOpenCard(key: string): void }) {
+  const ids = [...new Set(d.catches.map(speciesId))];
+  if (!ids.length) return <p className="note">No fish logged yet.</p>;
+  const pbs = personalBests(d);
+  const rows = ids.map(id => ({ id, name: speciesName(id, d), list: lengths(d, id) }))
+    .sort((a, b) => b.list.length - a.list.length || a.name.localeCompare(b.name));
+  return (
+    <ul className="log-list">
+      {rows.map(r => {
+        const title = `${r.name} · ${r.list.length} caught`;
+        const pb = pbs.get(r.id);
+        return (
+          <li key={r.id} className="log-card">
+            {r.id.startsWith('other:') ? <h3>{title}</h3>
+              : <h3><button type="button" className="linklike" onClick={() => onOpenCard(r.id)}>{title}</button></h3>}
+            {pb && <p className="pb">{pbLine(pb, placeOf(d, pb))}</p>}
+            <ul className="fish-rows">{r.list.map(c => <li key={c.id}>{lengthRow(c, placeOf(d, c))}</li>)}</ul>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Today({ d, now }: { d: LogData; now: number }) {
+  const rows = bagToday(d, now);
+  return (
+    <div className="log-card">
+      {rows.length ? (
+        <ul className="fish-rows">
+          {rows.map(r => <li key={r.label} className={r.kept >= r.bag ? 'at-limit' : undefined}>{`${r.label[0].toUpperCase()}${r.label.slice(1)} ${r.kept} of ${r.bag}`}</li>)}
+        </ul>
+      ) : <p>No fish kept today</p>}
+      <p className="note">Only kept fish count. Released fish don’t.</p>
+      <a href={NSW_LIMITS_URL} target="_blank" rel="noreferrer">Official NSW limits</a>
+    </div>
+  );
+}
+
+const line = (label: string, counts: Count[]) => (counts.length ? `${label}: ${counts.map(c => `${c.label} ${c.n}`).join(', ')}` : null);
+
+function Working({ d }: { d: LogData }) {
+  const ids = [...new Set(d.catches.map(speciesId))];
+  const rows = ids.map(id => ({ id, name: speciesName(id, d), w: whatsWorking(d, id) })).filter(r => r.w);
+  const spots = spotHistory(d);
+  return (
+    <>
+      {rows.length ? rows.map(({ id, name, w }) => (
+        <section key={id} aria-label={name} className="log-card">
+          <h3>{name}</h3>
+          {[line('Tide', w!.tide), line('Time', w!.timeOfDay), line('Bait', w!.bait), line('Spot', w!.place)].filter(Boolean).map(l => <p key={l}>{l}</p>)}
+        </section>
+      )) : <p className="note">Log 3 of a fish to see what’s working for it.</p>}
+      {spots.length > 0 && (
+        <section aria-label="Spots" className="log-card">
+          <h3>Spots</h3>
+          {spots.map(s => <p key={s.place}>{`${s.place}: ${s.withFish} of ${s.trips} trips with fish`}</p>)}
+        </section>
+      )}
+    </>
+  );
+}

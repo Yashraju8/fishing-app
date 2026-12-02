@@ -1,0 +1,50 @@
+import { compass, dayDate, formatTime } from '../conditions/format';
+import { limitFor } from '../species/limits';
+import { sydneyOffset } from './trips';
+import type { Catch, Snapshot, Trip } from './types';
+import { weightText } from './weights';
+
+const time = (t: number) => formatTime(t, sydneyOffset(t));
+/** "Sun 6 Dec" in Sydney time. */
+export const day = (t: number) => dayDate(t, sydneyOffset(t));
+/** "6 Dec" in Sydney time. */
+export const shortDate = (t: number) => day(t).replace(/^\w+ /, '');
+
+/** "6:00–8:30 am", or "11:30 am–1:15 pm" when it crosses noon. */
+export function timeRange(a: number, b: number): string {
+  const fa = time(a), fb = time(b);
+  return fa.slice(-2) === fb.slice(-2) ? `${fa.slice(0, -3)}–${fb}` : `${fa}–${fb}`;
+}
+
+/** "Wallys Wharf · Sun 6 Dec · 6:00–8:30 am", or "… · since 6:00 am" while open. */
+export const tripTitle = (t: Trip) =>
+  `${t.place.name} · ${day(t.start)} · ${t.end === null ? `since ${time(t.start)}` : timeRange(t.start, t.end)}`;
+
+/** "Rising tide · 12 km/h NE · Full moon"; parts with no data are left out. */
+export function conditionsLine(s: Snapshot): string {
+  const w = s.weather;
+  return [
+    w?.tide && `${w.tide[0].toUpperCase()}${w.tide.slice(1)} tide`,
+    w && `${w.windKmh} km/h ${compass(w.windDirDeg)}`,
+    s.moon,
+  ].filter(Boolean).join(' · ');
+}
+
+const keptWord = (c: Catch) => (c.kept ? 'kept' : 'released');
+
+/** "Dusky flathead 41 cm kept" */
+export const catchLine = (c: Catch, name: string) => `${name}${c.lengthCm != null ? ` ${c.lengthCm} cm` : ''} ${keptWord(c)}`;
+/** The fish's name and length, for button labels: "Dusky flathead 41 cm" */
+export const catchLabel = (c: Catch, name: string) => `${name}${c.lengthCm != null ? ` ${c.lengthCm} cm` : ''}`;
+
+/** "30 cm · Wallys Wharf · 6 Dec · kept · under 36 cm" */
+export function lengthRow(c: Catch, place: string): string {
+  const legal = limitFor(c.species)?.legalLengthCm;
+  const under = legal != null && c.lengthCm != null && c.lengthCm < legal;
+  return [c.lengthCm != null ? `${c.lengthCm} cm` : 'not measured', place, shortDate(c.at), keptWord(c), under && `under ${legal} cm`]
+    .filter(Boolean).join(' · ');
+}
+
+/** "PB 52 cm · Lilli Pilli · 14 Dec · released · ≈ 920 g" */
+export const pbLine = (c: Catch, place: string) =>
+  [`PB ${c.lengthCm} cm`, place, shortDate(c.at), keptWord(c), weightText(c.species, c.lengthCm)].filter(Boolean).join(' · ');

@@ -6,8 +6,8 @@ Built 2 Dec 2026 from `docs/superpowers/plans/2026-12-02-fishing-app-phase-4-cat
 |---|---|
 | A trip with two fish, then Done: both show under Trips with conditions | Pass (2 Dec): Wallys Wharf 1:01–1:03 pm, two dusky flathead, "Rising tide · 12 km/h NNE · Last quarter" |
 | A kept undersize fish gives the must-go-back warning; a released one doesn't | Pass for the kept fish (30 cm dusky: "Under the 36 cm legal length. It must go back."); the released case is covered by tests only |
-| A new longest fish shows the New PB message and appears on that fish's guide | Message passes ("New PB: 100 cm, beats 30 cm", with "Over the 70 cm maximum"); the PB on the dusky flathead guide is still to check |
-| Back up, delete the app's data, restore: everything comes back once | Back up passes: the phone saved `fishing-log-2026-12-02.json` (1 trip, 2 fish, plus the deleted empty trip as a tombstone). Restoring that file twice in a test adds nothing, on the same phone or a fresh one, and the deleted trip stays deleted. Restore on the phone is still to check |
+| A new longest fish shows the New PB message and appears on that fish's guide | Pass: "New PB: 100 cm, beats 30 cm", and the dusky flathead guide shows "Your PB: 100 cm · Wallys Wharf · 2 Dec" |
+| Back up, delete the app's data, restore: everything comes back once | Back up passes: the phone saved `fishing-log-2026-12-02.json` (1 trip, 2 fish, plus the deleted empty trip as a tombstone). Restoring that file twice in a test adds nothing, on the same phone or a fresh one, and the deleted trip stays deleted. Restore on the phone passes: "Restored: 0 trips and 0 fish added or updated." with nothing doubled |
 | Your catches show on the map with their counts (gold edge for PB places) | Pass: a "2" dot with a gold edge at Wallys Wharf |
 
 Also seen: an empty trip was started, ended and deleted; it left Trips and What's working.

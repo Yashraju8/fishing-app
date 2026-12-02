@@ -9,9 +9,11 @@ Built 2 Dec 2026 from `docs/superpowers/plans/2026-12-02-fishing-app-phase-5-fre
 | A kept bass logged in June gets the rivers warning; a released one doesn't | Tests only for now: the form logs at the current time, so this shows on the phone from 1 May |
 | Carp starts on Kept, and releasing one shows the pest advice | To check |
 | A kept tiger flathead counts in the same bag as bluespotted flathead | To check (Today: "Flathead (not dusky) 2 of 10") |
-| After the map data rebuild, a lake spot shows freshwater fish in Fish recorded here | To check |
+| After the map data rebuild, a lake spot shows freshwater fish in Fish recorded here | Data checked (2 Dec): the rebuilt tiles list the new fish on spots, e.g. Pilby Lagoon: carp, golden perch, rainbow trout. Bass on 2,460 spots, carp 1,592, redfin 725, golden perch 589, Murray cod 557. To check on the phone |
 
-Automated: 462 tests pass; `npm run build` green.
+Automated: 464 tests pass; `npm run build` green.
+
+The first map rebuild failed: with 32 fish, the Atlas of Living Australia rate-limited the build (HTTP 429) at carp. The build now waits and retries when that happens, and the second rebuild passed.
 
 ## Decisions made during the build
 

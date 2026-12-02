@@ -33,3 +33,8 @@ it('a trip open somewhere else still offers Start fishing here', async () => {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Start fishing' })).toBeInTheDocument());
   expect(screen.getByText('You’re fishing at Lilli Pilli. Starting here ends that trip.')).toBeInTheDocument();
 });
+it('the log form opens over the whole app, not inside the spot sheet', async () => {
+  show();
+  await userEvent.click(await screen.findByRole('button', { name: 'Log a fish' }));
+  expect(screen.getByRole('dialog', { name: 'Log a fish' }).closest('.trip-bar')).toBeNull();
+});

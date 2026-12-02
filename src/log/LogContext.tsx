@@ -68,7 +68,8 @@ export function LogProvider({ store: given, fetchImpl, clock = realClock, childr
   useEffect(() => {
     let live = true;
     (async () => {
-      const loaded = await store.load();
+      let loaded: LogData;
+      try { loaded = await store.load(); } catch { return; } // storage blocked: the log stays unavailable
       const now = clock();
       for (const t of loaded.trips) {
         const end = t.end === null && !t.deleted ? staleEnd(t, loaded.catches, now) : null;

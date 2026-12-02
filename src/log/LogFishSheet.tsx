@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BAITS, baitByKey } from '../photos/baits';
 import { cardByKey } from '../species/cards';
 import { SPECIES } from '../species/catalogue';
@@ -64,7 +65,8 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
   }
 
   const limitMsg = saved?.some(m => /must go back|bag limit/.test(m));
-  return (
+  // Sheets are positioned against the app, so the form is drawn at app level wherever it's opened from.
+  return createPortal(
     <aside className="sheet log-fish-sheet" role="dialog" aria-label={edit ? 'Edit fish' : 'Log a fish'}>
       <header className="sheet-head">
         <div>
@@ -120,6 +122,7 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
           </form>
         )}
       </div>
-    </aside>
+    </aside>,
+    document.querySelector('.app') ?? document.body,
   );
 }

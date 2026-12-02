@@ -66,3 +66,11 @@ it('outside a provider the log is empty', () => {
   expect(api.data).toEqual({ trips: [], catches: [] });
   expect(api.ready).toBe(false);
 });
+it('a store that fails to open leaves the log unavailable without crashing', async () => {
+  const broken = { load: () => Promise.reject(new Error('blocked')), putTrip: async () => {}, putCatch: async () => {} };
+  let api!: LogApi;
+  function Probe() { api = useLog(); return null; }
+  render(<LogProvider store={broken} fetchImpl={offline}><Probe /></LogProvider>);
+  await act(async () => { await new Promise(r => setTimeout(r, 20)); });
+  expect(api.ready).toBe(false);
+});

@@ -1,5 +1,5 @@
 import { SPECIES } from './catalogue';
-import { LIMITS_CHECKED, limitFor, limitsStale, limitText, NSW_LIMITS, NSW_LIMITS_URL } from './limits';
+import { checkedFor, FRESH_LIMITS_CHECKED, LIMITS_CHECKED, limitFor, limitsStale, limitsUrl, limitText, NSW_LIMITS, NSW_LIMITS_URL, seasonNow } from './limits';
 
 it('every species has a limit entry', () => {
   for (const s of SPECIES) expect(NSW_LIMITS.find(l => l.key === s.key), s.key).toBeDefined();
@@ -34,4 +34,44 @@ it('bream and tarwhine share one bag', () => {
 });
 it('dusky flathead has a 36–70 cm slot', () => {
   expect(NSW_LIMITS.find(l => l.key === 'dflat')).toMatchObject({ legalLengthCm: 36, maxLengthCm: 70, dailyBag: 5, possession: 10 });
+});
+
+// Phase 5 (copied from the NSW freshwater and saltwater pages, 2 Dec 2026).
+const at = (iso: string) => Date.parse(`${iso}T12:00:00+10:00`) / 1000;
+it('the new fish match the design rules table', () => {
+  expect(limitFor('bass')).toMatchObject({ legalLengthCm: null, dailyBag: 2, sharedGroup: 'bass-perch', possession: 4, fresh: true, oneOver: { cm: 35, where: 'in rivers' } });
+  expect(limitFor('cod')).toMatchObject({ legalLengthCm: 55, maxLengthCm: 75, dailyBag: 2, possession: 4, fresh: true });
+  expect(limitFor('gperch')).toMatchObject({ legalLengthCm: 30, dailyBag: 5, possession: 10, fresh: true });
+  for (const k of ['rtrout', 'btrout']) expect(limitFor(k), k).toMatchObject({ legalLengthCm: 25, dailyBag: 5, sharedGroup: 'trout', possession: 10, fresh: true });
+  for (const k of ['carp', 'redfin']) expect(limitFor(k), k).toMatchObject({ legalLengthCm: null, dailyBag: null, fresh: true });
+  expect(limitFor('tflat')).toMatchObject({ legalLengthCm: 33, dailyBag: 10, sharedGroup: 'flathead', possession: 20 });
+  expect(limitFor('mahi')).toMatchObject({ legalLengthCm: 60, dailyBag: 10, oneOver: { cm: 110 } });
+  expect(limitFor('bonito')).toMatchObject({ legalLengthCm: null, dailyBag: 10 });
+  expect(limitFor('morwong')).toMatchObject({ legalLengthCm: 30, dailyBag: 10 });
+  for (const k of ['tflat', 'mahi', 'bonito', 'morwong']) expect(limitFor(k)?.fresh, k).toBeUndefined();
+});
+it('pest fish carry NSW advice, and only they do', () => {
+  expect(limitFor('carp')?.pest?.guide).toMatch(/killed humanely/);
+  expect(limitFor('redfin')?.pest?.released).toMatch(/illegal/);
+  expect(NSW_LIMITS.filter(l => l.pest).map(l => l.key).sort()).toEqual(['carp', 'redfin']);
+});
+it('freshwater fish link to the freshwater page and its own check date', () => {
+  expect(limitsUrl(limitFor('cod')!)).toBe('https://www.dpi.nsw.gov.au/fishing/recreational/fishing-rules-and-regs/freshwater-bag-and-size-limits');
+  expect(limitsUrl(limitFor('tflat')!)).toBe(NSW_LIMITS_URL);
+  expect(checkedFor(limitFor('cod')!)).toBe(FRESH_LIMITS_CHECKED);
+  expect(FRESH_LIMITS_CHECKED).toBe('2026-12-02');
+  expect(checkedFor(limitFor('dflat')!)).toBe(LIMITS_CHECKED);
+});
+it('limitText adds "only 1 over"', () => {
+  expect(limitText(limitFor('bass')!)).toBe('No legal length · Bag 2 (shared, in total) · 4 in possession · Only 1 over 35 cm in rivers');
+  expect(limitText(limitFor('mahi')!)).toBe('Legal length 60 cm · Bag 10 · Only 1 over 110 cm');
+  expect(limitText(limitFor('carp')!)).toBe('No legal length · No bag limit');
+});
+it('seasonNow reports a season in force, else null', () => {
+  expect(seasonNow('cod', at('2027-10-01'))).toMatchObject({ inForce: true, end: '2027-11-30' });
+  expect(seasonNow('cod', at('2026-12-02'))).toBeNull();
+  expect(seasonNow('bass', at('2027-06-20'))).toMatchObject({ end: '2027-08-31' });
+  expect(seasonNow('rtrout', at('2027-07-01'))).toMatchObject({ end: '2027-10-01' });
+  expect(seasonNow('dflat', at('2027-07-01'))).toBeNull();
+  expect(seasonNow('other', at('2027-07-01'))).toBeNull();
 });

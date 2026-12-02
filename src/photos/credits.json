@@ -1,4 +1,14 @@
 {
+  "bass": {
+    "credit": "Greg Wallis",
+    "licence": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Percalates_novemaculeatus_11288728.jpg"
+  },
+  "bonito": {
+    "credit": "Arthur Bartholomew (1834-1909)",
+    "licence": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sarda_australis_2.jpg"
+  },
   "bread": {
     "credit": "Famartin",
     "licence": "CC BY-SA 4.0",
@@ -14,6 +24,26 @@
     "licence": "CC BY 3.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:PlatycephCaeruleoMattRees.jpg"
   },
+  "btrout": {
+    "credit": "Duane Raver, U.S. Fish and Wildlife Service",
+    "licence": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bachforelle_Zeichnung.jpg"
+  },
+  "carp": {
+    "credit": "Dezidor",
+    "licence": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cyprinus_carpio.jpeg"
+  },
+  "cod": {
+    "credit": "James H",
+    "licence": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maccullochella_peelii_596575228.jpg"
+  },
+  "corn": {
+    "credit": "HitroMilanese",
+    "licence": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sweet_Corns.jpg"
+  },
   "dflat": {
     "credit": "Richard Ling from NSW, Australia",
     "licence": "CC BY-SA 2.0",
@@ -23,6 +53,11 @@
     "credit": "Cabrils",
     "licence": "CC BY-SA 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Girella_elevata.jpg"
+  },
+  "earthworm": {
+    "credit": "Donald Hobern from Copenhagen, Denmark",
+    "licence": "CC BY 2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lumbricus_terrestris_(26559560801).jpg"
   },
   "fishstrip": {
     "credit": "Tiia Monto",
@@ -34,10 +69,30 @@
     "licence": "CC BY 3.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pseudorhombus_arsius.jpg"
   },
+  "fwshrimp": {
+    "credit": "machine_candy",
+    "licence": "CC BY",
+    "sourceUrl": "https://www.inaturalist.org/observations/357751710"
+  },
+  "fwyabby": {
+    "credit": "5snake5",
+    "licence": "CC0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cherax_destructor_volcano_-_baby_(6).jpg"
+  },
   "gar": {
     "credit": "Poyt448, Peter Woodard",
     "licence": "CC BY-SA 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyporhamphus_australis_Sydney.jpg"
+  },
+  "gperch": {
+    "credit": "Codman",
+    "licence": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Golden_perch.JPG"
+  },
+  "grub": {
+    "credit": "Sputnikcccp",
+    "licence": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Witchetty_grub.jpg"
   },
   "king": {
     "credit": "brian gratwicke",
@@ -58,6 +113,21 @@
     "credit": "Shaun Lee",
     "licence": "CC BY 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Girella_tricuspidata_344750037.jpg"
+  },
+  "mahi": {
+    "credit": "Hugues Evano, Ifremer",
+    "licence": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coryph%C3%A8ne_commune_(Coryphaena_hippurus)_(Ifremer_00763-87546).jpg"
+  },
+  "morwong": {
+    "credit": "Unknown author",
+    "licence": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nemadactylus_douglasii_(Porae).jpg"
+  },
+  "mudeye": {
+    "credit": "Charles J. Sharp",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brown_hawker_dragonfly_(Aeshna_grandis)_dragonfly_nymph_late_instar.JPG"
   },
   "mullet": {
     "credit": "Diego Delso",
@@ -83,6 +153,16 @@
     "credit": "Pelagic",
     "licence": "CC BY-SA 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:King_prawn_side_view_A_2022-04.jpg"
+  },
+  "redfin": {
+    "credit": "George Chernilevsky",
+    "licence": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Perca_fluviatilis_2008_G1.jpg"
+  },
+  "rtrout": {
+    "credit": "USFWS",
+    "licence": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steelhead_(Oncorhynchus_mykiss).png"
   },
   "salmon": {
     "credit": "Lek Khauv",
@@ -123,6 +203,11 @@
     "credit": "James K. Douch",
     "licence": "CC BY-SA 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rhabdosargus_sarba_302655426_(cropped).jpg"
+  },
+  "tflat": {
+    "credit": "Bryce Watts-Parker (turned to landscape)",
+    "licence": "CC BY",
+    "sourceUrl": "https://www.inaturalist.org/observations/336647186"
   },
   "twhiting": {
     "credit": "Oscar Dove",

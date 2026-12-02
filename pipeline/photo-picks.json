@@ -1,14 +1,18 @@
 {
-  "ybream": {"n": 2,
-  "credit": "Mark McGrouther, Australian Museum"},
+  "ybream": {
+    "n": 2,
+    "credit": "Mark McGrouther, Australian Museum"
+  },
   "dflat": 1,
   "swhiting": 2,
   "tailor": 1,
   "luderick": 1,
   "strev": 1,
-  "snapper": {"n": 11,
-  "turn": 270,
-  "credit": "Josh Nitschke (turned to landscape)"},
+  "snapper": {
+    "n": 11,
+    "turn": 270,
+    "credit": "Josh Nitschke (turned to landscape)"
+  },
   "mulloway": 3,
   "tarwhine": 2,
   "ljacket": 1,
@@ -32,5 +36,29 @@
   "fishstrip": 4,
   "bread": 3,
   "weed": 1,
-  "livebait": 1
+  "livebait": 1,
+  "mahi": {
+    "n": 1,
+    "credit": "Hugues Evano, Ifremer"
+  },
+  "bonito": 1,
+  "morwong": 1,
+  "bass": 4,
+  "cod": 4,
+  "gperch": 1,
+  "rtrout": 1,
+  "btrout": 1,
+  "carp": 4,
+  "redfin": 3,
+  "earthworm": 3,
+  "fwyabby": 6,
+  "grub": 1,
+  "mudeye": 3,
+  "corn": 3,
+  "fwshrimp": 1,
+  "tflat": {
+    "n": 1,
+    "turn": 270,
+    "credit": "Bryce Watts-Parker (turned to landscape)"
+  }
 }

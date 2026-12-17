@@ -359,3 +359,18 @@ a { color: var(--accent); }
 .bag-tile.at-limit .bag-count { color: var(--warn); }
 .pb .pb-tag { font-size: 12px; letter-spacing: .08em; }
 .pb .rolling { font-size: 20px; }
+
+/* ---- Phase 6 log a fish ---- */
+.fish-results { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.fish-results .chip { font: inherit; font-size: 14px; }
+.length-warn { margin: -4px 0 0; color: var(--warn); font-size: 14px; font-weight: 600; }
+.live-weight { margin: -4px 0 0; font-size: 15px; font-weight: 700; color: var(--accent); }
+.segmented.switch { position: relative; flex-wrap: nowrap; gap: 0; background: var(--card); border-radius: 14px; padding: 4px; }
+.segmented.switch .chip { position: relative; z-index: 1; background: none; border: 0; color: var(--dim); font-weight: 600; }
+.segmented.switch .chip.on { color: var(--bg); font-weight: 700; }
+.segmented.switch .knob { position: absolute; top: 4px; bottom: 4px; border-radius: 10px; background: var(--text); }
+/* The knob stretches as it slides: its leading edge moves first, the trailing edge catches up. */
+.segmented.switch.is-left .knob { left: 4px; right: 50%; transition: left .18s ease, right .18s ease .06s; }
+.segmented.switch.is-right .knob { left: 50%; right: 4px; transition: right .18s ease, left .18s ease .06s; }
+.log-form .save-bar { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); z-index: 2; }
+.saved .tick { color: var(--good); display: block; margin: 8px auto 4px; }

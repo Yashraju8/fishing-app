@@ -87,13 +87,20 @@ function Trips({ d, onEdit }: { d: LogData; onEdit(c: Catch, t: Trip): void }) {
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const reduced = useReducedMotion();
   const [leaving, setLeaving] = useState<Set<string>>(new Set());
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Deletes waiting for their row to fold shut; if this view closes first, they happen straight away.
+  const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const deleteCatch = useRef(log.deleteCatch);
+  deleteCatch.current = log.deleteCatch;
+  useEffect(() => () => {
+    for (const [id, t] of pending.current) { clearTimeout(t); deleteCatch.current(id); }
+    pending.current.clear();
+  }, []);
   /** The row folds shut, then the fish is deleted (at once with Reduce Motion). */
   const remove = (id: string) => {
     if (reduced) return void log.deleteCatch(id);
+    if (pending.current.has(id)) return;
     setLeaving(l => new Set(l).add(id));
-    timers.current.push(setTimeout(() => { log.deleteCatch(id); }, FOLD_MS));
+    pending.current.set(id, setTimeout(() => { pending.current.delete(id); log.deleteCatch(id); }, FOLD_MS));
   };
   const trips = [...d.trips].sort((a, b) => b.start - a.start);
   if (!trips.length) return <p className="note">No trips yet. Tap Start fishing on a spot, or Log a fish.</p>;

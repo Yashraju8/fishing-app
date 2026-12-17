@@ -203,3 +203,12 @@ it('My fish rolls the PB length', async () => {
   expect(shown.replace(/\s/g, ' ')).toMatch(/ cm · Wallys Wharf · 6 Dec · released/);
   expect(screen.getByText('PB 52 cm · Wallys Wharf · 6 Dec · released · ≈ 920 g')).toBeInTheDocument();
 });
+it('a catch deleted just before switching views is still deleted', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  fireEvent.click(await screen.findByRole('button', { name: 'More for Dusky flathead 41 cm' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Dusky flathead 41 cm' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'My fish' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Trips' }));
+  await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeNull());
+  await waitFor(() => expect(screen.getByText('No fish')).toBeInTheDocument());
+});

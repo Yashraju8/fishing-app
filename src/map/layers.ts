@@ -77,6 +77,7 @@ export function nightTidePaint(layer: { id: string; type: string; 'source-layer'
       if (/motorway|trunk|primary/.test(name)) return [['line-color', NT.major]];
       if (/road|highway|bridge|tunnel|street|path|rail/.test(name)) return [['line-color', NT.road]];
       return [];
+    case 'fill-extrusion': return [['fill-extrusion-color', NT.building]];
     case 'symbol': return [['text-color', NT.label], ['text-halo-color', NT.halo]];
     default: return [];
   }

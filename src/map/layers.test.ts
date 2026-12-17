@@ -67,3 +67,6 @@ it('spots are diamonds that always show', () => {
   expect(JSON.stringify(l.layout)).toContain('spot-diamond');
   expect(l.layout?.['icon-allow-overlap']).toBe(true);
 });
+it('nightTidePaint darkens 3D buildings too', () => {
+  expect(nightTidePaint({ id: 'building-3d', type: 'fill-extrusion', 'source-layer': 'building' })).toEqual([['fill-extrusion-color', '#15222f']]);
+});

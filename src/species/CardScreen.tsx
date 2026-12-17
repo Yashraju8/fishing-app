@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { BackButton } from '../ui/BackButton';
 import { growIn, shrinkOut } from '../ui/grow';
 import { useReducedMotion } from '../ui/motion';
+import { useCollapsed } from '../ui/useCollapsed';
 import { useEdgeSwipe } from '../ui/useEdgeSwipe';
 import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
@@ -30,6 +31,8 @@ export function CardScreen({ speciesKey, onClose, now = new Date(), origin = nul
   const page = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const closing = useRef(false);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const collapsed = useCollapsed(nameRef);
   useLayoutEffect(() => {
     if (page.current) growIn(page.current, origin, reduced);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
@@ -61,14 +64,17 @@ export function CardScreen({ speciesKey, onClose, now = new Date(), origin = nul
 
   return (
     <aside ref={page} className="sheet card-sheet guide-d" aria-label={species.name}>
-      <header className="sheet-head guide-head">
+      <header className={collapsed ? 'sheet-head guide-head collapsed' : 'sheet-head guide-head'}>
         <BackButton onClick={() => close()} />
-        <span className="eyebrow">{limit?.fresh ? 'FRESHWATER GUIDE' : 'SALTWATER GUIDE'}</span>
+        <span className="head-middle">
+          <span className="eyebrow">{limit?.fresh ? 'FRESHWATER GUIDE' : 'SALTWATER GUIDE'}</span>
+          <span className="head-title" aria-hidden="true">{species.name}</span>
+        </span>
         <span className="head-spacer" aria-hidden="true" />
       </header>
       <div className="sheet-body card">
         <div className="guide-title">
-          <h2>{species.name}</h2>
+          <h2 ref={nameRef}>{species.name}</h2>
           <div className="guide-sub">
             {sci && <span className="sci">{sci}</span>}
             {status && <span className={`chip chip-${status.tone}`}>{status.text}</span>}

@@ -212,3 +212,14 @@ it('a catch deleted just before switching views is still deleted', async () => {
   await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeNull());
   await waitFor(() => expect(screen.getByText('No fish')).toBeInTheDocument());
 });
+it('My log collapses into a slim bar as you scroll', async () => {
+  const { fireIO, installIO, removeIO } = await import('../test/io');
+  installIO();
+  try {
+    await show({ trips: [], catches: [] });
+    const bar = document.querySelector('.log-page .mini-bar')!;
+    expect(bar).toHaveTextContent('My log');
+    act(() => fireIO(false));
+    expect(bar).toHaveClass('show');
+  } finally { removeIO(); }
+});

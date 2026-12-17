@@ -80,3 +80,18 @@ it('Getting started opens the page and Back returns', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Back' }));
   expect(screen.getByRole('list', { name: 'Fish' })).toBeInTheDocument();
 });
+
+// Phase 6.1: the big title collapses into a slim bar.
+it('the title collapses into a slim bar as you scroll', async () => {
+  const { act } = await import('@testing-library/react');
+  const { fireIO, installIO, removeIO } = await import('../test/io');
+  installIO();
+  try {
+    const { container } = render(<GuidesScreen onOpenCard={() => {}} where={here} near={ready} />);
+    const bar = container.querySelector('.mini-bar')!;
+    expect(bar).toHaveTextContent('Guides');
+    expect(bar).not.toHaveClass('show');
+    act(() => fireIO(false));
+    expect(bar).toHaveClass('show');
+  } finally { removeIO(); }
+});

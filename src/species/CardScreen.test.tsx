@@ -203,3 +203,16 @@ it('swiping from the left edge closes the guide', async () => {
   await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   vi.restoreAllMocks();
 });
+it('scrolling past the fish name puts it in the header', async () => {
+  const { act } = await import('@testing-library/react');
+  const { fireIO, installIO, removeIO } = await import('../test/io');
+  installIO();
+  try {
+    const { container } = render(<CardScreen speciesKey="cod" onClose={() => {}} />);
+    const head = container.querySelector('.guide-head')!;
+    expect(head.querySelector('.head-title')).toHaveTextContent('Murray cod');
+    expect(head).not.toHaveClass('collapsed');
+    act(() => fireIO(false));
+    expect(head).toHaveClass('collapsed');
+  } finally { removeIO(); }
+});

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useCollapsed } from '../ui/useCollapsed';
 import { Photo } from '../photos/Photo';
 import { gridPhotoFor } from '../photos/photos';
 import { SPECIES } from '../species/catalogue';
@@ -30,6 +31,8 @@ export function GuidesScreen({ onOpenCard, where, near }: {
 }) {
   const [view, setView] = useState<View>('nearby');
   const [start, setStart] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const collapsed = useCollapsed(title);
   const counts = useMemo(
     () => (near.file && where ? nearbyCounts(near.file, where.lat, where.lon, RADIUS_KM) : null),
     [near.file, where?.lat, where?.lon],
@@ -48,7 +51,8 @@ export function GuidesScreen({ onOpenCard, where, near }: {
 
   return (
     <section className="page guides-tab" aria-label="Fish guides">
-      <header className="page-head"><h2>Guides</h2></header>
+      <div className={collapsed ? 'mini-bar show' : 'mini-bar'} aria-hidden="true"><span>Guides</span></div>
+      <header className="page-head"><h2 ref={title}>Guides</h2></header>
       <button type="button" className="start-card" onClick={() => setStart(true)}>
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4z" /><path d="M20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z" /></svg>
         <span className="start-card-text">

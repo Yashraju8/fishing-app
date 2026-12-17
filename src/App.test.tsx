@@ -97,3 +97,16 @@ it('a guide opened from the Guides grid grows from its tile', async () => {
     delete (Element.prototype as { animate?: unknown }).animate;
   }
 });
+it('scrolling the Guides page down tucks the tab bar away, and up brings it back', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const { fireEvent } = await import('@testing-library/react');
+  render(<App />);
+  await userEvent.click(screen.getByRole('button', { name: 'Guides' }));
+  const page = screen.getByRole('region', { name: 'Guides' });
+  const nav = screen.getByRole('navigation', { name: 'Main' });
+  const scrollTo = (y: number) => { Object.defineProperty(page, 'scrollTop', { configurable: true, value: y }); fireEvent.scroll(page); };
+  scrollTo(120);
+  expect(nav).toHaveClass('compact');
+  scrollTo(80);
+  expect(nav).not.toHaveClass('compact');
+});

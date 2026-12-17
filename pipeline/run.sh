@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds spots.pmtiles, zones.pmtiles and meta.json from free public data. Runs monthly in GitHub Actions.
+# Builds spots.pmtiles, zones.pmtiles, near.json and meta.json from free public data. Runs monthly in GitHub Actions.
 set -euo pipefail
 OUT=${OUT:-pipeline/out}
 mkdir -p "$OUT"
@@ -21,6 +21,9 @@ $TSX "$ROOT/pipeline/build-zones.ts" nsw.geojson capad.geojson zones.geojson
 
 echo "== Fish recorded (Atlas of Living Australia)"
 $TSX "$ROOT/pipeline/fetch-fish.ts" fish.json
+
+echo "== Records near you (refuses to publish without bream near Lilli Pilli)"
+$TSX "$ROOT/pipeline/build-near.ts" fish.json near.json
 
 echo "== Spots"
 $TSX "$ROOT/pipeline/build-spots.ts" osm.geojsonseq zones.geojson fish.json spots.geojsonseq
@@ -47,4 +50,4 @@ echo "== Tiles"
 tippecanoe -o spots.pmtiles -l spots -Z5 -z14 -B10 --drop-densest-as-needed -P --force spots.geojsonseq
 tippecanoe -o zones.pmtiles -l zones -Z4 -z14 --coalesce-densest-as-needed --no-tiny-polygon-reduction --detect-shared-borders --force zones.geojson
 printf '{"builtAt":"%s"}\n' "$(date -u +%Y-%m-%d)" > meta.json
-ls -lh spots.pmtiles zones.pmtiles meta.json
+ls -lh spots.pmtiles zones.pmtiles near.json meta.json

@@ -16,6 +16,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}', 'photos/*.webp'],
         runtimeCaching: [
           {
+            urlPattern: /\/data\/near\.json/,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'near', cacheableResponse: { statuses: [0, 200] } },
+          },
+          {
             urlPattern: /^https:\/\/tiles\.openfreemap\.org\//,
             handler: 'CacheFirst',
             options: { cacheName: 'basemap', expiration: { maxEntries: 3000, maxAgeSeconds: 30 * 24 * 3600 }, cacheableResponse: { statuses: [0, 200] } },

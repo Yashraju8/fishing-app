@@ -191,3 +191,15 @@ describe('grow from the fish', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });
+it('swiping from the left edge closes the guide', async () => {
+  const { fireEvent } = await import('@testing-library/react');
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, width: 390, height: 844, right: 390, bottom: 844, toJSON() {} } as DOMRect);
+  const onClose = vi.fn();
+  render(<CardScreen speciesKey="ybream" onClose={onClose} />);
+  const page = screen.getByRole('complementary', { name: 'Yellowfin bream' });
+  fireEvent.pointerDown(page, { clientX: 6, clientY: 400, pointerId: 1 });
+  fireEvent.pointerMove(page, { clientX: 250, clientY: 402, pointerId: 1 });
+  fireEvent.pointerUp(page, { clientX: 250, clientY: 402, pointerId: 1 });
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  vi.restoreAllMocks();
+});

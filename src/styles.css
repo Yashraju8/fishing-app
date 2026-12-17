@@ -381,3 +381,7 @@ button, input, select, textarea { font: inherit; }
 .credits li a { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
 .credits li a span { font-size: 13px; color: var(--dim); }
 .app:has(.map-layer .sheet) .check-card { display: none; }
+
+/* ---- Phase 6.1 swipe back ---- */
+.guide-d, .guide-d .sheet-body, .start-sheet, .credits-sheet, .credits-sheet .sheet-body { touch-action: pan-y; }
+.swiping { transition: none; box-shadow: -12px 0 32px #0008; }

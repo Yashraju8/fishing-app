@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { BackButton } from '../ui/BackButton';
 import { growIn, shrinkOut } from '../ui/grow';
 import { useReducedMotion } from '../ui/motion';
+import { useEdgeSwipe } from '../ui/useEdgeSwipe';
 import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
@@ -39,6 +40,7 @@ export function CardScreen({ speciesKey, onClose, now = new Date(), origin = nul
     if (page.current) await shrinkOut(page.current, origin, reduced, fromX);
     onClose();
   };
+  useEdgeSwipe(page, dx => { void close(dx); }, { reduced });
   const card = CARDS.find(c => c.key === speciesKey);
   const species = speciesByKey[speciesKey];
   const limit = limitFor(speciesKey);

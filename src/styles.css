@@ -14,22 +14,15 @@ body { background: var(--bg); color: var(--text); }
 a { color: var(--accent); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .map-wrap, .map { position: absolute; inset: 0; }
-/* MapLibre's locate button: below the status bar, clear of the rounded corner. */
+/* MapLibre's locate button: below the status bar, clear of the rounded corner. Phase 6 hides it: the app's own My location button triggers it. */
 .maplibregl-ctrl-top-right { top: env(safe-area-inset-top); right: env(safe-area-inset-right); }
+.maplibregl-ctrl-top-right .maplibregl-ctrl-geolocate { display: none; }
+.maplibregl-ctrl-bottom-right { bottom: calc(var(--tab-h) + 104px); }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--card); color: var(--dim); }
 .crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none;
   background: linear-gradient(#07111c, #07111c) center/2px 100% no-repeat, linear-gradient(#07111c, #07111c) center/100% 2px no-repeat; opacity: .7; }
-.check-here { position: absolute; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  padding: 12px 20px; border-radius: 999px; border: 0; background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; box-shadow: 0 2px 10px #0006; }
-.switcher { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 10px; display: flex; gap: 4px; background: #101c2aee; border-radius: 12px; padding: 4px; }
-.switcher button { border: 0; background: transparent; padding: 8px 10px; border-radius: 9px; font-size: 14px; color: var(--text); }
-.switcher button[aria-pressed='true'] { background: #fff; color: var(--bg); font-weight: 700; }
-.switcher button:disabled { opacity: .4; }
 .toast { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: var(--card2); color: var(--text);
   padding: 10px 14px; border-radius: 10px; font-size: 14px; }
-.recent-button, .start-button, .log-button { position: absolute; left: 10px; border: 0; background: #101c2aee; color: var(--text); padding: 9px 13px; border-radius: 12px; font-size: 14px; font-weight: 600; }
-.recent-button { top: calc(62px + env(safe-area-inset-top)); }
-.start-button { top: calc(106px + env(safe-area-inset-top)); }
-.log-button { top: calc(150px + env(safe-area-inset-top)); }
 .offline { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin-top: 52px;
   background: #f4a259; color: var(--bg); padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; z-index: 1; }
 
@@ -262,3 +255,23 @@ a { color: var(--accent); }
 .page-head h2 { margin: 0; font-size: 32px; }
 .sheet-head .back { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; }
 .card-sheet .sheet-head { justify-content: flex-start; align-items: center; }
+
+/* ---- Phase 6 map screen ---- */
+.map-title { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 20px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; text-shadow: 0 1px 6px #07111c; }
+.map-title-main { font-family: var(--serif); font-weight: 600; font-size: 28px; }
+.map-title-sub { font-size: 13px; color: var(--dim); }
+.map-controls { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 1; }
+.map-btn { width: 44px; height: 44px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; }
+.map-btn.locate { color: var(--accent); }
+.layers { position: relative; }
+.layers-menu { position: absolute; top: 0; right: 52px; min-width: 150px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; box-shadow: 0 8px 24px #0008;
+  transform-origin: top right; animation: grow .18s ease-out; }
+.layers-menu button { border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; padding: 10px 12px; border-radius: 10px; }
+.layers-menu button[aria-checked='true'] { background: var(--card2); color: var(--accent); font-weight: 700; }
+.layers-menu button[aria-disabled='true'] { opacity: .4; }
+@keyframes grow { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.check-card { position: absolute; left: 16px; right: 16px; bottom: calc(var(--tab-h) + 16px); display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 8px 24px #0006; }
+.check-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.check-title { font-family: var(--serif); font-weight: 600; font-size: 18px; }
+.check-sub { font-size: 13px; color: var(--dim); }
+.check-here { border: 0; background: var(--accent); color: var(--bg); font: inherit; font-weight: 700; font-size: 15px; padding: 13px 18px; border-radius: 12px; }

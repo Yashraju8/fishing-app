@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
 import { ARCGIS_KEY } from './config';
 import { fetchConditions } from './conditions/openMeteo';
-import { BasemapSwitcher } from './map/BasemapSwitcher';
+import { MapControls } from './map/MapControls';
 import { MapView } from './map/MapView';
 import { browserPosition, initialView } from './map/initialView';
 import type { SelectedPlace } from './shared/types';
@@ -49,6 +49,7 @@ export default function App() {
     setTimeout(() => setToast(null), 4000);
   };
   const mapRef = useRef<MlMap | null>(null);
+  const locateRef = useRef<() => void>(() => {});
   const markers = useMemo(() => catchMarkers(log.data), [log.data]);
   /** Spots in the map's loaded tiles, for naming where the phone is. */
   const loadedSpots = (): SpotCandidate[] => {
@@ -86,16 +87,22 @@ export default function App() {
   return (
     <main className="app">
       <h1 className="visually-hidden">Fishing spots</h1>
-      <MapView basemap={basemap} showDepth={showDepth} onSelect={setSelected} onReady={onReady} catches={markers} />
-      <BasemapSwitcher
+      <MapView basemap={basemap} showDepth={showDepth} onSelect={setSelected} onReady={onReady} catches={markers}
+        onLocateReady={f => { locateRef.current = f; }} />
+      <div className="map-title" aria-hidden="true">
+        <span className="map-title-main">Spots</span>
+        <span className="map-title-sub">Pan to a spot and check it</span>
+      </div>
+      <MapControls
         basemap={basemap} showDepth={showDepth} satelliteAvailable={Boolean(ARCGIS_KEY)}
         onBasemap={setBasemap} onDepth={setShowDepth}
+        onRecent={() => { setTab('map'); setSelected(null); setRecentOpen(loadRecent()); }}
+        onLocate={() => locateRef.current()}
       />
       {toast && <div className="toast" role="status">{toast}</div>}
       {!online && <div className="offline" role="status">No signal. Showing saved info.</div>}
       {/* The map's own sheets hide while another tab is showing, and come back as they were. */}
       <div className="map-layer" hidden={tab !== 'map'}>
-        <button type="button" className="recent-button" onClick={() => { setSelected(null); setRecentOpen(loadRecent()); }}>Recent</button>
         {recentOpen && !selected && (
           <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
         )}

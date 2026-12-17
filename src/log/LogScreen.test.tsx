@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LogProvider } from './LogContext';
 import { LogScreen } from './LogScreen';
@@ -39,12 +39,14 @@ it('a trip can be renamed and a fish deleted', async () => {
   await userEvent.type(box, 'Home wharf');
   await userEvent.click(screen.getByRole('button', { name: 'Save name' }));
   expect(await screen.findByText(/^Home wharf · /)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'More for Dusky flathead 41 cm' }));
   await userEvent.click(screen.getByRole('button', { name: 'Delete Dusky flathead 41 cm' }));
   await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeNull());
 });
 it('Edit opens the fish in the form', async () => {
   await show({ trips: [trip({ end: T + H })], catches: [fish()] });
-  await userEvent.click(await screen.findByRole('button', { name: 'Edit Dusky flathead 41 cm' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'More for Dusky flathead 41 cm' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Dusky flathead 41 cm' }));
   expect(screen.getByRole('dialog', { name: 'Edit fish' })).toBeInTheDocument();
   expect(screen.getByLabelText('Length (cm)')).toHaveValue(41);
 });
@@ -61,7 +63,8 @@ it('My fish shows each PB with its weight, and every length with undersize notes
 it('Today shows kept fish against the bag, with the limits link', async () => {
   await show({ trips: [trip()], catches: [1, 2, 3].map(i => fish({ id: `b${i}`, species: 'bsflat' }))});
   await tab('Today');
-  expect(screen.getByText('Flathead (not dusky) 3 of 10')).toBeInTheDocument();
+  const tile = screen.getByRole('listitem', { name: 'Flathead (not dusky) 3 of 10' });
+  expect(within(tile).getByLabelText('3')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Official NSW limits' })).toBeInTheDocument();
 });
 it('Today with nothing kept says so', async () => {
@@ -125,7 +128,7 @@ it('the reminder shows when a backup is due', async () => {
 it('Today with only freshwater fish links the freshwater page', async () => {
   await show({ trips: [trip()], catches: [fish({ id: 'g', species: 'gperch', lengthCm: 40 })] });
   await tab('Today');
-  expect(screen.getByText('Golden perch 1 of 5')).toBeInTheDocument();
+  expect(screen.getByRole('listitem', { name: 'Golden perch 1 of 5' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toHaveAttribute('href', NSW_FRESH_LIMITS_URL);
   expect(screen.queryByRole('link', { name: 'Official NSW limits' })).toBeNull();
 });
@@ -134,4 +137,69 @@ it('Today with salt and fresh fish links both pages', async () => {
   await tab('Today');
   expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Official NSW limits' })).toHaveAttribute('href', NSW_LIMITS_URL);
+});
+
+// Phase 6: swipe rows, a fold-away delete, hold to delete a trip, rolling counts.
+const flushStore = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
+it('a deleted catch folds away then goes', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  fireEvent.click(await screen.findByRole('button', { name: 'More for Dusky flathead 41 cm' }));
+  vi.useFakeTimers();
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Dusky flathead 41 cm' }));
+    const li = screen.getByText('Dusky flathead 41 cm (≈ 440 g) kept').closest('li')!;
+    expect(li).toHaveClass('leaving');
+    await flushStore();
+    expect(screen.getByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeInTheDocument();
+    await act(async () => { vi.advanceTimersByTime(220); });
+    await flushStore();
+  } finally { vi.useRealTimers(); }
+  await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeNull());
+});
+it('with Reduce Motion a deleted catch goes at once', async () => {
+  const real = window.matchMedia;
+  window.matchMedia = vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+  try {
+    await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Dusky flathead 41 cm' }));
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Dusky flathead 41 cm' }));
+      await flushStore();
+    } finally { vi.useRealTimers(); }
+    await waitFor(() => expect(screen.queryByText('Dusky flathead 41 cm (≈ 440 g) kept')).toBeNull(), { timeout: 100 });
+  } finally { window.matchMedia = real; }
+});
+it('Delete trip needs a hold', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish()] });
+  const hold = await screen.findByRole('button', { name: 'Hold to delete trip' });
+  expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerDown(hold);
+    await act(async () => { vi.advanceTimersByTime(500); });
+    fireEvent.pointerUp(hold);
+    await flushStore();
+    expect(screen.getByText(/^Wallys Wharf · /)).toBeInTheDocument();
+    fireEvent.pointerDown(hold);
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    await flushStore();
+  } finally { vi.useRealTimers(); }
+  await waitFor(() => expect(screen.queryByText(/^Wallys Wharf · /)).toBeNull());
+});
+it('Today counts roll', async () => {
+  await show({ trips: [trip()], catches: [fish({ id: 'g', species: 'gperch', lengthCm: 40 })] });
+  await tab('Today');
+  const tile = screen.getByRole('listitem', { name: 'Golden perch 1 of 5' });
+  expect(within(tile).getByLabelText('1')).toHaveClass('rolling');
+  expect(within(tile).getByText('of 5')).toBeInTheDocument();
+});
+it('My fish rolls the PB length', async () => {
+  await show({ trips: [trip({ end: T + H })], catches: [fish({ lengthCm: 52, kept: false })] });
+  await tab('My fish');
+  expect(screen.getByLabelText('52 cm')).toHaveClass('rolling');
+  const shown = screen.getByLabelText('52 cm').parentElement!.textContent!;
+  expect(shown.match(/PB/g)).toHaveLength(1);
+  expect(shown.replace(/\s/g, ' ')).toMatch(/ cm · Wallys Wharf · 6 Dec · released/);
+  expect(screen.getByText('PB 52 cm · Wallys Wharf · 6 Dec · released · ≈ 920 g')).toBeInTheDocument();
 });

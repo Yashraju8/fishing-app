@@ -42,3 +42,10 @@ it('the scientific name is a real Fraunces italic, not a slanted bold', () => {
   expect(main).toContain("@fontsource/fraunces/latin-400-italic.css");
   expect(rule('.guide-sub .sci')).toContain('font-weight: 400');
 });
+it('the one primary button on a screen is cyan', () => {
+  expect(rule('.btns .primary')).toContain('background: var(--accent)');
+});
+it('a swipe row is a full-width block, so its face covers the actions', () => {
+  expect(rule('.fish-rows li.swipe-row')).toContain('display: block');
+  expect(rule('.swipe-face')).toContain('width: 100%');
+});

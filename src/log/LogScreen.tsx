@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { HoldButton } from '../ui/HoldButton';
+import { useReducedMotion } from '../ui/motion';
+import { RollingNumber } from '../ui/RollingNumber';
+import { SlidingTabs } from '../ui/SlidingTabs';
+import { SwipeRow } from '../ui/SwipeRow';
 import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from '../species/limits';
 import { backupDue, backupFile, parseBackup, readLastBackup, saveBackup, writeLastBackup } from './backup';
 import { catchLabel, catchLine, conditionsLine, lengthRow, pbLine, tripTitle } from './format';
@@ -10,6 +15,8 @@ import type { Catch, LogData, Trip } from './types';
 
 const TABS = ['Trips', 'My fish', 'Today', 'What’s working'] as const;
 type Tab = (typeof TABS)[number];
+const TAB_OPTIONS = TABS.map(t => ({ value: t, label: t }));
+const FOLD_MS = 220;
 
 export function LogScreen({ onOpenCard, onLogFish }: { onOpenCard(key: string): void; onLogFish(): void }) {
   const log = useLog();
@@ -54,11 +61,7 @@ export function LogScreen({ onOpenCard, onLogFish }: { onOpenCard(key: string): 
           </div>
         )}
         <div className="btns"><button type="button" className="primary" onClick={onLogFish}>Log a fish</button></div>
-        <div className="chips" role="radiogroup" aria-label="Log view">
-          {TABS.map(t => (
-            <button key={t} type="button" role="radio" aria-checked={t === tab} className={t === tab ? 'chip on' : 'chip'} onClick={() => setTab(t)}>{t}</button>
-          ))}
-        </div>
+        <SlidingTabs<Tab> label="Log view" role="radiogroup" options={TAB_OPTIONS} value={tab} onChange={setTab} />
         {tab === 'Trips' && <Trips d={log.data} onEdit={(c, t) => setEditing({ c, t })} />}
         {tab === 'My fish' && <MyFish d={log.data} onOpenCard={onOpenCard} />}
         {tab === 'Today' && <Today d={log.data} now={log.now()} />}
@@ -82,7 +85,16 @@ export function LogScreen({ onOpenCard, onLogFish }: { onOpenCard(key: string): 
 function Trips({ d, onEdit }: { d: LogData; onEdit(c: Catch, t: Trip): void }) {
   const log = useLog();
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
-  const [confirm, setConfirm] = useState<string | null>(null);
+  const reduced = useReducedMotion();
+  const [leaving, setLeaving] = useState<Set<string>>(new Set());
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  /** The row folds shut, then the fish is deleted (at once with Reduce Motion). */
+  const remove = (id: string) => {
+    if (reduced) return void log.deleteCatch(id);
+    setLeaving(l => new Set(l).add(id));
+    timers.current.push(setTimeout(() => { log.deleteCatch(id); }, FOLD_MS));
+  };
   const trips = [...d.trips].sort((a, b) => b.start - a.start);
   if (!trips.length) return <p className="note">No trips yet. Tap Start fishing on a spot, or Log a fish.</p>;
   return (
@@ -103,27 +115,18 @@ function Trips({ d, onEdit }: { d: LogData; onEdit(c: Catch, t: Trip): void }) {
                 {fish.map(c => {
                   const name = speciesName(speciesId(c), d);
                   return (
-                    <li key={c.id}>
+                    <SwipeRow key={c.id} label={catchLabel(c, name)} className={leaving.has(c.id) ? 'leaving' : undefined}
+                      actions={[{ label: 'Edit', onClick: () => onEdit(c, t) }, { label: 'Delete', danger: true, onClick: () => remove(c.id) }]}>
                       <span>{catchLine(c, name)}</span>
-                      <button type="button" className="mini" aria-label={`Edit ${catchLabel(c, name)}`} onClick={() => onEdit(c, t)}>Edit</button>
-                      <button type="button" className="mini" aria-label={`Delete ${catchLabel(c, name)}`} onClick={() => log.deleteCatch(c.id)}>Delete</button>
-                    </li>
+                    </SwipeRow>
                   );
                 })}
               </ul>
             ) : <p>No fish</p>}
-            {confirm === t.id ? (
-              <div className="confirm">
-                <span>Delete this trip and its fish?</span>
-                <button type="button" onClick={() => log.deleteTrip(t.id)}>Yes, delete</button>
-                <button type="button" onClick={() => setConfirm(null)}>Keep</button>
-              </div>
-            ) : (
-              <div className="row-actions">
-                <button type="button" className="mini" onClick={() => setRenaming({ id: t.id, name: t.place.name })}>Rename</button>
-                <button type="button" className="mini" onClick={() => setConfirm(t.id)}>Delete trip</button>
-              </div>
-            )}
+            <div className="row-actions">
+              <button type="button" className="mini" onClick={() => setRenaming({ id: t.id, name: t.place.name })}>Rename</button>
+              <HoldButton className="mini danger" onConfirm={() => log.deleteTrip(t.id)}>Hold to delete trip</HoldButton>
+            </div>
           </li>
         );
       })}
@@ -150,12 +153,24 @@ function MyFish({ d, onOpenCard }: { d: LogData; onOpenCard(key: string): void }
           <li key={r.id} className="log-card">
             {r.id.startsWith('other:') ? <h3>{title}</h3>
               : <h3><button type="button" className="linklike" onClick={() => onOpenCard(r.id)}>{title}</button></h3>}
-            {pb && <p className="pb">{pbLine(pb, placeOf(d, pb))}</p>}
+            {pb && <PbLine text={pbLine(pb, placeOf(d, pb))} cm={pb.lengthCm} />}
             <ul className="fish-rows">{r.list.map(c => <li key={c.id}>{lengthRow(c, placeOf(d, c))}</li>)}</ul>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** The PB with its length rolling in; VoiceOver reads the whole line. */
+function PbLine({ text, cm }: { text: string; cm: number | null }) {
+  if (cm == null) return <p className="pb">{text}</p>;
+  const rest = text.replace(/^PB\s[\d.]+\scm/, '');
+  return (
+    <p className="pb">
+      <span className="visually-hidden">{text}</span>
+      <span aria-hidden="true"><span className="pb-tag">PB</span> <RollingNumber value={String(cm)} label={`${cm} cm`} /> cm{rest}</span>
+    </p>
   );
 }
 
@@ -165,8 +180,16 @@ function Today({ d, now }: { d: LogData; now: number }) {
   return (
     <div className="log-card today">
       {rows.length ? (
-        <ul className="fish-rows">
-          {rows.map(r => <li key={r.label} className={r.kept >= r.bag ? 'at-limit' : undefined}>{`${r.label[0].toUpperCase()}${r.label.slice(1)} ${r.kept} of ${r.bag}`}</li>)}
+        <ul className="bag-tiles">
+          {rows.map(r => {
+            const name = `${r.label[0].toUpperCase()}${r.label.slice(1)}`;
+            return (
+              <li key={r.label} aria-label={`${name} ${r.kept} of ${r.bag}`} className={r.kept >= r.bag ? 'bag-tile at-limit' : 'bag-tile'}>
+                <span className="bag-name">{name}</span>
+                <span className="bag-count"><RollingNumber value={String(r.kept)} /> <span className="bag-of">of {r.bag}</span></span>
+              </li>
+            );
+          })}
         </ul>
       ) : <p>No fish kept today</p>}
       <p className="note">Only kept fish count. Released fish don’t.</p>

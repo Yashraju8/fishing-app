@@ -192,7 +192,7 @@ a { color: var(--accent); }
 .pad { margin-left: 16px; margin-right: 16px; }
 .btns { display: flex; gap: 8px; margin: 4px 16px 12px; }
 .btns > * { flex: 1; padding: 12px 0; border-radius: 10px; border: 0; font: inherit; font-size: 15px; font-weight: 700; background: var(--card2); color: var(--text); text-align: center; text-decoration: none; }
-.btns .primary { background: #fff; color: var(--bg); }
+.btns .primary { background: var(--accent); color: var(--bg); }
 .btns .primary:disabled { opacity: 0.5; }
 .sec-title { font-size: 20px; font-weight: 700; margin: 24px 16px 8px; }
 .sec-row { display: flex; justify-content: space-between; align-items: baseline; margin-right: 16px; }
@@ -336,3 +336,26 @@ a { color: var(--accent); }
 .loading-conds .shimmer-block { display: block; height: 56px; border-radius: 14px; }
 .loading-conds .shimmer-block:nth-child(2) { height: 28px; width: 60%; }
 .spot-sheet h2 { font-size: 24px; }
+
+/* ---- Phase 6 log ---- */
+.log-page .sliding-tabs { margin: 8px 0 12px; }
+.log-page .sliding-tabs button { font-size: 14px; padding: 9px 4px; }
+.fish-rows li.swipe-row { display: block; padding: 0; gap: 0; }
+.swipe-row { position: relative; overflow: hidden; border-top: 1px solid var(--line); max-height: 120px; transition: max-height .22s ease, opacity .22s ease; }
+.swipe-row.leaving { max-height: 0; opacity: 0; border-top-color: transparent; }
+.swipe-actions { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
+.swipe-action { flex: 1; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: var(--card2); }
+.swipe-action.danger { background: #d7263d; color: #fff; }
+.swipe-face { position: relative; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 8px 0; background: var(--card); touch-action: pan-y; transition: transform .2s ease; font-size: 15px; }
+.swipe-face.dragging { transition: none; }
+.swipe-content { flex: 1; min-width: 0; }
+.swipe-more { width: 36px; height: 36px; flex: none; border: 0; border-radius: 10px; background: none; color: var(--dim); display: flex; align-items: center; justify-content: center; padding: 0; }
+.row-actions .danger { color: #ff8a8a; }
+.bag-tiles { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bag-tile { background: var(--card2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.bag-name { font-size: 13px; font-weight: 600; color: var(--dim); }
+.bag-count { font-size: 26px; font-weight: 700; }
+.bag-of { font-size: 14px; font-weight: 600; color: var(--dim); }
+.bag-tile.at-limit .bag-count { color: var(--warn); }
+.pb .pb-tag { font-size: 12px; letter-spacing: .08em; }
+.pb .rolling { font-size: 20px; }

@@ -228,3 +228,23 @@ a { color: var(--accent); }
 /* The hour ruler (and the readout on the Weather tab) stays at the top while the charts scroll up. */
 .sticky-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; }
 .log-card.today a { display: block; margin-top: 4px; }
+
+/* ---- Phase 6 motion ---- */
+.sliding-tabs { position: relative; display: flex; background: var(--card); border-radius: 14px; padding: 4px; gap: 2px; }
+.sliding-tabs button { position: relative; z-index: 1; flex: 1; border: 0; background: none; color: var(--dim); font: inherit; font-weight: 600; font-size: 15px; padding: 10px 8px; border-radius: 10px; transition: color .2s; }
+.sliding-tabs button.on { color: var(--bg); font-weight: 700; }
+.slide-indicator { position: absolute; top: 4px; bottom: 4px; border-radius: 10px; background: var(--text); transition: left .22s ease, width .22s ease; }
+.rolling { display: inline-flex; font-variant-numeric: tabular-nums; }
+.roll-digit { display: inline-block; height: 1.15em; overflow: hidden; line-height: 1.15em; }
+.roll-col { display: flex; flex-direction: column; transition: transform .25s ease-out; }
+.rolling.still .roll-col { transition: none; }
+.hold { position: relative; overflow: hidden; }
+.hold-fill { position: absolute; inset: 0; background: #f2b84b40; transform-origin: left; transform: scaleX(0); transition: transform .25s ease-out; }
+.hold.holding .hold-fill { transform: scaleX(1); transition: transform var(--hold-ms, 1000ms) linear; }
+.hold-label { position: relative; }
+.tick { color: var(--good); display: block; }
+.tick circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .3s ease-out forwards; }
+.tick path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .2s .25s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.shimmer, .shimmer-block { background: linear-gradient(90deg, #101c2a 0%, #18263a 50%, #101c2a 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }

@@ -25,26 +25,36 @@ The app's "See it at BCF" button opens a BCF **search** for the words below, not
 | Samaki Vibelicious 70mm / 100mm / 125mm | Samaki Vibelicious 70mm (100mm, 125mm) | https://www.bcf.com.au/p/samaki-vibelicious-fork-tail-soft-vibe-lure-70mm-10g-clear-uv-mullet/598700.html ; https://www.bcf.com.au/p/samaki-vibelicious-fork-tail-soft-vibe-lure-100mm-20g-mullet/598720.html ; https://www.bcf.com.au/p/samaki-vibelicious-fork-tail-soft-vibe-lure-125mm-30g-slimy-mackerel/598739.html |
 | Halco Twisty 20g / 30g / 40g | Halco Twisty 20g (30g, 40g) | https://www.bcf.com.au/p/halco-twisty-metal-lure-20g-chrome/124521.html (sold 5–70 g; BCF brand page recommends it for tailor and salmon) |
 | Halco Roosta Popper 80mm / 105mm / 135mm | Halco Roosta Popper 80mm (105mm, 135mm) | https://www.bcf.com.au/p/halco-roosta-popper-surface-lure-80mm-hoodlum/600983.html ; https://www.bcf.com.au/p/halco-roosta-popper-surface-lure-105mm-pilchard/108988.html ; https://www.bcf.com.au/p/halco-roosta-popper-surface-lure-135mm-white-red-head/400033.html |
-| Mustad Daggerman Jig 100g | Mustad Daggerman 100g | https://www.bcf.com.au/p/mustad-daggerman-jig-lure-100g-blue-sardine/589396.html (page: yellowtail kingfish) |
+| Samaki Ribcage Long Jig 120g | Samaki Ribcage Long Jig 120g | https://www.bcf.com.au/p/samaki-ribcage-long-jig-lure-120g/M703526.html (page: kingfish, tuna, amberjack). Replaced Mustad Daggerman 100g, which BCF's search no longer finds. |
 | Halco Laser Pro 120mm | Halco Laser Pro 120mm | https://www.bcf.com.au/p/halco-laser-pro-standard-hard-body-lure-120mm-pilchard/400012.html |
 | Williamson Dorado Catcher 6in | Williamson Dorado Catcher | https://www.bcf.com.au/p/williamson-dorado-catcher-skirted-trolling-lure-6in-candy-floss/699521.html |
-| Yamashita Egi Oh F 2.5 / 3.0 | Yamashita Egi Oh F 2.5 (3.0) | https://www.bcf.com.au/p/yamashita-egi-oh-f-squid-jig-2.5-natural-pink/698208.html ; https://www.bcf.com.au/p/yamashita-egi-oh-f-squid-jig-3.0-red-head-3.0/679403.html |
+| Yamashita Egi Oh F 2.5 / 3.0 | Yamashita EGI OH F Squid Jig 2.5 (3.0) | https://www.bcf.com.au/p/yamashita-egi-oh-f-squid-jig-2.5-natural-pink/698208.html ; https://www.bcf.com.au/p/yamashita-egi-oh-f-squid-jig-3.0-red-head-3.0/679403.html |
 | Shimano Sabiki Baitrig | Shimano Sabiki Baitrig | https://www.bcf.com.au/p/shimano-sabiki-baitrig-sz8-krill-pink/705773.html (size 10: 705774) |
-| Hayabusa HS351 Sabiki Rig | Hayabusa Sabiki | https://www.bcf.com.au/p/hayabusa-hs351-sabiki-rig-size-8/620376.html |
+| Hayabusa Sabiki Rig | Hayabusa Sabiki | https://www.bcf.com.au/p/hayabusa-hs351-sabiki-rig-size-8/620376.html |
 | Pryml Crab Wire Base Drop Net | Pryml crab drop net | https://www.bcf.com.au/p/pryml-crab-wire-base-drop-net/596496.html |
 | Wilson Crab Pot Drop Net | Wilson crab pot drop net | https://www.bcf.com.au/p/wilson-crab-pot-drop-net/601207.html |
 | Wilson Crab Pot Poly Float 150mm | Wilson crab pot poly float | https://www.bcf.com.au/p/wilson-crab-pot-poly-float-150mm/662358.html |
 | Neptune Blackfish Float | Neptune blackfish float | https://www.bcf.com.au/p/neptune-blackfish-float-small/127047.html (on BCF's luderick gear page) |
-| Bassman Double Colorado Spinner Bait 3/8oz | Bassman spinner bait 3/8oz | https://www.bcf.com.au/p/bassman-double-colorado-spinner-bait-lure-3-%2F-8oz-black-%2F-red/273719.html (page: bass, cod, yellowbelly) |
-| Bassman Codman Spinner Bait 1/2oz | Bassman Codman spinner bait | https://www.bcf.com.au/p/bassman-codman-spinner-bait-lure-1%2F2oz-black-%2F-red/273725.html |
-| RMG Poltergeist 50mm | Poltergeist 50mm | https://www.bcf.com.au/p/rmg-poltergeist-standard-hard-body-lure-50mm-bloodnut/310947.html |
-| JJ’s StumpJumper 55mm / 105mm | StumpJumper 55mm (105mm) | https://www.bcf.com.au/p/jjs-lures-stumpjumper-hard-body-lure-55mm-zeppelin/109262.html ; https://www.bcf.com.au/p/jjs-lures-stumpjumper-hard-body-lure-105mm-fruit-salad/166744.html |
+| Bassman Double Colorado Spinner Bait 3/8oz | Bassman Double Colorado | https://www.bcf.com.au/p/bassman-double-colorado-spinner-bait-lure-3-%2F-8oz-black-%2F-red/273719.html (page: bass, cod, yellowbelly) |
+| Bassman Codman Spinner Bait | Bassman Codman spinner bait | https://www.bcf.com.au/p/bassman-codman-spinner-bait-lure-1%2F2oz-black-%2F-red/273725.html |
+| RMG Poltergeist 50mm | RMG Poltergeist 50mm | https://www.bcf.com.au/p/rmg-poltergeist-standard-hard-body-lure-50mm-bloodnut/310947.html |
+| JJ’s StumpJumper 55mm / 105mm | StumpJumper 55mm; StumpJumper Hard Body Lure 105mm | https://www.bcf.com.au/p/jjs-lures-stumpjumper-hard-body-lure-55mm-zeppelin/109262.html ; https://www.bcf.com.au/p/jjs-lures-stumpjumper-hard-body-lure-105mm-fruit-salad/166744.html |
 | Wigston Tassie Devil 13.5g | Tassie Devil 13.5g | https://www.bcf.com.au/p/wigston-tassie-devil-hard-body-lure-13.5g-rainbow-trout/109281.html |
 | Celta spinner size 1 / size 2 | Celta spinner size 1 (size 2) | https://www.bcf.com.au/p/celta-spinner-lure-size-1-gold-green-black/665012.html ; https://www.bcf.com.au/p/celta-spinner-lure-size-2-silver-red-black/665018.html |
 | Rapala CountDown 5cm | Rapala Countdown 5cm | https://www.bcf.com.au/p/rapala-countdown-hard-body-lure-5cm-rainbow-trout/563893.html (also a Perch colour, 123878) |
 | Neptune Snapper Paternoster Rig | Neptune snapper paternoster rig | https://www.bcf.com.au/p/neptune-snapper-paternoster-rig/127065.html |
 | Surecatch Paternoster Rig | Surecatch paternoster rig | https://www.bcf.com.au/p/surecatch-paternoster-rig/M112001.html (two hooks, 60 lb trace, 4/0) |
-| Neptune Pyramid Sinker Deluxe Whiting Rig | Neptune whiting rig | listed on https://www.bcf.com.au/brands/neptune |
+| Neptune Pyramid Sinker Deluxe Whiting Rig | Neptune Pyramid Sinker Deluxe Whiting Rig | listed on https://www.bcf.com.au/brands/neptune |
+
+## Search check (17 Dec 2026)
+
+Every search phrase was run on bcf.com.au in the built-in browser. Each one's first result is the named product, with these small differences:
+
+- Samaki Vibelicious 100mm and 125mm: the Thumper Tail version is first, the Fork Tail second. Both suit.
+- Shimano Sabiki Baitrig: size 12 is first; sizes 8 and 10 follow.
+- Hayabusa Sabiki: HS352 is first, HS351 second (the app just says "Hayabusa Sabiki Rig").
+- Bassman Codman: the 5/8 oz DT version is first (the app says "1/2 or 5/8 oz").
+- Mustad Daggerman 100g no longer came up in BCF's search, so kingfish use the Samaki Ribcage Long Jig 120g instead.
 
 ## Rules used in the text
 
@@ -70,11 +80,11 @@ The app's "See it at BCF" button opens a BCF **search** for the words below, not
 | Leatherjackets | Bait jigs | Shimano Sabiki Baitrig |
 | Eastern sea garfish | Bait jigs | Shimano Sabiki Baitrig |
 | Sea mullet | Lures | — |
-| Yellowtail scad | Bait jigs | Hayabusa HS351 Sabiki Rig; Shimano Sabiki Baitrig |
+| Yellowtail scad | Bait jigs | Hayabusa Sabiki Rig; Shimano Sabiki Baitrig |
 | Southern calamari | Squid jigs | Yamashita Egi Oh F 2.5; Yamashita Egi Oh F 3.0 |
 | Blue swimmer crab | Crab gear | Pryml Crab Wire Base Drop Net; Wilson Crab Pot Drop Net; Wilson Crab Pot Poly Float 150mm |
 | Australian salmon | Lures | Halco Twisty 20g; Squidgies Slick Rig 80mm |
-| Yellowtail kingfish | Lures | Halco Roosta Popper 135mm; Squidgies Slick Rig 130mm; Mustad Daggerman Jig 100g |
+| Yellowtail kingfish | Lures | Halco Roosta Popper 135mm; Squidgies Slick Rig 130mm; Samaki Ribcage Long Jig 120g |
 | Trumpeter whiting | Lures | Berkley Gulp Sandworm 2in |
 | Bluespotted flathead | Lures | Squidgies Slick Rig 65mm; ZMan MinnowZ 3in; Samaki Vibelicious 70mm |
 | Flounder | Lures | Berkley Gulp Shrimp 2in |
@@ -84,7 +94,7 @@ The app's "See it at BCF" button opens a BCF **search** for the words below, not
 | Australian bonito | Lures | Halco Twisty 30g; Halco Laser Pro 120mm |
 | Grey morwong | Lures | — (rig: Neptune Snapper Paternoster Rig) |
 | Australian bass | Lures | Bassman Double Colorado Spinner Bait 3/8oz; RMG Poltergeist 50mm; ZMan MinnowZ 3in |
-| Murray cod | Lures | Bassman Codman Spinner Bait 1/2oz; JJ’s StumpJumper 105mm |
+| Murray cod | Lures | Bassman Codman Spinner Bait; JJ’s StumpJumper 105mm |
 | Golden perch | Lures | Bassman Double Colorado Spinner Bait 3/8oz; JJ’s StumpJumper 55mm; Squidgies Slick Rig 80mm |
 | Rainbow trout | Lures | Wigston Tassie Devil 13.5g; Celta spinner size 2; Rapala CountDown 5cm |
 | Brown trout | Lures | Wigston Tassie Devil 13.5g; Celta spinner size 2; Rapala CountDown 5cm |

@@ -4,7 +4,6 @@ import { growIn, shrinkOut } from '../ui/grow';
 import { useReducedMotion } from '../ui/motion';
 import { useCollapsed } from '../ui/useCollapsed';
 import { useEdgeSwipe } from '../ui/useEdgeSwipe';
-import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
 import { shortDate } from '../log/format';

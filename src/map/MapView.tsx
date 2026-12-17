@@ -6,7 +6,7 @@ import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ARCGIS_KEY, DATA_URL, SYDNEY } from '../config';
 import type { SelectedPlace, SpotProps } from '../shared/types';
-import { depthSource, myCatchesLayers, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
+import { depthSource, diamondIcon, myCatchesLayers, nightTidePaint, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
 import { nearestSpot, pxForKm, type SpotCandidate } from './nearSpot';
 import { CheckHereCard } from './MapControls';
 
@@ -53,6 +53,14 @@ export function MapView({ basemap, showDepth, onSelect, onReady, catches, onLoca
     onLocateReady?.(() => { geolocate.trigger(); });
 
     map.on('load', () => {
+      // Phase 6: recolour the street style "night tide" navy before the app's own layers go on top.
+      for (const layer of map.getStyle().layers ?? []) {
+        for (const [prop, value] of nightTidePaint(layer as { id: string; type: string; 'source-layer'?: string })) {
+          try { map.setPaintProperty(layer.id, prop as any, value); } catch { /* a layer without that paint property */ }
+        }
+      }
+      map.addImage('spot-diamond', diamondIcon(28));
+      map.addImage('spot-diamond-red', diamondIcon(28, '#35c3f0', '#d7263d', 4));
       if (ARCGIS_KEY) {
         map.addSource('satellite', satelliteSource(ARCGIS_KEY));
         map.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', layout: { visibility: 'none' } });

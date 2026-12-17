@@ -125,3 +125,30 @@ it('a tick shows when it saves', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(await screen.findByRole('img', { name: 'Saved' })).toBeInTheDocument();
 });
+
+// Phase 6.1: a burst of scales on a new PB.
+it('a first PB bursts; a smaller fish after it doesn’t', async () => {
+  await show();
+  await pick('Yellowfin bream');
+  await userEvent.type(screen.getByLabelText('Length (cm)'), '30');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText('First PB: 30 cm');
+  expect(document.querySelectorAll('.burst .burst-bit')).toHaveLength(18);
+  await userEvent.click(screen.getByRole('button', { name: 'Log another' }));
+  await userEvent.type(screen.getByLabelText('Length (cm)'), '20');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByRole('img', { name: 'Saved' });
+  expect(document.querySelector('.burst')).toBeNull();
+});
+it('with Reduce Motion a PB doesn’t burst', async () => {
+  const real = window.matchMedia;
+  window.matchMedia = vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+  try {
+    await show();
+    await pick('Yellowfin bream');
+    await userEvent.type(screen.getByLabelText('Length (cm)'), '30');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('First PB: 30 cm');
+    expect(document.querySelector('.burst')).toBeNull();
+  } finally { window.matchMedia = real; }
+});

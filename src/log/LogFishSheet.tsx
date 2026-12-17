@@ -5,6 +5,8 @@ import { cardByKey } from '../species/cards';
 import { SPECIES } from '../species/catalogue';
 import { limitFor, limitsUrl, NSW_LIMITS_URL } from '../species/limits';
 import { RollingNumber } from '../ui/RollingNumber';
+import { Burst } from '../ui/Burst';
+import { useReducedMotion } from '../ui/motion';
 import { Tick } from '../ui/Tick';
 import { lengthWarning, searchFish } from './fishSearch';
 import { useLog, type CatchInput } from './LogContext';
@@ -48,6 +50,7 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
   const [bait, setBait] = useState<CatchBait | null>(edit?.bait ?? null);
   const [note, setNote] = useState(edit?.note ?? '');
   const [saved, setSaved] = useState<string[] | null>(null);
+  const reduced = useReducedMotion();
   const [query, setQuery] = useState('');
   const found = searchFish(query).slice(0, 6);
   const nameOf = (k: string) => SPECIES.find(s => s.key === k)?.name ?? k;
@@ -93,7 +96,10 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
       <div className="sheet-body">
         {saved ? (
           <div className="saved">
-            <Tick />
+            <div className="tick-wrap">
+              <Tick />
+              {!reduced && saved.some(m => /^(First|New) PB:/.test(m)) && <Burst />}
+            </div>
             <div role="status">
               {saved.length ? <ul>{saved.map(m => <li key={m}>{m}</li>)}</ul> : <p>Saved.</p>}
             </div>

@@ -405,3 +405,15 @@ button, input, select, textarea { font: inherit; }
 .tab-bar .tab-label { display: block; max-height: 16px; overflow: hidden; transition: opacity .15s ease, max-height .2s ease; }
 .tab-bar.compact { height: calc(48px + env(safe-area-inset-bottom)); padding-top: 12px; }
 .tab-bar.compact .tab-label { opacity: 0; max-height: 0; }
+
+/* ---- Phase 6.1 PB burst ---- */
+.tick-wrap { position: relative; display: flex; justify-content: center; }
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst-bit { position: absolute; left: -4px; top: -6px; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--c);
+  opacity: 0; animation: burst .7s cubic-bezier(.15, .7, .3, 1) .12s forwards; }
+@keyframes burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-10px) scale(.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1) rotate(40deg); }
+}
+.saved > [role=status] { position: relative; z-index: 1; }

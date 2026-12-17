@@ -4,7 +4,11 @@ import { BAITS, baitByKey } from '../photos/baits';
 import { cardByKey } from '../species/cards';
 import { SPECIES } from '../species/catalogue';
 import { limitFor, limitsUrl, NSW_LIMITS_URL } from '../species/limits';
+import { RollingNumber } from '../ui/RollingNumber';
+import { Tick } from '../ui/Tick';
+import { lengthWarning, searchFish } from './fishSearch';
 import { useLog, type CatchInput } from './LogContext';
+import { weightText } from './weights';
 import type { Catch, CatchBait, Place } from './types';
 
 const BY_NAME = [...SPECIES].sort((a, b) => a.name.localeCompare(b.name));
@@ -44,6 +48,12 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
   const [bait, setBait] = useState<CatchBait | null>(edit?.bait ?? null);
   const [note, setNote] = useState(edit?.note ?? '');
   const [saved, setSaved] = useState<string[] | null>(null);
+  const [query, setQuery] = useState('');
+  const found = searchFish(query).slice(0, 6);
+  const nameOf = (k: string) => SPECIES.find(s => s.key === k)?.name ?? k;
+  const lengthN = parseFloat(length);
+  const weight = species && species !== 'other' ? weightText(species, Number.isFinite(lengthN) ? lengthN : null) : null;
+  const warn = lengthWarning(length);
 
   const baits = species ? baitOrder(species) : [];
   const chosenBait = bait && baits.includes(bait) ? bait : baits[0];
@@ -83,6 +93,7 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
       <div className="sheet-body">
         {saved ? (
           <div className="saved">
+            <Tick />
             <div role="status">
               {saved.length ? <ul>{saved.map(m => <li key={m}>{m}</li>)}</ul> : <p>Saved.</p>}
             </div>
@@ -94,6 +105,16 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
           </div>
         ) : (
           <form className="log-form" onSubmit={e => { e.preventDefault(); if (canSave) save(); }}>
+            <input type="search" className="fish-search" aria-label="Find a fish" placeholder="Find a fish: flatty, kingie, bream…"
+              value={query} onChange={e => setQuery(e.target.value)} />
+            {found.length > 0 && (
+              <div className="fish-results">
+                {found.map(k => (
+                  <button key={k} type="button" className={k === species ? 'chip on' : 'chip'} onClick={() => { setSpecies(k); setQuery(''); }}>{nameOf(k)}</button>
+                ))}
+              </div>
+            )}
+            {query.trim() !== '' && found.length === 0 && <p className="note">No fish by that name. Pick one below, or Other.</p>}
             <label>Fish
               <select value={species} onChange={e => setSpecies(e.target.value)}>
                 {!species && <option value="">Choose a fish</option>}
@@ -112,8 +133,11 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
             <label>{lengthLabel}
               <input type="number" inputMode="decimal" min="1" step="0.5" value={length} onChange={e => setLength(e.target.value)} />
             </label>
+            {warn && <p className="length-warn" role="status">{warn}</p>}
+            {weight && <p className="live-weight"><RollingNumber value={weight} label={weight.replace(/\s/g, ' ')} /></p>}
             {hint && <p className="note">{hint}</p>}
-            <div className="segmented" role="radiogroup" aria-label="Kept or released">
+            <div className={`segmented switch ${kept ? 'is-left' : 'is-right'}`} role="radiogroup" aria-label="Kept or released">
+              <span className="knob" aria-hidden="true" />
               <label className={kept ? 'chip on' : 'chip'}><input type="radio" name="kept" checked={kept} onChange={() => setKept(true)} />Kept</label>
               <label className={!kept ? 'chip on' : 'chip'}><input type="radio" name="kept" checked={!kept} onChange={() => setKept(false)} />Released</label>
             </div>
@@ -127,7 +151,7 @@ export function LogFishSheet({ place, onClose, edit }: { place: Place; onClose()
               </div>
             )}
             <label>Note (optional)<input value={note} onChange={e => setNote(e.target.value)} placeholder="pink soft plastic" /></label>
-            <div className="btns"><button type="submit" className="primary" disabled={!canSave}>Save</button></div>
+            <div className="btns save-bar"><button type="submit" className="primary" disabled={!canSave}>Save</button></div>
           </form>
         )}
       </div>

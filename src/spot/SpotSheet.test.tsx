@@ -127,3 +127,26 @@ it('checked point uses the nearest spot’s fish', () => {
   expect(screen.getByRole('button', { name: /Dusky flathead/ })).toBeInTheDocument();
   expect(screen.getByText('From the nearest spot, Kyle Bay wharf')).toBeInTheDocument();
 });
+
+// Phase 6: one cyan button, and a shimmer while conditions load.
+it('one cyan button while a trip is on', async () => {
+  const { LogProvider } = await import('../log/LogContext');
+  const { memoryStore } = await import('../log/store');
+  const { offline, trip } = await import('../log/testing');
+  const place = spot({ id: 's1', name: 'Wallys Wharf' }, -34.05, 151.1);
+  const { container, unmount } = render(<LogProvider store={memoryStore({ trips: [trip()], catches: [] })} fetchImpl={offline}>
+    <SpotSheet place={place} loadConditions={okConditions} onClose={noop} />
+  </LogProvider>);
+  await screen.findByText(/^Fishing here since/);
+  expect([...container.querySelectorAll('button.primary')].map(b => b.textContent)).toEqual(['Log a fish']);
+  unmount();
+  const free = render(<LogProvider store={memoryStore()} fetchImpl={offline}><SpotSheet place={place} loadConditions={okConditions} onClose={noop} /></LogProvider>);
+  await screen.findByRole('button', { name: 'Start fishing' });
+  expect([...free.container.querySelectorAll('button.primary')].map(b => b.textContent)).toEqual(['Forecast']);
+});
+it('loading shows a shimmer with a status for screen readers', () => {
+  const { container } = render(<SpotSheet place={spot({})} loadConditions={() => new Promise(() => {})} onClose={noop} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Loading conditions');
+  expect(container.querySelectorAll('.shimmer-block')).toHaveLength(3);
+  expect(screen.queryByText('Loading conditions…')).toBeNull();
+});

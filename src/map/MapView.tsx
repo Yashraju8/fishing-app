@@ -6,8 +6,9 @@ import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ARCGIS_KEY, DATA_URL, SYDNEY } from '../config';
 import type { SelectedPlace, SpotProps } from '../shared/types';
-import { depthSource, myCatchesLayers, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
+import { depthSource, diamondIcon, myCatchesLayers, nightTidePaint, satelliteSource, spotLayer, STREET_STYLE, worstZoneHit, zoneLayers } from './layers';
 import { nearestSpot, pxForKm, type SpotCandidate } from './nearSpot';
+import { CheckHereCard } from './MapControls';
 
 setWorkerUrl(workerUrl);
 const protocol = new Protocol();
@@ -20,6 +21,8 @@ export interface MapViewProps {
   onReady(map: MlMap): void;
   /** Your catches (Phase 4), as a GeoJSON FeatureCollection from catchMarkers. */
   catches?: FeatureCollection;
+  /** Hands over a function that centres the map on the phone (MapLibre's own button is hidden). */
+  onLocateReady?(locate: () => void): void;
 }
 
 function setVisible(map: MlMap, id: string, visible: boolean) {
@@ -28,7 +31,7 @@ function setVisible(map: MlMap, id: string, visible: boolean) {
 
 const NO_CATCHES: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export function MapView({ basemap, showDepth, onSelect, onReady, catches }: MapViewProps) {
+export function MapView({ basemap, showDepth, onSelect, onReady, catches, onLocateReady }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -45,9 +48,19 @@ export function MapView({ basemap, showDepth, onSelect, onReady, catches }: MapV
       attributionControl: { compact: true, customAttribution: ['Weather: Open-Meteo.com (CC BY 4.0)', 'Zones: NSW DPI, CAPAD 2024 (CC BY 4.0)'] },
     });
     mapRef.current = map;
-    map.addControl(new GeolocateControl({ trackUserLocation: false, positionOptions: { enableHighAccuracy: true } }), 'top-right');
+    const geolocate = new GeolocateControl({ trackUserLocation: false, positionOptions: { enableHighAccuracy: true } });
+    map.addControl(geolocate, 'top-right');
+    onLocateReady?.(() => { geolocate.trigger(); });
 
     map.on('load', () => {
+      // Phase 6: recolour the street style "night tide" navy before the app's own layers go on top.
+      for (const layer of map.getStyle().layers ?? []) {
+        for (const [prop, value] of nightTidePaint(layer as { id: string; type: string; 'source-layer'?: string })) {
+          try { map.setPaintProperty(layer.id, prop as any, value); } catch { /* a layer without that paint property */ }
+        }
+      }
+      map.addImage('spot-diamond', diamondIcon(28));
+      map.addImage('spot-diamond-red', diamondIcon(28, '#35c3f0', '#d7263d', 4));
       if (ARCGIS_KEY) {
         map.addSource('satellite', satelliteSource(ARCGIS_KEY));
         map.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', layout: { visibility: 'none' } });
@@ -110,7 +123,7 @@ export function MapView({ basemap, showDepth, onSelect, onReady, catches }: MapV
     <div className="map-wrap">
       <div ref={container} className="map" />
       <div className="crosshair" aria-hidden="true" />
-      <button type="button" className="check-here" onClick={checkHere}>Check here</button>
+      <CheckHereCard onCheck={checkHere} />
     </div>
   );
 }

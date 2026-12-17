@@ -1,4 +1,4 @@
-import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, inatPhotoCandidate, inatTaxonFor, landscape, parseArgs } from './photos';
+import { allowedLicence, creditOf, inatCredit, inatLarge, inatLicence, inatLicenceOk, inatPhotoCandidate, inatTaxonFor, landscape, parseArgs, searchTerms } from './photos';
 
 it.each([
   ['CC BY-SA 4.0', true], ['CC BY 2.0', true], ['CC BY-SA 2.5 au', true], ['CC0', true], ['Public domain', true], ['PD-US', true],
@@ -38,8 +38,8 @@ it('iNaturalist photo URL switches to the large size', () => {
   expect(inatLarge('https://static.inaturalist.org/photos/9/square.jpeg?1590')).toBe('https://static.inaturalist.org/photos/9/large.jpeg?1590');
 });
 it('arguments pick subjects and an optional worldwide iNaturalist search', () => {
-  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true, anyShape: false });
-  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false, anyShape: false });
+  expect(parseArgs(['snapper', '--anywhere', 'frames'])).toEqual({ subjects: ['snapper', 'frames'], anywhere: true, anyShape: false, grid: false });
+  expect(parseArgs([])).toEqual({ subjects: [], anywhere: false, anyShape: false, grid: false });
 });
 it('only landscape photos fit the guide hero', () => {
   expect(landscape(1024, 768)).toBe(true);
@@ -60,6 +60,19 @@ it('iNaturalist taxon: the catalogue name unless iNaturalist files the subject u
   expect(inatTaxonFor('bread')).toBeUndefined();
 });
 it('--any-shape keeps tall photos (to be turned when picked)', () => {
-  expect(parseArgs(['tflat', '--any-shape'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: true });
-  expect(parseArgs(['tflat'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: false });
+  expect(parseArgs(['tflat', '--any-shape'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: true, grid: false });
+  expect(parseArgs(['tflat'])).toEqual({ subjects: ['tflat'], anywhere: false, anyShape: false, grid: false });
+});
+
+// Phase 6: grid picture candidates, only for fish whose guide photo won't cut out cleanly.
+it('--grid asks for grid candidates', () => {
+  expect(parseArgs(['strev', '--grid']).grid).toBe(true);
+  expect(parseArgs(['strev']).grid).toBe(false);
+});
+it('grid searches try specimen and plate terms before the guide terms', () => {
+  const t = searchTerms('strev', true);
+  expect(t[0]).toMatch(/Pseudocaranx/);
+  expect(t.indexOf('Pseudocaranx georgianus')).toBeGreaterThan(0);
+  expect(searchTerms('strev', false)[0]).toBe('Pseudocaranx georgianus');
+  expect(searchTerms('bass', true)).toEqual(searchTerms('bass', false));
 });

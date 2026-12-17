@@ -1,25 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { CreditsScreen } from '../photos/CreditsScreen';
-import { Photo } from '../photos/Photo';
-import { CARDS } from '../species/cards';
-import { speciesByKey } from '../species/catalogue';
-import { limitFor } from '../species/limits';
+import { BackButton } from '../ui/BackButton';
 import { BASICS, LICENCE } from './basics';
 import { KIT, kitTotal } from './kit';
 import { KNOTS } from './knots';
 
 const price = ([lo, hi]: [number, number]) => (lo === 0 ? `Up to $${hi}` : `$${lo}–${hi}`);
 
-export function StartScreen({ onClose, onOpenCard, startAt }: { onClose(): void; onOpenCard?(key: string): void; startAt?: 'guides' }) {
+/** Getting started: a page of the Guides tab (Phase 6), with Back to the fish grid. */
+export function StartScreen({ onClose }: { onClose(): void }) {
   const [lo, hi] = kitTotal();
-  const guides = useRef<HTMLHeadingElement>(null);
   const [credits, setCredits] = useState(false);
-  useEffect(() => { if (startAt === 'guides') guides.current?.scrollIntoView?.({ block: 'start' }); }, [startAt]);
   return (
     <aside className="sheet start-sheet" aria-label="Getting started">
       <header className="sheet-head">
+        <BackButton onClick={onClose} />
         <h2>Getting started</h2>
-        <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body">
         <h3>Your starter kit</h3>
@@ -57,27 +53,6 @@ export function StartScreen({ onClose, onOpenCard, startAt }: { onClose(): void;
             <p>{b.text}</p>
           </section>
         ))}
-
-        {onOpenCard && (
-          <>
-            <h3 ref={guides}>Fish guides</h3>
-            {(['Saltwater', 'Freshwater'] as const).map(water => (
-              <section key={water}>
-                <h4 id={`guides-${water}`}>{water}</h4>
-                <ul className="guides" aria-labelledby={`guides-${water}`}>
-                  {CARDS.filter(c => !!limitFor(c.key)?.fresh === (water === 'Freshwater')).map(c => (
-                    <li key={c.key}>
-                      <button type="button" aria-label={speciesByKey[c.key].name} onClick={() => onOpenCard(c.key)}>
-                        <Photo subject={c.key} name="" size="card" />
-                        <span>{speciesByKey[c.key].name}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </>
-        )}
 
         <button type="button" className="linklike accent credits-link" onClick={() => setCredits(true)}>Photo credits</button>
       </div>

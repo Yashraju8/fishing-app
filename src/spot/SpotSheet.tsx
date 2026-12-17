@@ -7,7 +7,8 @@ import type { Conditions } from '../conditions/types';
 import { saveRecent } from '../offline/recent';
 import { useOnline } from '../offline/useOnline';
 import { SPOT_LABEL } from '../shared/labels';
-import { spotTitle } from '../log/trips';
+import { useLog } from '../log/LogContext';
+import { placeFromSelected, samePlace, spotTitle } from '../log/trips';
 import { TripBar } from '../log/TripBar';
 import type { SelectedPlace } from '../shared/types';
 import { eatingAdvice } from '../zones/eatingAdvice';
@@ -54,6 +55,10 @@ function away(km: number): string {
 
 export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = noop, you, onOpenForecast = noop, onOpenGuides = noop, now, onClose }: SpotSheetProps) {
   const online = useOnline();
+  const log = useLog();
+  const open = log.ready ? log.openTrip() : undefined;
+  // One cyan button per screen: while you're fishing here, Log a fish (in the trip bar) is it.
+  const fishingHere = !!open && samePlace(open.place, placeFromSelected(place));
   const [load, setLoad] = useState<Load>({ state: 'loading' });
 
   const fetchIt = useCallback(() => {
@@ -127,7 +132,7 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
       </header>
       <div className="sheet-body">
         <div className="btns">
-          <button type="button" className="primary" disabled={!shown} onClick={openForecast}>Forecast</button>
+          <button type="button" className={fishingHere ? undefined : 'primary'} disabled={!shown} onClick={openForecast}>Forecast</button>
           <a className="btn" href={`https://maps.apple.com/?daddr=${place.lat},${place.lon}&dirflg=d`} target="_blank" rel="noreferrer">Directions</a>
           <button type="button" onClick={onOpenGuides}>Fish guides</button>
         </div>
@@ -136,7 +141,12 @@ export function SpotSheet({ place, loadConditions, saved, updated, onOpenCard = 
         {access && <p className="access">{access}</p>}
         <FishRecorded fish={fish} from={fishFrom} month={month} now={nowS} onOpenCard={onOpenCard} />
         <BaitCarousel fishKeys={fishKeys} />
-        {load.state === 'loading' && !(saved && !online) && <p className="note pad">Loading conditions…</p>}
+        {load.state === 'loading' && !(saved && !online) && (
+          <div className="loading-conds" role="status">
+            <span className="visually-hidden">Loading conditions</span>
+            <span className="shimmer-block" /><span className="shimmer-block" /><span className="shimmer-block" />
+          </div>
+        )}
         {showSaved && <p className="saved-label">{savedLabel(saved.savedAt, saved.conditions.utcOffsetSec)}</p>}
         {load.state === 'error' && !saved && (
           <div className="error">

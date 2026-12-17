@@ -43,18 +43,59 @@ export function myCatchesLayers(): [CircleLayerSpecification, SymbolLayerSpecifi
   ];
 }
 
-export function spotLayer(): CircleLayerSpecification {
+/** Spots (Phase 6): a cyan diamond, red-edged in a no-take zone; drawn from the 'spot-diamond' images MapView adds. */
+export function spotLayer(): SymbolLayerSpecification {
   return {
-    id: 'spots', type: 'circle', source: 'spots', 'source-layer': 'spots',
-    paint: {
-      'circle-radius': ['step', ['zoom'], 4, 12, 6] as any,
-      'circle-color': ['match', ['get', 'type'],
-        'jetty', '#0077b6', 'breakwall', '#6c757d', 'beach', '#e9c46a',
-        'boat_ramp', '#2a9d8f', 'lake', '#4361ee', 'fishing_spot', '#e76f51', '#0077b6'] as any,
-      'circle-stroke-color': ['case', ['==', ['get', 'zone'], 'no-take'], '#d7263d', '#ffffff'] as any,
-      'circle-stroke-width': ['case', ['==', ['get', 'zone'], 'no-take'], 3, 1.5] as any,
+    id: 'spots', type: 'symbol', source: 'spots', 'source-layer': 'spots',
+    layout: {
+      'icon-image': ['case', ['==', ['get', 'zone'], 'no-take'], 'spot-diamond-red', 'spot-diamond'] as any,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 14, 1] as any,
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
     },
   };
+}
+
+const NT = {
+  base: '#0d1823', water: '#0a2236', land: '#111d29', building: '#15222f',
+  road: '#1f2f42', major: '#2a3b50', label: '#8fa1b5', halo: '#07111c',
+};
+
+/** Phase 6 "night tide" base map: the paint changes that turn the OpenFreeMap liberty style dark navy. */
+export function nightTidePaint(layer: { id: string; type: string; 'source-layer'?: string }): [prop: string, value: string][] {
+  const name = `${layer.id} ${layer['source-layer'] ?? ''}`;
+  const water = /water|ocean|river|lake/.test(name);
+  switch (layer.type) {
+    case 'background': return [['background-color', NT.base]];
+    case 'fill':
+      if (water) return [['fill-color', NT.water]];
+      if (/building/.test(name)) return [['fill-color', NT.building]];
+      return [['fill-color', NT.land]];
+    case 'line':
+      if (water) return [['line-color', NT.water]];
+      if (/boundary|admin/.test(name)) return [['line-color', NT.major]];
+      if (/motorway|trunk|primary/.test(name)) return [['line-color', NT.major]];
+      if (/road|highway|bridge|tunnel|street|path|rail/.test(name)) return [['line-color', NT.road]];
+      return [];
+    case 'fill-extrusion': return [['fill-extrusion-color', NT.building]];
+    case 'symbol': return [['text-color', NT.label], ['text-halo-color', NT.halo]];
+    default: return [];
+  }
+}
+
+/** A diamond pin: `fill` square turned 45°, 2 px `edge` outline, transparent outside. RGBA pixels for map.addImage. */
+export function diamondIcon(size: number, fill = '#35c3f0', edge = '#07111c', edgeWidth = 2): { width: number; height: number; data: Uint8ClampedArray } {
+  const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const f = rgb(fill), e = rgb(edge);
+  const data = new Uint8ClampedArray(size * size * 4);
+  const c = (size - 1) / 2, r = size / 2 - 1;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const d = Math.abs(x - c) + Math.abs(y - c);
+    if (d > r) continue;
+    const col = d > r - edgeWidth - 0.5 ? e : f;
+    data.set([...col, 255], (y * size + x) * 4);
+  }
+  return { width: size, height: size, data };
 }
 
 export function satelliteSource(key: string): RasterSourceSpecification & { tiles: string[] } {

@@ -95,3 +95,33 @@ it('a released carp gives NSW’s advice with the freshwater limits link', async
   expect(within(status).getByText('Carp are pests. NSW asks you not to put them back: kill it humanely straight away.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Official NSW freshwater limits' })).toHaveAttribute('href', NSW_FRESH_LIMITS_URL);
 });
+
+// Phase 6: search, live weight, length check, pinned Save and a tick.
+it('search sets the fish', async () => {
+  await show();
+  await userEvent.type(screen.getByRole('searchbox', { name: 'Find a fish' }), 'flatty');
+  await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead' }));
+  expect(screen.getByLabelText('Fish')).toHaveValue('dflat');
+});
+it('weight updates as you type', async () => {
+  await show();
+  await pick('Yellowfin bream');
+  await userEvent.type(screen.getByLabelText('Length (cm)'), '30');
+  expect(screen.getByLabelText(/^≈ /)).toHaveClass('rolling');
+});
+it('0 cm is flagged', async () => {
+  await show();
+  await pick('Yellowfin bream');
+  await userEvent.type(screen.getByLabelText('Length (cm)'), '0');
+  expect(screen.getByRole('status')).toHaveTextContent('Check the length: 0 cm.');
+});
+it('Save is in the pinned bar', async () => {
+  await show();
+  expect(screen.getByRole('button', { name: 'Save' }).closest('.save-bar')).not.toBeNull();
+});
+it('a tick shows when it saves', async () => {
+  await show();
+  await pick('Yellowfin bream');
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByRole('img', { name: 'Saved' })).toBeInTheDocument();
+});

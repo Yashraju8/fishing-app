@@ -41,9 +41,9 @@ export function inatCredit(attribution: string): string {
 }
 
 /** Command line: subject keys, plus --anywhere to search iNaturalist worldwide instead of Australia only,
- *  and --any-shape to keep tall photos too (picked with a turn). */
-export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean; anyShape: boolean } {
-  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere'), anyShape: argv.includes('--any-shape') };
+ *  --any-shape to keep tall photos too (picked with a turn), and --grid for Phase 6 grid cut-out candidates. */
+export function parseArgs(argv: string[]): { subjects: string[]; anywhere: boolean; anyShape: boolean; grid: boolean } {
+  return { subjects: argv.filter(a => !a.startsWith('--')), anywhere: argv.includes('--anywhere'), anyShape: argv.includes('--any-shape'), grid: argv.includes('--grid') };
 }
 
 /** The guide hero is wide, so tall photos crop badly. Unknown sizes (0) pass to the eye check. */
@@ -87,6 +87,30 @@ const FISH: Record<string, string[]> = {
   carp: ['Cyprinus carpio', 'common carp'],
   redfin: ['Perca fluviatilis', 'European perch'],
 };
+/** Phase 6 grid: extra Commons terms for fish whose guide photo won't cut out (a hand, a ruler, a second fish, line,
+ *  a washed-out colour). Specimen shots (the FDA Regulatory Fish Encyclopedia, RFEIMG, is public domain) and old plates
+ *  sit on plain backgrounds and are side-on. */
+const GRID: Record<string, string[]> = {
+  bscrab: ['Portunus pelagicus RFEIMG', 'Portunus RFEIMG', 'Portunus pelagicus specimen', 'Portunus armatus Australian Museum', 'Portunus pelagicus illustration'],
+  bsflat: ['Platycephalus caeruleopunctatus Australian Museum', 'Platycephalus caeruleopunctatus specimen'],
+  dflat: ['Platycephalus RFEIMG', 'Platycephalus fuscus Australian Museum', 'Platycephalus fuscus specimen', 'Platycephalus fuscus illustration'],
+  drummer: ['Girella elevata Australian Museum', 'Girella elevata specimen'],
+  gar: ['Hyporhamphus australis Australian Museum', 'Hyporhamphus melanochir specimen', 'Hyporhamphus illustration'],
+  king: ['Seriola lalandi specimen', 'Seriola lalandi illustration', 'Seriola lalandi Australian Museum'],
+  ljacket: ['Meuschenia freycineti Australian Museum', 'Meuschenia trachylepis specimen', 'Monacanthidae Australian Museum'],
+  snapper: ['Chrysophrys auratus Australian Museum', 'Pagrus auratus specimen', 'Chrysophrys auratus illustration'],
+  strev: ['Pseudocaranx dentex RFEIMG', 'Pseudocaranx RFEIMG', 'Pseudocaranx georgianus Australian Museum', 'Pseudocaranx dentex specimen', 'Pseudocaranx illustration'],
+  swhiting: ['Sillago ciliata Australian Museum', 'Sillago ciliata specimen', 'Sillago illustration'],
+  tflat: ['Neoplatycephalus richardsoni RFEIMG', 'Platycephalidae RFEIMG', 'Platycephalus richardsoni Australian Museum', 'Neoplatycephalus richardsoni specimen', 'Platycephalus richardsoni illustration'],
+  yscad: ['Trachurus novaezelandiae Australian Museum', 'Trachurus novaezelandiae specimen', 'Trachurus illustration'],
+};
+
+/** Commons terms for a subject: the grid terms first when looking for grid candidates, then the guide terms. */
+export function searchTerms(key: string, grid: boolean): string[] {
+  const base = FISH[key] ?? BAIT[key] ?? [];
+  return grid ? [...(GRID[key] ?? []), ...base] : base;
+}
+
 const BAIT: Record<string, string[]> = {
   prawn: ['Penaeus plebejus', 'Melicertus plebejus', 'Metapenaeus macleayi', 'raw prawns'],
   nipper: ['Trypaea australiensis', 'ghost shrimp Callianassidae'],
@@ -193,18 +217,20 @@ async function main() {
   const out = join('probe-out', 'photos');
   mkdirSync(out, { recursive: true });
   const all: Record<string, Candidate[]> = {};
-  const { subjects: only, anywhere, anyShape } = parseArgs(process.argv.slice(2)); // optional: just these subjects
+  const { subjects: only, anywhere, anyShape, grid } = parseArgs(process.argv.slice(2)); // optional: just these subjects
   const shapeOk = (w: number, h: number) => anyShape || landscape(w, h);
-  for (const [key, terms] of Object.entries({ ...FISH, ...BAIT })) {
+  const MAX = grid ? 10 : 6; // grid runs look wider: most photos show hands, rulers or shoals
+  for (const key of Object.keys({ ...FISH, ...BAIT })) {
     if (only.length && !only.includes(key)) continue;
+    const terms = searchTerms(key, grid);
     const picked: Candidate[] = [];
     const seen = new Set<string>();
     for (const term of terms) {
-      if (picked.length >= 6) break;
+      if (picked.length >= MAX) break;
       let pages: any[] = [];
       try { pages = await search(term); } catch (e) { console.log(String(e)); continue; }
       for (const p of pages) {
-        if (picked.length >= 6) break;
+        if (picked.length >= MAX) break;
         const ii = p.imageinfo?.[0];
         if (!ii || seen.has(p.title)) continue;
         seen.add(p.title);
@@ -225,7 +251,7 @@ async function main() {
       try { found.push(...await inatPhotos(taxon, anywhere)); } catch (e) { console.log(String(e)); }
       let added = 0;
       for (const f of found) {
-        if (added >= 6) break;
+        if (added >= MAX) break;
         if ((f.width && f.width < 500) || !shapeOk(f.width, f.height)) continue;
         const img = await fetch(f.url, { headers: { 'User-Agent': UA } });
         if (!img.ok) continue;

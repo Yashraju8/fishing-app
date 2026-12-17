@@ -32,7 +32,7 @@ jobs:
         env:
           VITE_ARCGIS_KEY: ${{ secrets.ARCGIS_KEY }}
       - name: Add map data from the latest data release
-        run: gh release download data-latest -p '*.pmtiles' -p 'meta.json' -D dist/data || echo "no data yet"
+        run: gh release download data-latest -p '*.pmtiles' -p 'meta.json' -p 'near.json' -D dist/data || echo "no data yet"
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3

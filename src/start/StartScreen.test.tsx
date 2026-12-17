@@ -16,45 +16,28 @@ it('shows the licence link and every knot diagram', () => {
   expect(screen.getAllByRole('img').length).toBeGreaterThanOrEqual(diagrams);
 });
 
-it('fish guides open a card', async () => {
-  const open = vi.fn();
-  render(<StartScreen onClose={() => {}} onOpenCard={open} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Dusky flathead' }));
-  expect(open).toHaveBeenCalledWith('dflat');
-});
-
-it('can open at the fish guides', () => {
-  const scroll = vi.fn();
-  Element.prototype.scrollIntoView = scroll;
-  render(<StartScreen startAt="guides" onOpenCard={() => {}} onClose={() => {}} />);
-  expect(scroll).toHaveBeenCalled();
-  expect((scroll.mock.contexts[0] as HTMLElement).textContent).toBe('Fish guides');
-});
-
-it('fish guides are photo tiles', () => {
-  render(<StartScreen onOpenCard={() => {}} onClose={() => {}} />);
-  const tile = screen.getByRole('button', { name: 'Yellowfin bream' });
-  expect(tile.querySelector('img')).not.toBeNull();
-});
 it('photo credits screen lists every photo with its licence', async () => {
-  render(<StartScreen onOpenCard={() => {}} onClose={() => {}} />);
+  render(<StartScreen onClose={() => {}} />);
   await userEvent.click(screen.getByRole('button', { name: 'Photo credits' }));
   const list = screen.getByRole('list', { name: 'Photo credits' });
   const credits = (await import('../photos/credits.json')).default as Record<string, { licence: string }>;
-  expect(list.querySelectorAll('li')).toHaveLength(Object.keys(credits).length);
+  const grid = (await import('../photos/grid-credits.json')).default as Record<string, { licence: string }>;
+  expect(list.querySelectorAll('li')).toHaveLength(Object.keys(credits).length + Object.keys(grid).length);
   expect(list).toHaveTextContent('Yellowfin bream');
   expect(list).toHaveTextContent('Fish strips');
   expect(list).toHaveTextContent('CC BY-SA 4.0');
 });
 
-// Phase 5: grouped guides.
-it('fish guides are grouped under Saltwater and Freshwater', () => {
-  render(<StartScreen onOpenCard={() => {}} onClose={() => {}} />);
-  const salt = screen.getByRole('list', { name: 'Saltwater' });
-  const fresh = screen.getByRole('list', { name: 'Freshwater' });
-  expect(within(salt).getByRole('button', { name: 'Yellowfin bream' })).toBeInTheDocument();
-  expect(within(salt).getByRole('button', { name: 'Mahi mahi' })).toBeInTheDocument();
-  expect(within(fresh).getByRole('button', { name: 'Murray cod' })).toBeInTheDocument();
-  expect(within(fresh).queryByRole('button', { name: 'Yellowfin bream' })).toBeNull();
-  expect(within(salt).queryByRole('button', { name: 'Carp' })).toBeNull();
+
+// Phase 6: Getting started is a page of the Guides tab; the fish grid lives on the Guides tab itself.
+it('has no fish grid', () => {
+  render(<StartScreen onClose={() => {}} />);
+  expect(screen.queryByRole('heading', { name: 'Fish guides' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Yellowfin bream' })).toBeNull();
+});
+it('Back calls onClose', async () => {
+  const close = vi.fn();
+  render(<StartScreen onClose={close} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+  expect(close).toHaveBeenCalled();
 });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
 import { ARCGIS_KEY } from './config';
 import { fetchConditions } from './conditions/openMeteo';
-import { BasemapSwitcher } from './map/BasemapSwitcher';
+import { MapControls } from './map/MapControls';
 import { MapView } from './map/MapView';
 import { browserPosition, initialView } from './map/initialView';
 import type { SelectedPlace } from './shared/types';
@@ -12,8 +12,10 @@ import { RecentList } from './offline/RecentList';
 import { useOnline } from './offline/useOnline';
 import { fetchMeta, readCachedMeta } from './offline/meta';
 import { CardScreen } from './species/CardScreen';
-import { StartScreen } from './start/StartScreen';
+import { GuidesScreen, type Where } from './guides/GuidesScreen';
+import { useNear } from './species/nearby';
 import { ForecastSheet } from './forecast/ForecastSheet';
+import { TabBar, type Tab } from './shell/TabBar';
 import type { Conditions } from './conditions/types';
 import { useLog } from './log/LogContext';
 import { LogFishSheet } from './log/LogFishSheet';
@@ -32,8 +34,10 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedPlace | null>(null);
   const [updated, setUpdated] = useState<string | undefined>(() => readCachedMeta()?.builtAt);
   const [card, setCard] = useState<string | null>(null);
-  const [startOpen, setStartOpen] = useState<false | 'top' | 'guides'>(false);
+  const [tab, setTab] = useState<Tab>('map');
   const [you, setYou] = useState<{ lat: number; lon: number } | undefined>();
+  const [mapCentre, setMapCentre] = useState<{ lat: number; lon: number } | null>(null);
+  const near = useNear();
   const [forecast, setForecast] = useState<{ c: Conditions; fishKeys: string[] } | null>(null);
 
   useEffect(() => {
@@ -41,7 +45,6 @@ export default function App() {
   }, []);
   const [toast, setToast] = useState<string | null>(null);
   const [recentOpen, setRecentOpen] = useState<RecentEntry[] | null>(null);
-  const [logOpen, setLogOpen] = useState(false);
   const [logFishAt, setLogFishAt] = useState<Place | null>(null);
   const log = useLog();
   const showToast = (message: string) => {
@@ -49,6 +52,7 @@ export default function App() {
     setTimeout(() => setToast(null), 4000);
   };
   const mapRef = useRef<MlMap | null>(null);
+  const locateRef = useRef<() => void>(() => {});
   const markers = useMemo(() => catchMarkers(log.data), [log.data]);
   /** Spots in the map's loaded tiles, for naming where the phone is. */
   const loadedSpots = (): SpotCandidate[] => {
@@ -70,6 +74,13 @@ export default function App() {
     );
   };
   const online = useOnline();
+  /** Guides counts fish near you, or near the map's centre as it was when the tab opened. */
+  const openTab = (t: Tab) => {
+    const c = t === 'guides' ? mapRef.current?.getCenter() : undefined;
+    if (c) setMapCentre({ lat: c.lat, lon: c.lng });
+    setTab(t);
+  };
+  const where: Where | null = you ? { ...you, from: 'you' } : mapCentre ? { ...mapCentre, from: 'map' } : null;
 
   const onReady = useCallback((map: MlMap) => {
     mapRef.current = map;
@@ -86,38 +97,50 @@ export default function App() {
   return (
     <main className="app">
       <h1 className="visually-hidden">Fishing spots</h1>
-      <MapView basemap={basemap} showDepth={showDepth} onSelect={setSelected} onReady={onReady} catches={markers} />
-      <BasemapSwitcher
+      <MapView basemap={basemap} showDepth={showDepth} onSelect={setSelected} onReady={onReady} catches={markers}
+        onLocateReady={f => { locateRef.current = f; }} />
+      <div className="map-title" aria-hidden="true">
+        <span className="map-title-main">Spots</span>
+        <span className="map-title-sub">Pan to a spot and check it</span>
+      </div>
+      <MapControls
         basemap={basemap} showDepth={showDepth} satelliteAvailable={Boolean(ARCGIS_KEY)}
         onBasemap={setBasemap} onDepth={setShowDepth}
+        onRecent={() => { setTab('map'); setSelected(null); setRecentOpen(loadRecent()); }}
+        onLocate={() => locateRef.current()}
       />
       {toast && <div className="toast" role="status">{toast}</div>}
-      <button type="button" className="recent-button" onClick={() => { setSelected(null); setStartOpen(false); setLogOpen(false); setRecentOpen(loadRecent()); }}>Recent</button>
-      <button type="button" className="start-button" onClick={() => { setRecentOpen(null); setLogOpen(false); setStartOpen('top'); }}>Getting started</button>
-      <button type="button" className="log-button" onClick={() => { setRecentOpen(null); setStartOpen(false); setLogOpen(true); }}>Log</button>
       {!online && <div className="offline" role="status">No signal. Showing saved info.</div>}
-      {recentOpen && !selected && (
-        <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
-      )}
-      {selected && (
-        <SpotSheet
-          key={`${selected.lat},${selected.lon}`}
-          place={selected}
-          loadConditions={loadConditions}
-          saved={findSaved(selected)}
-          updated={updated}
-          onOpenCard={setCard}
-          you={you}
-          onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
-          onOpenGuides={() => setStartOpen('guides')}
-          onClose={() => { setSelected(null); setForecast(null); }}
-        />
-      )}
-      {forecast && selected && (
-        <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
-      )}
-      {startOpen && <StartScreen startAt={startOpen === 'guides' ? 'guides' : undefined} onOpenCard={setCard} onClose={() => setStartOpen(false)} />}
-      {logOpen && <LogScreen onClose={() => setLogOpen(false)} onOpenCard={setCard} onLogFish={logFish} />}
+      {/* The map's own sheets hide while another tab is showing, and come back as they were. */}
+      <div className="map-layer" hidden={tab !== 'map'}>
+        {recentOpen && !selected && (
+          <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
+        )}
+        {selected && (
+          <SpotSheet
+            key={`${selected.lat},${selected.lon}`}
+            place={selected}
+            loadConditions={loadConditions}
+            saved={findSaved(selected)}
+            updated={updated}
+            onOpenCard={setCard}
+            you={you}
+            onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
+            onOpenGuides={() => openTab('guides')}
+            onClose={() => { setSelected(null); setForecast(null); }}
+          />
+        )}
+        {forecast && selected && (
+          <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
+        )}
+      </div>
+      <section className="tab-page guides-page" aria-label="Guides" hidden={tab !== 'guides'}>
+        <GuidesScreen onOpenCard={setCard} where={where} near={near} />
+      </section>
+      <div className="tab-page log-page-wrap" hidden={tab !== 'log'}>
+        <LogScreen onOpenCard={setCard} onLogFish={logFish} />
+      </div>
+      <TabBar tab={tab} onTab={openTab} />
       {logFishAt && <LogFishSheet place={logFishAt} onClose={() => setLogFishAt(null)} />}
       {card && <CardScreen speciesKey={card} onClose={() => setCard(null)} />}
     </main>

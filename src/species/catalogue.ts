@@ -45,3 +45,8 @@ export const SPECIES: SpeciesDef[] = [
 ];
 
 export const speciesByKey: Record<string, SpeciesDef> = Object.fromEntries(SPECIES.map(s => [s.key, s]));
+
+/** The scientific name in a fish's ALA query: a species, genus or family. */
+export function scientificName(key: string): string | undefined {
+  return /(?:taxon_name|genus|family):"([^"]+)"/.exec(speciesByKey[key]?.alaQuery ?? '')?.[1];
+}

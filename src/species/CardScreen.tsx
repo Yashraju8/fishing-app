@@ -1,3 +1,4 @@
+import { BackButton } from '../ui/BackButton';
 import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
@@ -5,10 +6,11 @@ import { shortDate } from '../log/format';
 import { Photo } from '../photos/Photo';
 import { photoFor } from '../photos/photos';
 import { CARDS } from './cards';
-import { speciesByKey } from './catalogue';
+import { scientificName, speciesByKey } from './catalogue';
+import { bestTimeWord, guideStatus, limitTiles } from './guideFacts';
 import { checkedFor, limitFor, limitsStale, limitsUrl, limitText } from './limits';
 import { fillSeason, seasonStatus } from './seasons';
-import { MONTH_NAMES, MonthStrip, monthList } from './MonthStrip';
+import { MONTH_NAMES, MonthBar, monthList } from './MonthStrip';
 
 const FISHSMART = 'https://www.dpi.nsw.gov.au/fishing/recreational/resources/fishsmart-app';
 
@@ -34,31 +36,51 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   const allYear = card.bestMonths.length === 12;
   const hero = photoFor(card.key);
 
+  const sci = scientificName(card.key);
+  const status = guideStatus(card.key, now);
+  const tiles = limit ? limitTiles(limit) : null;
+  const month = Number(new Intl.DateTimeFormat('en-AU', { month: 'numeric', timeZone: 'Australia/Sydney' }).format(now));
+
   return (
-    <aside className="sheet card-sheet" aria-label={species.name}>
-      <header className="sheet-head">
-        <h2>{species.name}</h2>
-        <button type="button" className="close" onClick={onClose}>Close</button>
+    <aside className="sheet card-sheet guide-d" aria-label={species.name}>
+      <header className="sheet-head guide-head">
+        <BackButton onClick={onClose} />
+        <span className="eyebrow">{limit?.fresh ? 'FRESHWATER GUIDE' : 'SALTWATER GUIDE'}</span>
+        <span className="head-spacer" aria-hidden="true" />
       </header>
       <div className="sheet-body card">
+        <div className="guide-title">
+          <h2>{species.name}</h2>
+          <div className="guide-sub">
+            {sci && <span className="sci">{sci}</span>}
+            {status && <span className={`chip chip-${status.tone}`}>{status.text}</span>}
+          </div>
+        </div>
         <figure className="hero">
           <Photo subject={card.key} name={species.name} size="hero" />
           {hero && (
             <figcaption><a href={hero.sourceUrl} target="_blank" rel="noreferrer">{`Photo: ${hero.credit} · ${hero.licence}`}</a></figcaption>
           )}
         </figure>
-        <p>{card.looksLike}</p>
-        <p className="note">{card.lookalikes}</p>
+
+        <div className="fact-tiles">
+          {tiles && (
+            <>
+              <div className="fact-tile"><span className="fact-label">LEGAL LENGTH</span><span className="fact-value">{tiles.length}<span className="fact-unit">{tiles.lengthUnit}</span></span></div>
+              <div className="fact-tile"><span className="fact-label">BAG</span><span className="fact-value">{tiles.bag}<span className="fact-unit">{tiles.bagNote}</span></span></div>
+            </>
+          )}
+          <div className="fact-tile"><span className="fact-label">BEST TIME</span><span className="fact-value">{bestTimeWord(card)}</span></div>
+        </div>
 
         {limit && (
-          <div className="limits">
+          <div className="limits season-card">
             <p className="limit-text">{limitText(limit)}</p>
             {limit.season && season && <p className="season">{fillSeason(limit.season.guide, season)}</p>}
             {limit.season && season?.inForce && <p className="season-now">{fillSeason(limit.season.now, season)}</p>}
             {limit.notes && <p className="note">{limit.notes}</p>}
             {limitsStale(now, checkedIso) && <p className="limits-stale" role="alert">NSW limits last checked {checked}, over 6 months ago. Check the official page.</p>}
-            <p className="note">Last checked {checked}</p>
-            <a href={limitsUrl(limit)} target="_blank" rel="noreferrer">{limit.fresh ? 'Official NSW freshwater limits' : 'Official NSW limits'}</a>
+            <p className="checked"><span>Last checked {checked}</span>{' · '}<a href={limitsUrl(limit)} target="_blank" rel="noreferrer">{limit.fresh ? 'Official NSW freshwater limits' : 'Official NSW limits'}</a></p>
           </div>
         )}
         {limit?.pest && (
@@ -70,9 +92,16 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
 
         {pb && <p className="pb">{`Your PB: ${pb.lengthCm} cm · ${pbPlace} · ${shortDate(pb.at)}`}</p>}
 
-        <h3>Best time</h3>
-        <MonthStrip months={card.bestMonths} label={allYear ? 'Best all year' : `Best in ${monthList(card.bestMonths)}`} />
+        <h3>Best months</h3>
+        <MonthBar months={card.bestMonths} current={month} label={allYear ? 'Best all year' : `Best in ${monthList(card.bestMonths)}`} />
         <p>{card.bestTides}</p>
+
+        <h3>How to spot it</h3>
+        <p>{card.looksLike}</p>
+        <div role="note" aria-label="Don’t mix it up" className="mix-up">
+          <span className="mix-up-label">DON’T MIX IT UP</span>
+          <p>{card.lookalikes}</p>
+        </div>
 
         <h3>Where to find it</h3>
         <p>{card.whereItHolds}</p>

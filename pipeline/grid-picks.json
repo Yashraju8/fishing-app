@@ -1,0 +1,62 @@
+{
+  "bass": "guide",
+  "bonito": "guide",
+  "bscrab": {
+    "n": 107
+  },
+  "bsflat": {
+    "n": 10
+  },
+  "btrout": "guide",
+  "carp": "guide",
+  "cod": "guide",
+  "dflat": "guide",
+  "drummer": {
+    "n": 8
+  },
+  "flounder": "guide",
+  "gar": {
+    "n": 13
+  },
+  "gperch": "guide",
+  "king": {
+    "n": 1
+  },
+  "ljacket": {
+    "n": 8
+  },
+  "luderick": "guide",
+  "mahi": "guide",
+  "morwong": "guide",
+  "mullet": "guide",
+  "mulloway": "guide",
+  "redfin": "guide",
+  "rtrout": "guide",
+  "salmon": "guide",
+  "snapper": {
+    "n": 2
+  },
+  "squid": "guide",
+  "strev": {
+    "n": 2
+  },
+  "swhiting": {
+    "n": 19
+  },
+  "tailor": "guide",
+  "tarwhine": "guide",
+  "tflat": {
+    "guide": true,
+    "crop": [
+      282,
+      0,
+      640,
+      480
+    ]
+  },
+  "twhiting": "guide",
+  "ybream": "guide",
+  "yscad": {
+    "n": 12
+  }
+}

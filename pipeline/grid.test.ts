@@ -19,3 +19,9 @@ it('throws on a missing candidate or guide credit', () => {
   expect(() => sourceOf('strev', { n: 9 }, 'c', guide, cands)).toThrow('No candidate strev-9');
   expect(() => sourceOf('carp', 'guide', 'c', guide, cands)).toThrow('carp: no guide photo credit');
 });
+it('a pick can crop the source first (to leave out a hand or pliers)', () => {
+  const s = sourceOf('ybream', { guide: true, crop: [282, 0, 640, 480] }, 'c', guide, cands);
+  expect(s.input).toBe('public/photos/ybream.webp');
+  expect(s.args).toEqual(['--crop', '282,0,640,480']);
+  expect(s.credit).toEqual(guide.ybream);
+});

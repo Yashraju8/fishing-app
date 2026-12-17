@@ -12,7 +12,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
 
-export type GridPick = 'guide' | { n: number; turn?: number; white?: boolean; credit?: string };
+/** "guide", or a candidate { n } (or the guide photo with { guide: true }) with optional turn, white-background
+ *  method, crop [left, top, right, bottom] in source pixels, and a credit override. */
+export type GridPick = 'guide' | ({ turn?: number; white?: boolean; crop?: [number, number, number, number]; credit?: string }
+  & ({ n: number; guide?: undefined } | { guide: true; n?: undefined }));
 export interface Credit { credit: string; licence: string; sourceUrl: string }
 interface Candidate { n: number; sourceUrl: string; credit: string; licence: string }
 
@@ -21,14 +24,19 @@ export const GRID_W = 360, GRID_H = 200;
 /** Where a pick's picture comes from, the cutout.py arguments for it, and its credit. */
 export function sourceOf(key: string, pick: GridPick, candDir: string, guideCredits: Record<string, Credit>,
   candidates: Record<string, Candidate[]>): { input: string; args: string[]; credit: Credit } {
-  if (pick === 'guide') {
+  const opts: Exclude<GridPick, 'guide'> | Record<string, never> = pick === 'guide' ? {} : pick;
+  const args = [
+    ...(opts.turn ? ['--turn', String(opts.turn)] : []),
+    ...(opts.white ? ['--white'] : []),
+    ...(opts.crop ? ['--crop', opts.crop.join(',')] : []),
+  ];
+  if (pick === 'guide' || pick.guide) {
     const credit = guideCredits[key];
     if (!credit) throw new Error(`${key}: no guide photo credit`);
-    return { input: join('public/photos', `${key}.webp`), args: [], credit };
+    return { input: join('public/photos', `${key}.webp`), args, credit: opts.credit ? { ...credit, credit: opts.credit } : credit };
   }
   const c = candidates[key]?.find(x => x.n === pick.n);
   if (!c) throw new Error(`No candidate ${key}-${pick.n}`);
-  const args = [...(pick.turn ? ['--turn', String(pick.turn)] : []), ...(pick.white ? ['--white'] : [])];
   return { input: join(candDir, `${key}-${pick.n}.jpg`), args, credit: { credit: pick.credit || c.credit, licence: c.licence, sourceUrl: c.sourceUrl } };
 }
 

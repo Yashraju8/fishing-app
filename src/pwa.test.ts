@@ -9,3 +9,6 @@ it('fonts are precached', () => {
 it('near.json is cached and refreshed in the background', () => {
   expect(/near\\\.json\/[^}]*StaleWhileRevalidate[^}]*cacheName: 'near'/s.test(config)).toBe(true);
 });
+it('grid pictures are precached', () => {
+  expect(/globPatterns: \[[^\]]*photos\/grid\/\*\.webp/.test(config)).toBe(true);
+});

@@ -7,7 +7,7 @@ import { SPECIES } from '../species/catalogue';
 import { BAITS } from './baits';
 import credits from './credits.json';
 import { Photo } from './Photo';
-import { photoFor } from './photos';
+import { gridCredit, gridPhotoFor, photoFor } from './photos';
 
 const entries = Object.entries(credits as Record<string, { credit: string; licence: string; sourceUrl: string }>);
 
@@ -54,4 +54,20 @@ it('photo credits name both photo sources', async () => {
   const { CreditsScreen } = await import('./CreditsScreen');
   render(<CreditsScreen onClose={() => {}} />);
   expect(screen.getByText('Photos from Wikimedia Commons and iNaturalist, used under the licence shown. Tap one to see its source page.')).toBeInTheDocument();
+});
+
+// Phase 6: the fish grid uses cut-outs (background removed) of freely licensed photos.
+it('gridCredit marks the background as removed', () => {
+  expect(gridCredit({ credit: 'Jane Citizen', licence: 'CC BY 4.0', sourceUrl: 'https://x' }).credit).toBe('Jane Citizen (background removed)');
+});
+it('every fish has a grid picture with a credit', () => {
+  for (const s of SPECIES) {
+    const p = gridPhotoFor(s.key);
+    expect(p, s.key).toBeDefined();
+    expect(p!.src, s.key).toContain(`photos/grid/${s.key}.webp`);
+    expect(existsSync(resolve(__dirname, `../../public/photos/grid/${s.key}.webp`)), s.key).toBe(true);
+    expect(p!.credit, s.key).toMatch(/\(background removed\)$/);
+    expect(allowedLicence(p!.licence), s.key).toBe(true);
+    expect(p!.sourceUrl, s.key).toMatch(/^https:\/\/(commons\.wikimedia\.org|www\.inaturalist\.org)\//);
+  }
 });

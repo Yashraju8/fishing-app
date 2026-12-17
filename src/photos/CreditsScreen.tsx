@@ -1,13 +1,17 @@
 import { createPortal } from 'react-dom';
 import { speciesByKey } from '../species/catalogue';
 import { baitByKey, type BaitKey } from './baits';
-import { allPhotos } from './photos';
+import { allGridPhotos, allPhotos, type Photo } from './photos';
 
 const nameOf = (key: string) => speciesByKey[key]?.name ?? baitByKey[key as BaitKey]?.name ?? key;
 
 /** Every bundled photo with its author, licence and source page. */
 export function CreditsScreen({ onClose }: { onClose(): void }) {
-  const photos = allPhotos().sort((a, b) => nameOf(a[0]).localeCompare(nameOf(b[0])));
+  const byName = (a: [string, Photo], b: [string, Photo]) => nameOf(a[0]).localeCompare(nameOf(b[0]));
+  const photos: [string, string, Photo][] = [
+    ...allPhotos().sort(byName).map(([k, p]): [string, string, Photo] => [k, nameOf(k), p]),
+    ...allGridPhotos().sort(byName).map(([k, p]): [string, string, Photo] => [`grid-${k}`, `${nameOf(k)} (grid picture)`, p]),
+  ];
   // Drawn at app level so it covers the screen from inside a scrolling tab page.
   return createPortal(
     <aside className="sheet credits-sheet" aria-label="Photo credits">
@@ -18,10 +22,10 @@ export function CreditsScreen({ onClose }: { onClose(): void }) {
       <div className="sheet-body">
         <p className="note">Photos from Wikimedia Commons and iNaturalist, used under the licence shown. Tap one to see its source page.</p>
         <ul className="credits" aria-label="Photo credits">
-          {photos.map(([key, p]) => (
-            <li key={key}>
+          {photos.map(([id, name, p]) => (
+            <li key={id}>
               <a href={p.sourceUrl} target="_blank" rel="noreferrer">
-                <strong>{nameOf(key)}</strong>
+                <strong>{name}</strong>
                 <span>{`${p.credit} · ${p.licence}`}</span>
               </a>
             </li>

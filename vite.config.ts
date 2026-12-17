@@ -13,7 +13,7 @@ export default defineConfig({
         // Map data (PMTiles range requests) and Open-Meteo aren't cached here: saved conditions cover them.
         globIgnores: ['**/data/**'],
         // Fish and bait photos and the two fonts are bundled and precached so everything works offline.
-        globPatterns: ['**/*.{js,css,html,woff2}', 'photos/*.webp'],
+        globPatterns: ['**/*.{js,css,html,woff2}', 'photos/*.webp', 'photos/grid/*.webp'],
         runtimeCaching: [
           {
             urlPattern: /\/data\/near\.json/,

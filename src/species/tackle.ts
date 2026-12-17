@@ -46,8 +46,8 @@ const STRONG_LINE = '15–30 lb braid on the stronger outfit (extra gear).';
 const LIVE_YAKKA: BaitTip = { bait: null, name: 'Live yakka or slimy mackerel', where: 'Catch them on a sabiki bait jig around wharves at dawn.', how: 'Hook it once through the back near the dorsal fin, or through the nose.' };
 const TROUT_DOUGH: BaitTip = { bait: null, name: 'Trout dough', where: 'Jars of trout bait dough from BCF. Trout or salmon roe is banned as bait in NSW.', how: 'Mould a pea-sized ball around a small hook. It floats just off the bottom.' };
 
-const PATERNOSTER = (when: string, buy: Buy): Rig => ({
-  name: 'Ready-made paternoster', when, line: BOAT_LINE, leader: 'Comes tied on the rig.',
+const PATERNOSTER = (when: string, buy: Buy, line = BOAT_LINE): Rig => ({
+  name: 'Ready-made paternoster', when, line, leader: 'Comes tied on the rig.',
   hook: 'Two hooks, tied on the rig.', sinker: 'A bomb sinker on the bottom loop, heavy enough to hold the bottom.', buy,
 });
 
@@ -133,7 +133,7 @@ export const TACKLE: Record<string, Tackle> = {
   snapper: {
     baits: [tip('pilchard'), tip('squidstrip'), tip('fishstrip')],
     rigs: [
-      PATERNOSTER('Deeper reefs and drifting from a boat. The baits sit just above the bottom.', { name: 'Neptune Snapper Paternoster Rig', bcf: 'Neptune snapper paternoster rig' }),
+      PATERNOSTER('Deeper reefs and drifting from a boat. The baits sit just above the bottom.', { name: 'Neptune Snapper Paternoster Rig', bcf: 'Neptune snapper paternoster rig' }, '6–10 kg (extra gear). The kit line is light for reef snapper.'),
       { name: 'Float-line rig', when: 'Shallow reef and washes, with berley in the water.', line: KIT_LINE, leader: KIT_LEADER, hook: '1/0 circle (kit), or bigger for big baits.', sinker: 'The lightest ball sinker that slowly reaches the bottom.' },
     ],
     lures: [L.slick100, { ...L.jerkShad5, how: 'Let it sink slowly through the berley, then hop it near the bottom.' }, L.vibe100],

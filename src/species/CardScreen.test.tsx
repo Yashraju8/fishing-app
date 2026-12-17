@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { CardScreen } from './CardScreen';
+import { TACKLE, bcfSearchUrl } from './tackle';
 import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from './limits';
 
 const fresh = new Date('2026-12-01T10:00:00+11:00');
@@ -20,7 +21,7 @@ it('card warns when limits are over 6 months old', () => {
 it('card puts bait before lure, in the set order', () => {
   render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
   const headings = screen.getAllByRole('heading').map(h => h.textContent);
-  const order = ['Yellowfin bream', 'Best months', 'How to spot it', 'Where to find it', 'Bait rig', 'Try a lure', 'Sources'];
+  const order = ['Yellowfin bream', 'Best months', 'How to spot it', 'Where to find it', 'Baits', 'Rigs', 'Lures', 'Sources'];
   expect(order.map(h => headings.indexOf(h))).toEqual([...order.map(h => headings.indexOf(h))].sort((a, b) => a - b));
   expect(order.every(h => headings.includes(h))).toBe(true);
 });
@@ -215,4 +216,63 @@ it('scrolling past the fish name puts it in the header', async () => {
     act(() => fireIO(false));
     expect(head).toHaveClass('collapsed');
   } finally { removeIO(); }
+});
+
+// Phase 6.2: baits, rigs and lures.
+describe('baits, rigs and lures', () => {
+  it('replaces the old Bait rig and Try a lure sections', () => {
+    render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
+    expect(screen.queryByRole('heading', { name: 'Bait rig' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Try a lure' })).toBeNull();
+  });
+  it('each bait says where to get it and how to use it', () => {
+    render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
+    const prawn = TACKLE.ybream.baits[0];
+    const item = within(screen.getByRole('list', { name: 'Baits' })).getAllByRole('listitem')[0];
+    expect(item).toHaveTextContent(prawn.name);
+    expect(item).toHaveTextContent(prawn.where);
+    expect(item).toHaveTextContent(prawn.how);
+  });
+  it('rigs start with the starter rig and its steps, then the extra rigs', () => {
+    render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
+    const names = screen.getAllByRole('heading', { level: 4 }).map(h => h.textContent);
+    expect(names.slice(0, 2)).toEqual(['Starter rig', 'Running sinker rig']);
+    expect(screen.getByText(TACKLE.ybream.rigs[0].when)).toBeInTheDocument();
+  });
+  it('each lure links to a BCF search that opens outside the app, with no picture or price', () => {
+    render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
+    const link = screen.getByRole('link', { name: 'See Berkley Gulp Shrimp 2in at BCF' });
+    expect(link).toHaveAttribute('href', bcfSearchUrl('Berkley Gulp Shrimp 2in'));
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noreferrer');
+    expect(link).toHaveTextContent('See it at BCF');
+    const lures = screen.getByRole('list', { name: 'Lures' });
+    expect(within(lures).queryAllByRole('img')).toHaveLength(0);
+    expect(lures.textContent).not.toMatch(/\$/);
+    expect(screen.getByText('Lures checked 17 Dec 2026 at BCF. Stock and names change.')).toBeInTheDocument();
+  });
+  it('crab gear gets its own title and the NSW net rules', () => {
+    render(<CardScreen speciesKey="bscrab" now={fresh} onClose={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Crab gear' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Lures' })).toBeNull();
+    expect(screen.getByText(/up to 4 hoop or lift nets per person/)).toBeInTheDocument();
+    expect(screen.getByText('Crab gear checked 17 Dec 2026 at BCF. Stock and names change.')).toBeInTheDocument();
+  });
+  it('a fish whose only BCF item is a ready-made rig says gear was checked', () => {
+    render(<CardScreen speciesKey="morwong" now={fresh} onClose={() => {}} />);
+    expect(screen.getByText('Gear checked 17 Dec 2026 at BCF. Stock and names change.')).toBeInTheDocument();
+  });
+  it('a fish with no lures says why, and has no buy links', () => {
+    render(<CardScreen speciesKey="mullet" now={fresh} onClose={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Lures' })).toBeInTheDocument();
+    expect(screen.getByText(TACKLE.mullet.lureNote!)).toBeInTheDocument();
+    expect(screen.queryAllByRole('link', { name: /at BCF$/ })).toHaveLength(0);
+    expect(screen.queryByRole('list', { name: 'Lures' })).toBeNull();
+    expect(screen.queryByText(/Lures checked/)).toBeNull();
+  });
+  it('a ready-made rig has its own BCF button', () => {
+    render(<CardScreen speciesKey="snapper" now={fresh} onClose={() => {}} />);
+    expect(screen.getByRole('link', { name: 'See Neptune Snapper Paternoster Rig at BCF' }))
+      .toHaveAttribute('href', bcfSearchUrl('Neptune snapper paternoster rig'));
+  });
 });

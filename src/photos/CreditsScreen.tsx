@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { speciesByKey } from '../species/catalogue';
 import { baitByKey, type BaitKey } from './baits';
 import { allPhotos } from './photos';
@@ -7,7 +8,8 @@ const nameOf = (key: string) => speciesByKey[key]?.name ?? baitByKey[key as Bait
 /** Every bundled photo with its author, licence and source page. */
 export function CreditsScreen({ onClose }: { onClose(): void }) {
   const photos = allPhotos().sort((a, b) => nameOf(a[0]).localeCompare(nameOf(b[0])));
-  return (
+  // Drawn at app level so it covers the screen from inside a scrolling tab page.
+  return createPortal(
     <aside className="sheet credits-sheet" aria-label="Photo credits">
       <header className="sheet-head">
         <h2>Photo credits</h2>
@@ -26,6 +28,7 @@ export function CreditsScreen({ onClose }: { onClose(): void }) {
           ))}
         </ul>
       </div>
-    </aside>
+    </aside>,
+    document.querySelector('.app') ?? document.body,
   );
 }

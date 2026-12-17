@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import App from './App';
 
 it('renders the app title for screen readers', () => {
@@ -6,22 +6,22 @@ it('renders the app title for screen readers', () => {
   expect(screen.getByRole('heading', { name: 'Fishing spots' })).toBeInTheDocument();
 });
 
-it('Getting started button opens the start screen', async () => {
+it('the Guides tab shows the guides', async () => {
   const { default: userEvent } = await import('@testing-library/user-event');
   render(<App />);
-  await userEvent.click(screen.getByRole('button', { name: 'Getting started' }));
-  expect(screen.getByRole('heading', { name: 'Getting started' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Guides' }));
+  expect(screen.getByRole('heading', { name: 'Getting started' })).toBeVisible();
 });
 
 // Phase 4: the catch log.
-it('Log button opens My log', async () => {
+it('the Log tab shows My log', async () => {
   const { default: userEvent } = await import('@testing-library/user-event');
   const { LogProvider } = await import('./log/LogContext');
   const { memoryStore } = await import('./log/store');
   const { offline } = await import('./log/testing');
   render(<LogProvider store={memoryStore()} fetchImpl={offline}><App /></LogProvider>);
   await userEvent.click(screen.getByRole('button', { name: 'Log' }));
-  expect(screen.getByRole('dialog', { name: 'My log' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'My log' })).toBeVisible();
 });
 it('Log a fish with no trip and no location asks you to choose a spot', async () => {
   const { default: userEvent } = await import('@testing-library/user-event');
@@ -46,4 +46,27 @@ it('Log a fish with no trip uses your location', async () => {
   const sheet = await screen.findByRole('dialog', { name: 'Log a fish' });
   expect(sheet).toHaveTextContent('Unnamed place');
   Object.defineProperty(navigator, 'geolocation', { value: undefined, configurable: true });
+});
+
+// Phase 6: the tab bar.
+it('the tab bar replaces the stacked buttons', () => {
+  render(<App />);
+  const nav = screen.getByRole('navigation', { name: 'Main' });
+  expect(within(nav).getAllByRole('button').map(b => b.textContent)).toEqual(['Map', 'Guides', 'Log']);
+  expect(screen.queryByRole('button', { name: 'Getting started' })).toBeNull();
+  for (const b of screen.getAllByRole('button', { name: 'Log' })) expect(nav).toContainElement(b);
+});
+it('a tab keeps its place', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const { LogProvider } = await import('./log/LogContext');
+  const { memoryStore } = await import('./log/store');
+  const { offline } = await import('./log/testing');
+  render(<LogProvider store={memoryStore()} fetchImpl={offline}><App /></LogProvider>);
+  await userEvent.click(screen.getByRole('button', { name: 'Log' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'My fish' }));
+  const nav = screen.getByRole('navigation', { name: 'Main' });
+  await userEvent.click(within(nav).getByRole('button', { name: 'Map' }));
+  expect(screen.getByRole('region', { name: 'My log', hidden: true })).not.toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Log' }));
+  expect(screen.getByRole('radio', { name: 'My fish' })).toBeChecked();
 });

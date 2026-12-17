@@ -109,3 +109,12 @@ it('freshwater staleness counts from the freshwater checked date', () => {
   render(<CardScreen speciesKey="gperch" now={day} onClose={() => {}} />);
   expect(screen.queryByText(/over 6 months ago/)).toBeNull();
 });
+
+// Phase 6: guides close with Back.
+it('Back closes the guide', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const onClose = vi.fn();
+  render(<CardScreen speciesKey="ybream" now={fresh} onClose={onClose} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+  expect(onClose).toHaveBeenCalled();
+});

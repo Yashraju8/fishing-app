@@ -37,8 +37,10 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   return (
     <aside className="sheet card-sheet" aria-label={species.name}>
       <header className="sheet-head">
+        <button type="button" className="back" aria-label="Back" onClick={onClose}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
         <h2>{species.name}</h2>
-        <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body card">
         <figure className="hero">

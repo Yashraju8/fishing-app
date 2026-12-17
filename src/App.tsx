@@ -14,6 +14,7 @@ import { fetchMeta, readCachedMeta } from './offline/meta';
 import { CardScreen } from './species/CardScreen';
 import { StartScreen } from './start/StartScreen';
 import { ForecastSheet } from './forecast/ForecastSheet';
+import { TabBar, type Tab } from './shell/TabBar';
 import type { Conditions } from './conditions/types';
 import { useLog } from './log/LogContext';
 import { LogFishSheet } from './log/LogFishSheet';
@@ -32,7 +33,7 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedPlace | null>(null);
   const [updated, setUpdated] = useState<string | undefined>(() => readCachedMeta()?.builtAt);
   const [card, setCard] = useState<string | null>(null);
-  const [startOpen, setStartOpen] = useState<false | 'top' | 'guides'>(false);
+  const [tab, setTab] = useState<Tab>('map');
   const [you, setYou] = useState<{ lat: number; lon: number } | undefined>();
   const [forecast, setForecast] = useState<{ c: Conditions; fishKeys: string[] } | null>(null);
 
@@ -41,7 +42,6 @@ export default function App() {
   }, []);
   const [toast, setToast] = useState<string | null>(null);
   const [recentOpen, setRecentOpen] = useState<RecentEntry[] | null>(null);
-  const [logOpen, setLogOpen] = useState(false);
   const [logFishAt, setLogFishAt] = useState<Place | null>(null);
   const log = useLog();
   const showToast = (message: string) => {
@@ -92,32 +92,38 @@ export default function App() {
         onBasemap={setBasemap} onDepth={setShowDepth}
       />
       {toast && <div className="toast" role="status">{toast}</div>}
-      <button type="button" className="recent-button" onClick={() => { setSelected(null); setStartOpen(false); setLogOpen(false); setRecentOpen(loadRecent()); }}>Recent</button>
-      <button type="button" className="start-button" onClick={() => { setRecentOpen(null); setLogOpen(false); setStartOpen('top'); }}>Getting started</button>
-      <button type="button" className="log-button" onClick={() => { setRecentOpen(null); setStartOpen(false); setLogOpen(true); }}>Log</button>
       {!online && <div className="offline" role="status">No signal. Showing saved info.</div>}
-      {recentOpen && !selected && (
-        <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
-      )}
-      {selected && (
-        <SpotSheet
-          key={`${selected.lat},${selected.lon}`}
-          place={selected}
-          loadConditions={loadConditions}
-          saved={findSaved(selected)}
-          updated={updated}
-          onOpenCard={setCard}
-          you={you}
-          onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
-          onOpenGuides={() => setStartOpen('guides')}
-          onClose={() => { setSelected(null); setForecast(null); }}
-        />
-      )}
-      {forecast && selected && (
-        <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
-      )}
-      {startOpen && <StartScreen startAt={startOpen === 'guides' ? 'guides' : undefined} onOpenCard={setCard} onClose={() => setStartOpen(false)} />}
-      {logOpen && <LogScreen onClose={() => setLogOpen(false)} onOpenCard={setCard} onLogFish={logFish} />}
+      {/* The map's own sheets hide while another tab is showing, and come back as they were. */}
+      <div className="map-layer" hidden={tab !== 'map'}>
+        <button type="button" className="recent-button" onClick={() => { setSelected(null); setRecentOpen(loadRecent()); }}>Recent</button>
+        {recentOpen && !selected && (
+          <RecentList entries={recentOpen} onClose={() => setRecentOpen(null)} onPick={e => { setRecentOpen(null); setSelected(e.place); }} />
+        )}
+        {selected && (
+          <SpotSheet
+            key={`${selected.lat},${selected.lon}`}
+            place={selected}
+            loadConditions={loadConditions}
+            saved={findSaved(selected)}
+            updated={updated}
+            onOpenCard={setCard}
+            you={you}
+            onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
+            onOpenGuides={() => setTab('guides')}
+            onClose={() => { setSelected(null); setForecast(null); }}
+          />
+        )}
+        {forecast && selected && (
+          <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
+        )}
+      </div>
+      <section className="tab-page guides-page" aria-label="Guides" hidden={tab !== 'guides'}>
+        <StartScreen onOpenCard={setCard} />
+      </section>
+      <div className="tab-page log-page-wrap" hidden={tab !== 'log'}>
+        <LogScreen onOpenCard={setCard} onLogFish={logFish} />
+      </div>
+      <TabBar tab={tab} onTab={setTab} />
       {logFishAt && <LogFishSheet place={logFishAt} onClose={() => setLogFishAt(null)} />}
       {card && <CardScreen speciesKey={card} onClose={() => setCard(null)} />}
     </main>

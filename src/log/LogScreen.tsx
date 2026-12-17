@@ -11,7 +11,7 @@ import type { Catch, LogData, Trip } from './types';
 const TABS = ['Trips', 'My fish', 'Today', 'What’s working'] as const;
 type Tab = (typeof TABS)[number];
 
-export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void; onOpenCard(key: string): void; onLogFish(): void }) {
+export function LogScreen({ onOpenCard, onLogFish }: { onOpenCard(key: string): void; onLogFish(): void }) {
   const log = useLog();
   const [tab, setTab] = useState<Tab>('Trips');
   const [editing, setEditing] = useState<{ c: Catch; t: Trip } | null>(null);
@@ -42,10 +42,9 @@ export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void;
     }
   }
   return (
-    <aside className="sheet log-sheet" role="dialog" aria-label="My log">
-      <header className="sheet-head">
+    <section className="page log-page" aria-label="My log">
+      <header className="page-head">
         <h2>My log</h2>
-        <button type="button" className="close" onClick={onClose}>Close</button>
       </header>
       <div className="sheet-body">
         {due && (
@@ -76,7 +75,7 @@ export function LogScreen({ onClose, onOpenCard, onLogFish }: { onClose(): void;
         </div>
       </div>
       {editing && <LogFishSheet place={editing.t.place} edit={editing.c} onClose={() => setEditing(null)} />}
-    </aside>
+    </section>
   );
 }
 

@@ -248,3 +248,17 @@ a { color: var(--accent); }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .shimmer, .shimmer-block { background: linear-gradient(90deg, #101c2a 0%, #18263a 50%, #101c2a 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ---- Phase 6 tab bar and pages ---- */
+:root { --tab-h: calc(64px + env(safe-area-inset-bottom)); }
+.tab-bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tab-h); padding: 8px 24px env(safe-area-inset-bottom); box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--bg); border-top: 1px solid var(--line); z-index: 1; }
+.tab-bar button { border: 0; background: none; color: var(--dim); font: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; }
+.tab-bar button.on { color: var(--accent); font-weight: 700; }
+.tab-page { position: absolute; left: 0; right: 0; top: 0; bottom: var(--tab-h); background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 2; }
+.tab-page[hidden], .map-layer[hidden] { display: none; }
+.tab-page > .sheet, .tab-page > .page { position: static; max-height: none; border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top); }
+.page { padding: 0 0 24px; }
+.page-head { padding: 14px 16px 8px; }
+.page-head h2 { margin: 0; font-size: 32px; }
+.sheet-head .back { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; }
+.card-sheet .sheet-head { justify-content: flex-start; align-items: center; }

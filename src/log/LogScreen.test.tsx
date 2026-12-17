@@ -14,10 +14,10 @@ const falling = { ...rising, tide: 'falling' as const };
 async function show(initial: LogData, props: { onOpenCard?: (k: string) => void } = {}) {
   render(
     <LogProvider store={memoryStore(initial)} fetchImpl={offline} clock={() => T + 3 * H}>
-      <LogScreen onClose={() => {}} onOpenCard={props.onOpenCard ?? (() => {})} onLogFish={() => {}} />
+      <LogScreen onOpenCard={props.onOpenCard ?? (() => {})} onLogFish={() => {}} />
     </LogProvider>,
   );
-  await screen.findByRole('dialog', { name: 'My log' });
+  await screen.findByRole('region', { name: 'My log' });
 }
 const tab = (name: string) => userEvent.click(screen.getByRole('radio', { name }));
 

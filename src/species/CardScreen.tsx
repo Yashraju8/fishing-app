@@ -1,3 +1,4 @@
+import { BackButton } from '../ui/BackButton';
 import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
@@ -37,9 +38,7 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   return (
     <aside className="sheet card-sheet" aria-label={species.name}>
       <header className="sheet-head">
-        <button type="button" className="back" aria-label="Back" onClick={onClose}>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-        </button>
+        <BackButton onClick={onClose} />
         <h2>{species.name}</h2>
       </header>
       <div className="sheet-body card">

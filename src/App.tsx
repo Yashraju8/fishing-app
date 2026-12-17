@@ -12,7 +12,8 @@ import { RecentList } from './offline/RecentList';
 import { useOnline } from './offline/useOnline';
 import { fetchMeta, readCachedMeta } from './offline/meta';
 import { CardScreen } from './species/CardScreen';
-import { StartScreen } from './start/StartScreen';
+import { GuidesScreen, type Where } from './guides/GuidesScreen';
+import { useNear } from './species/nearby';
 import { ForecastSheet } from './forecast/ForecastSheet';
 import { TabBar, type Tab } from './shell/TabBar';
 import type { Conditions } from './conditions/types';
@@ -35,6 +36,8 @@ export default function App() {
   const [card, setCard] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('map');
   const [you, setYou] = useState<{ lat: number; lon: number } | undefined>();
+  const [mapCentre, setMapCentre] = useState<{ lat: number; lon: number } | null>(null);
+  const near = useNear();
   const [forecast, setForecast] = useState<{ c: Conditions; fishKeys: string[] } | null>(null);
 
   useEffect(() => {
@@ -71,6 +74,13 @@ export default function App() {
     );
   };
   const online = useOnline();
+  /** Guides counts fish near you, or near the map's centre as it was when the tab opened. */
+  const openTab = (t: Tab) => {
+    const c = t === 'guides' ? mapRef.current?.getCenter() : undefined;
+    if (c) setMapCentre({ lat: c.lat, lon: c.lng });
+    setTab(t);
+  };
+  const where: Where | null = you ? { ...you, from: 'you' } : mapCentre ? { ...mapCentre, from: 'map' } : null;
 
   const onReady = useCallback((map: MlMap) => {
     mapRef.current = map;
@@ -116,7 +126,7 @@ export default function App() {
             onOpenCard={setCard}
             you={you}
             onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
-            onOpenGuides={() => setTab('guides')}
+            onOpenGuides={() => openTab('guides')}
             onClose={() => { setSelected(null); setForecast(null); }}
           />
         )}
@@ -125,12 +135,12 @@ export default function App() {
         )}
       </div>
       <section className="tab-page guides-page" aria-label="Guides" hidden={tab !== 'guides'}>
-        <StartScreen onOpenCard={setCard} />
+        <GuidesScreen onOpenCard={setCard} where={where} near={near} />
       </section>
       <div className="tab-page log-page-wrap" hidden={tab !== 'log'}>
         <LogScreen onOpenCard={setCard} onLogFish={logFish} />
       </div>
-      <TabBar tab={tab} onTab={setTab} />
+      <TabBar tab={tab} onTab={openTab} />
       {logFishAt && <LogFishSheet place={logFishAt} onClose={() => setLogFishAt(null)} />}
       {card && <CardScreen speciesKey={card} onClose={() => setCard(null)} />}
     </main>

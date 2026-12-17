@@ -34,3 +34,6 @@ it('reduce motion stops animations', () => {
   expect(m?.[1]).toMatch(/animation-duration: 0\.01ms/);
   expect(m?.[1]).toMatch(/transition-duration: 0\.01ms/);
 });
+it('the crosshair is light, to show on the dark map', () => {
+  expect(/\.crosshair \{[^}]*linear-gradient\(#eef3f8, #eef3f8\)/.test(css)).toBe(true);
+});

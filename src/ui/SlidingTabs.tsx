@@ -19,8 +19,11 @@ export function SlidingTabs<T extends string>({ label, options, value, onChange,
       if (on) setBox({ left: on.offsetLeft, width: on.offsetWidth });
     };
     place();
+    // Also when the switch itself changes size, e.g. its tab page was hidden (0 wide) when it was drawn.
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    if (ro && wrap.current) ro.observe(wrap.current);
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', place); };
   }, [value, options]);
   const item = role === 'tablist' ? 'tab' : 'radio';
   return (

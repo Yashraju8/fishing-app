@@ -10,7 +10,13 @@ it('the Guides tab shows the guides', async () => {
   const { default: userEvent } = await import('@testing-library/user-event');
   render(<App />);
   await userEvent.click(screen.getByRole('button', { name: 'Guides' }));
-  expect(screen.getByRole('heading', { name: 'Getting started' })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: 'Guides' })).toBeVisible();
+  // No location and no map in tests: Nearby says so, and A–Z lists every fish.
+  expect(await screen.findByText('Records near you aren’t available yet. A–Z lists every fish.')).toBeVisible();
+  await userEvent.click(screen.getByRole('tab', { name: 'A–Z' }));
+  expect(within(screen.getByRole('list', { name: 'Fish' })).getAllByRole('button')).toHaveLength(32);
+  await userEvent.click(screen.getByRole('button', { name: /Getting started/ }));
+  expect(screen.getByRole('heading', { level: 2, name: 'Getting started' })).toBeVisible();
 });
 
 // Phase 4: the catch log.

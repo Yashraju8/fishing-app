@@ -88,19 +88,20 @@ const FISH: Record<string, string[]> = {
   redfin: ['Perca fluviatilis', 'European perch'],
 };
 /** Phase 6 grid: extra Commons terms for fish whose guide photo won't cut out (a hand, a ruler, a second fish, line,
- *  a washed-out colour). Specimen shots and old plates sit on plain backgrounds and are side-on. */
+ *  a washed-out colour). Specimen shots (the FDA Regulatory Fish Encyclopedia, RFEIMG, is public domain) and old plates
+ *  sit on plain backgrounds and are side-on. */
 const GRID: Record<string, string[]> = {
-  bscrab: ['Portunus pelagicus specimen', 'Portunus armatus Australian Museum', 'Portunus pelagicus illustration'],
+  bscrab: ['Portunus pelagicus RFEIMG', 'Portunus RFEIMG', 'Portunus pelagicus specimen', 'Portunus armatus Australian Museum', 'Portunus pelagicus illustration'],
   bsflat: ['Platycephalus caeruleopunctatus Australian Museum', 'Platycephalus caeruleopunctatus specimen'],
-  dflat: ['Platycephalus fuscus Australian Museum', 'Platycephalus fuscus specimen', 'Platycephalus fuscus illustration'],
+  dflat: ['Platycephalus RFEIMG', 'Platycephalus fuscus Australian Museum', 'Platycephalus fuscus specimen', 'Platycephalus fuscus illustration'],
   drummer: ['Girella elevata Australian Museum', 'Girella elevata specimen'],
   gar: ['Hyporhamphus australis Australian Museum', 'Hyporhamphus melanochir specimen', 'Hyporhamphus illustration'],
   king: ['Seriola lalandi specimen', 'Seriola lalandi illustration', 'Seriola lalandi Australian Museum'],
   ljacket: ['Meuschenia freycineti Australian Museum', 'Meuschenia trachylepis specimen', 'Monacanthidae Australian Museum'],
   snapper: ['Chrysophrys auratus Australian Museum', 'Pagrus auratus specimen', 'Chrysophrys auratus illustration'],
-  strev: ['Pseudocaranx georgianus Australian Museum', 'Pseudocaranx dentex specimen', 'Pseudocaranx illustration'],
+  strev: ['Pseudocaranx dentex RFEIMG', 'Pseudocaranx RFEIMG', 'Pseudocaranx georgianus Australian Museum', 'Pseudocaranx dentex specimen', 'Pseudocaranx illustration'],
   swhiting: ['Sillago ciliata Australian Museum', 'Sillago ciliata specimen', 'Sillago illustration'],
-  tflat: ['Platycephalus richardsoni Australian Museum', 'Neoplatycephalus richardsoni specimen', 'Platycephalus richardsoni illustration'],
+  tflat: ['Neoplatycephalus richardsoni RFEIMG', 'Platycephalidae RFEIMG', 'Platycephalus richardsoni Australian Museum', 'Neoplatycephalus richardsoni specimen', 'Platycephalus richardsoni illustration'],
   yscad: ['Trachurus novaezelandiae Australian Museum', 'Trachurus novaezelandiae specimen', 'Trachurus illustration'],
 };
 

@@ -37,3 +37,8 @@ it('reduce motion stops animations', () => {
 it('the crosshair is light, to show on the dark map', () => {
   expect(/\.crosshair \{[^}]*linear-gradient\(#eef3f8, #eef3f8\)/.test(css)).toBe(true);
 });
+it('the scientific name is a real Fraunces italic, not a slanted bold', () => {
+  const main = readFileSync(resolve(__dirname, 'main.tsx'), 'utf8');
+  expect(main).toContain("@fontsource/fraunces/latin-400-italic.css");
+  expect(rule('.guide-sub .sci')).toContain('font-weight: 400');
+});

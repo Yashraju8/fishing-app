@@ -20,7 +20,7 @@ it('card warns when limits are over 6 months old', () => {
 it('card puts bait before lure, in the set order', () => {
   render(<CardScreen speciesKey="ybream" now={fresh} onClose={() => {}} />);
   const headings = screen.getAllByRole('heading').map(h => h.textContent);
-  const order = ['Yellowfin bream', 'Best time', 'Where to find it', 'Bait rig', 'Try a lure', 'Sources'];
+  const order = ['Yellowfin bream', 'Best months', 'How to spot it', 'Where to find it', 'Bait rig', 'Try a lure', 'Sources'];
   expect(order.map(h => headings.indexOf(h))).toEqual([...order.map(h => headings.indexOf(h))].sort((a, b) => a - b));
   expect(order.every(h => headings.includes(h))).toBe(true);
 });
@@ -62,7 +62,7 @@ it('rock blackfish shows the Caution box, tailor has none', () => {
   expect(screen.getByRole('note', { name: 'Caution' })).toHaveTextContent(/lifejacket/);
   unmount();
   render(<CardScreen speciesKey="tailor" now={fresh} onClose={() => {}} />);
-  expect(screen.queryByRole('note')).toBeNull();
+  expect(screen.queryByRole('note', { name: 'Caution' })).toBeNull();
 });
 
 // Phase 4: your PB on the guide.
@@ -117,4 +117,28 @@ it('Back closes the guide', async () => {
   render(<CardScreen speciesKey="ybream" now={fresh} onClose={onClose} />);
   await userEvent.click(screen.getByRole('button', { name: 'Back' }));
   expect(onClose).toHaveBeenCalled();
+});
+
+// Phase 6: look D (field notebook in night tide).
+it('cod in look D', () => {
+  render(<CardScreen speciesKey="cod" onClose={() => {}} now={new Date('2026-12-17T12:00:00+10:00')} />);
+  expect(screen.getByText('FRESHWATER GUIDE')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: 'Murray cod' })).toBeInTheDocument();
+  expect(screen.getByText('Maccullochella peelii')).toBeInTheDocument();
+  expect(screen.getByText('Open now')).toBeInTheDocument();
+  const tile = (label: string) => screen.getByText(label).closest('.fact-tile') as HTMLElement;
+  expect(tile('LEGAL LENGTH')).toHaveTextContent('55–75 cm');
+  expect(tile('BAG')).toHaveTextContent('2 · 4 held');
+  expect(tile('BEST TIME')).toHaveTextContent('Low light');
+  expect(screen.getByRole('note', { name: 'Don’t mix it up' })).toHaveTextContent('Trout cod');
+  expect(screen.getByRole('heading', { name: 'How to spot it' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Best months' })).toBeInTheDocument();
+});
+it('cod under season rules in October', () => {
+  render(<CardScreen speciesKey="cod" onClose={() => {}} now={new Date('2026-10-01T12:00:00+10:00')} />);
+  expect(screen.getByText('SEASON RULES')).toBeInTheDocument();
+});
+it('a saltwater guide says so', () => {
+  render(<CardScreen speciesKey="ybream" onClose={() => {}} />);
+  expect(screen.getByText('SALTWATER GUIDE')).toBeInTheDocument();
 });

@@ -76,3 +76,13 @@ it('a trout row in the stream closure shows SEASON RULES instead of IN SEASON', 
   expect(within(row).getByText('SEASON RULES')).toHaveClass('badge', 'warn');
   expect(within(row).queryByText('IN SEASON')).toBeNull();
 });
+
+// Phase 6: the Weather / Good times switch slides.
+it('forecast tabs slide', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const { container } = render(<ForecastSheet c={cond48()} fishKeys={['ybream']} onOpenCard={() => {}} onClose={() => {}} now={T0 + 20 * 60} />);
+  expect(container.querySelector('.sliding-tabs .slide-indicator')).not.toBeNull();
+  expect(screen.getByRole('tab', { name: 'Weather' })).toHaveAttribute('aria-selected', 'true');
+  await userEvent.click(screen.getByRole('tab', { name: 'Good times' }));
+  expect(screen.getByRole('tab', { name: 'Good times' })).toHaveAttribute('aria-selected', 'true');
+});

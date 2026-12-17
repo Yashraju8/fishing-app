@@ -3,6 +3,7 @@ import { dayDate, formatTime } from '../conditions/format';
 import type { Conditions } from '../conditions/types';
 import { ScrollSync } from '../charts/ScrollSync';
 import { colOf, makeTimeline, xOf } from '../charts/timeline';
+import { SlidingTabs } from '../ui/SlidingTabs';
 import { GoodTab } from './GoodTab';
 import { WeatherTab } from './WeatherTab';
 
@@ -17,6 +18,8 @@ interface Props {
   onClose(): void;
   now?: number;
 }
+
+const FORECAST_TABS: readonly { value: ForecastTab; label: string }[] = [{ value: 'weather', label: 'Weather' }, { value: 'good', label: 'Good times' }];
 
 export function ForecastSheet({ c, fishKeys, initialTab = 'weather', onOpenCard, onClose, now }: Props) {
   const [tab, setTab] = useState<ForecastTab>(initialTab);
@@ -41,12 +44,8 @@ export function ForecastSheet({ c, fishKeys, initialTab = 'weather', onOpenCard,
         <button type="button" className="close round" aria-label="Close" onClick={onClose}>✕</button>
         <h2>Forecast</h2>
       </header>
-      <div className="tabs" role="tablist">
-        {(['weather', 'good'] as const).map(t => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {t === 'weather' ? 'Weather' : 'Good times'}
-          </button>
-        ))}
+      <div className="forecast-tabs">
+        <SlidingTabs<ForecastTab> label="Forecast view" options={FORECAST_TABS} value={tab} onChange={setTab} />
       </div>
       <div className="sheet-body" ref={body}>
         {savedNote && <p className="saved-label" role="status">{savedNote}</p>}

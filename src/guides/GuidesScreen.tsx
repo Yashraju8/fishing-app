@@ -70,7 +70,7 @@ export function GuidesScreen({ onOpenCard, where, near }: {
             const shown = n.toLocaleString('en-AU');
             return (
               <li key={s.key}>
-                <button type="button" className="fish-tile" aria-label={s.name} onClick={() => onOpenCard(s.key)}>
+                <button type="button" className="fish-tile" data-grow-origin="" aria-label={s.name} onClick={() => onOpenCard(s.key)}>
                   <span className="grid-pic-box"><GridPic fishKey={s.key} /></span>
                   <span className="fish-tile-name">{s.name}</span>
                   {counts && <span className="fish-tile-count"><RollingNumber value={shown} label={`${shown} records`} /></span>}

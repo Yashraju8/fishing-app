@@ -76,3 +76,24 @@ it('a tab keeps its place', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Log' }));
   expect(screen.getByRole('radio', { name: 'My fish' })).toBeChecked();
 });
+
+// Phase 6.1: a guide opened from the grid grows out of the tile you tapped.
+it('a guide opened from the Guides grid grows from its tile', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event');
+  const frames: Keyframe[][] = [];
+  Element.prototype.animate = vi.fn((f: Keyframe[]) => { frames.push(f); return { finished: Promise.resolve(), cancel() {} } as unknown as Animation; }) as typeof Element.prototype.animate;
+  try {
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: 'Guides' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'A–Z' }));
+    const tile = screen.getByRole('button', { name: 'Murray cod' });
+    vi.spyOn(tile, 'getBoundingClientRect').mockReturnValue({ x: 20, y: 300, left: 20, top: 300, width: 110, height: 90, right: 130, bottom: 390, toJSON() {} } as DOMRect);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, width: 390, height: 844, right: 390, bottom: 844, toJSON() {} } as DOMRect);
+    await userEvent.click(tile);
+    expect(screen.getByRole('complementary', { name: 'Murray cod' })).toBeInTheDocument();
+    expect(frames.at(-1)![0].clipPath).toBe('inset(300px 260px 454px 20px round 16px)');
+  } finally {
+    vi.restoreAllMocks();
+    delete (Element.prototype as { animate?: unknown }).animate;
+  }
+});

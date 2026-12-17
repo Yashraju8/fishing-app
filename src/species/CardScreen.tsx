@@ -1,4 +1,7 @@
+import { useLayoutEffect, useRef } from 'react';
 import { BackButton } from '../ui/BackButton';
+import { growIn, shrinkOut } from '../ui/grow';
+import { useReducedMotion } from '../ui/motion';
 import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
@@ -20,9 +23,22 @@ export function dayMonthYear(iso: string): string {
   return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
 }
 
-export interface CardScreenProps { speciesKey: string; onClose(): void; now?: Date }
+export interface CardScreenProps { speciesKey: string; onClose(): void; now?: Date; /** What was tapped to open it: the guide grows out of it. */ origin?: Element | null }
 
-export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreenProps) {
+export function CardScreen({ speciesKey, onClose, now = new Date(), origin = null }: CardScreenProps) {
+  const page = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const closing = useRef(false);
+  useLayoutEffect(() => {
+    if (page.current) growIn(page.current, origin, reduced);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
+  /** Shrinks back into the tile it came from (or fades), then closes — once, however often Back is pressed. */
+  const close = async (fromX = 0) => {
+    if (closing.current) return;
+    closing.current = true;
+    if (page.current) await shrinkOut(page.current, origin, reduced, fromX);
+    onClose();
+  };
   const card = CARDS.find(c => c.key === speciesKey);
   const species = speciesByKey[speciesKey];
   const limit = limitFor(speciesKey);
@@ -42,9 +58,9 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   const month = Number(new Intl.DateTimeFormat('en-AU', { month: 'numeric', timeZone: 'Australia/Sydney' }).format(now));
 
   return (
-    <aside className="sheet card-sheet guide-d" aria-label={species.name}>
+    <aside ref={page} className="sheet card-sheet guide-d" aria-label={species.name}>
       <header className="sheet-head guide-head">
-        <BackButton onClick={onClose} />
+        <BackButton onClick={() => close()} />
         <span className="eyebrow">{limit?.fresh ? 'FRESHWATER GUIDE' : 'SALTWATER GUIDE'}</span>
         <span className="head-spacer" aria-hidden="true" />
       </header>

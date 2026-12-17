@@ -4,13 +4,13 @@ import { growIn, shrinkOut } from '../ui/grow';
 import { useReducedMotion } from '../ui/motion';
 import { useCollapsed } from '../ui/useCollapsed';
 import { useEdgeSwipe } from '../ui/useEdgeSwipe';
-import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
 import { shortDate } from '../log/format';
 import { Photo } from '../photos/Photo';
 import { photoFor } from '../photos/photos';
 import { CARDS } from './cards';
+import { TACKLE, TACKLE_CHECKED, bcfSearchUrl } from './tackle';
 import { scientificName, speciesByKey } from './catalogue';
 import { bestTimeWord, guideStatus, limitTiles } from './guideFacts';
 import { checkedFor, limitFor, limitsStale, limitsUrl, limitText } from './limits';
@@ -23,6 +23,16 @@ const FISHSMART = 'https://www.dpi.nsw.gov.au/fishing/recreational/resources/fis
 export function dayMonthYear(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+/** Opens a BCF search in Safari; the app shows no product photos or prices. */
+function BcfLink({ name, words, label }: { name: string; words: string; label?: string }) {
+  return (
+    <p className="bcf-row">
+      {label && <span className="bcf-label">{label}</span>}
+      <a className="bcf-link" href={bcfSearchUrl(words)} target="_blank" rel="noreferrer" aria-label={`See ${name} at BCF`}>See it at BCF</a>
+    </p>
+  );
 }
 
 export interface CardScreenProps { speciesKey: string; onClose(): void; now?: Date; /** What was tapped to open it: the guide grows out of it. */ origin?: Element | null }
@@ -45,12 +55,14 @@ export function CardScreen({ speciesKey, onClose, now = new Date(), origin = nul
   };
   useEdgeSwipe(page, dx => { void close(dx); }, { reduced });
   const card = CARDS.find(c => c.key === speciesKey);
+  const tackle = TACKLE[speciesKey];
   const species = speciesByKey[speciesKey];
   const limit = limitFor(speciesKey);
   const log = useLog();
   const pb = personalBests(log.data).get(speciesKey);
   const pbPlace = pb ? log.data.trips.find(t => t.id === pb.tripId)?.place.name ?? 'Unknown place' : '';
-  if (!card || !species) return null;
+  if (!card || !species || !tackle) return null;
+  const hasBuyLinks = tackle.lures.length > 0 || tackle.rigs.some(r => r.buy);
   const checkedIso = limit ? checkedFor(limit) : '';
   const checked = checkedIso ? dayMonthYear(checkedIso) : '';
   const season = limit?.season ? seasonStatus(limit.season, now.getTime() / 1000) : null;
@@ -136,26 +148,64 @@ export function CardScreen({ speciesKey, onClose, now = new Date(), origin = nul
           </div>
         )}
 
-        <h3>Bait rig</h3>
-        <ul className="carousel bait-cards in-card">
-          {card.baits.map(b => (
-            <li key={b} className="bait-card"><Photo subject={b} name={baitByKey[b].name} size="card" /><span>{baitByKey[b].name}</span></li>
+        <h3>Baits</h3>
+        <ul className="bait-tips" aria-label="Baits">
+          {tackle.baits.map(b => (
+            <li key={b.name} className="bait-tip">
+              {b.bait ? <Photo subject={b.bait} name={b.name} size="thumb" /> : <div className="photo photo-thumb photo-ph" aria-hidden="true" />}
+              <div>
+                <p className="bait-name">{b.name}</p>
+                <p><span className="tip-label">Get it</span> {b.where}</p>
+                <p><span className="tip-label">Use it</span> {b.how}</p>
+              </div>
+            </li>
           ))}
         </ul>
-        <dl className="rig">
-          {card.outfit && <><dt>Outfit</dt><dd>{card.outfit}</dd></>}
-          <dt>Bait</dt><dd>{card.bait.bait}</dd>
-          <dt>Hook</dt><dd>{card.bait.hook}</dd>
-          <dt>Sinker</dt><dd>{card.bait.sinker}</dd>
-          <dt>Leader</dt><dd>{card.bait.leader}</dd>
-        </dl>
-        <ol className="steps">
-          {card.bait.rigSteps.map((s, i) => <li key={i}>{s}</li>)}
-        </ol>
 
-        <h3>Try a lure</h3>
-        <p><strong>{card.lure.lure}</strong></p>
-        <p>{card.lure.how}</p>
+        <h3>Rigs</h3>
+        <div className="rig-card">
+          <h4>Starter rig</h4>
+          <p className="rig-when">Uses the Getting started kit, except parts marked extra gear.</p>
+          <dl className="rig">
+            {card.outfit && <><dt>Outfit</dt><dd>{card.outfit}</dd></>}
+            <dt>Bait</dt><dd>{card.bait.bait}</dd>
+            <dt>Hook</dt><dd>{card.bait.hook}</dd>
+            <dt>Sinker</dt><dd>{card.bait.sinker}</dd>
+            <dt>Leader</dt><dd>{card.bait.leader}</dd>
+          </dl>
+          <ol className="steps">
+            {card.bait.rigSteps.map((s, i) => <li key={i}>{s}</li>)}
+          </ol>
+        </div>
+        {tackle.rigs.map(r => (
+          <div key={r.name} className="rig-card">
+            <h4>{r.name}</h4>
+            <p className="rig-when">{r.when}</p>
+            <dl className="rig">
+              <dt>Line</dt><dd>{r.line}</dd>
+              <dt>Leader</dt><dd>{r.leader}</dd>
+              <dt>Hook</dt><dd>{r.hook}</dd>
+              <dt>Sinker</dt><dd>{r.sinker}</dd>
+            </dl>
+            {r.buy && <BcfLink name={r.buy.name} words={r.buy.bcf} label={`Ready-made: ${r.buy.name}`} />}
+          </div>
+        ))}
+
+        <h3>{tackle.lureTitle ?? 'Lures'}</h3>
+        {tackle.lureNote && <p className="lure-note">{tackle.lureNote}</p>}
+        {tackle.lures.length > 0 && (
+          <ul className="lures" aria-label={tackle.lureTitle ?? 'Lures'}>
+            {tackle.lures.map(l => (
+              <li key={l.name} className="lure">
+                <p className="lure-name">{l.name}</p>
+                <p className="lure-meta">{[l.type, l.size, l.colour].filter(Boolean).join(' · ')}</p>
+                <p>{l.how}</p>
+                <BcfLink name={l.name} words={l.bcf} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {hasBuyLinks && <p className="note">{`${tackle.lures.length ? tackle.lureTitle ?? 'Lures' : 'Gear'} checked ${dayMonthYear(TACKLE_CHECKED)} at BCF. Stock and names change.`}</p>}
 
         <h3>Sources</h3>
         <ul className="sources">

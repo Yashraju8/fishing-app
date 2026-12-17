@@ -21,3 +21,16 @@ it('a list that opens a log card has no line above its first row', () => {
   expect(rule('.log-card > .fish-rows:first-child')).toMatch(/margin-top: 0/);
   expect(rule('.log-card > .fish-rows:first-child > li:first-child')).toMatch(/border-top: 0/);
 });
+
+// Phase 6: Night tide tokens and Reduce Motion.
+it('night tide tokens', () => {
+  const root = rule(':root');
+  for (const t of ['--bg: #07111c', '--card: #101c2a', '--card2: #18263a', '--line: #22344a', '--text: #eef3f8', '--dim: #8fa1b5', '--accent: #35c3f0', '--good: #2ed3a0', '--warn: #f2b84b', '--serif: Fraunces', '--sans: "DM Sans"']) {
+    expect(root).toContain(t);
+  }
+});
+it('reduce motion stops animations', () => {
+  const m = /@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{([^}]*)\}/.exec(css);
+  expect(m?.[1]).toMatch(/animation-duration: 0\.01ms/);
+  expect(m?.[1]).toMatch(/transition-duration: 0\.01ms/);
+});

@@ -1,9 +1,14 @@
-/* Dark theme (Phase 3). Tokens are used everywhere below. */
+/* Night tide (Phase 6): navy and cyan, notebook headings. Tokens are used everywhere below. */
 :root {
-  --bg: #07111c; --card: #101c2a; --card2: #18263a; --line: #1f2f42; --grid: #2a3b50;
+  --bg: #07111c; --card: #101c2a; --card2: #18263a; --line: #22344a; --grid: #22344a;
   --text: #eef3f8; --dim: #8fa1b5; --accent: #35c3f0; --good: #2ed3a0; --ok: #a6e8cf; --quiet: #2a3b50; --warn: #f2b84b;
+  --serif: Fraunces, Georgia, serif; --sans: "DM Sans", -apple-system, system-ui, sans-serif;
 }
-:root { color-scheme: dark; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+:root { color-scheme: dark; font-family: var(--sans); }
+h1, h2, .sec-title, .card h3, .start-sheet h3 { font-family: var(--serif); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 html, body, #root, .app { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--text); }
 a { color: var(--accent); }

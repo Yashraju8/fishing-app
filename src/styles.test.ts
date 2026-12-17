@@ -74,3 +74,7 @@ it('old light-theme colours are gone outside the zone banners', () => {
 it('the Check here card steps aside while a map sheet is open', () => {
   expect(rule('.app:has(.map-layer .sheet) .check-card')).toContain('display: none');
 });
+it('pages you can swipe back leave sideways drags to the app', () => {
+  expect(rule('.guide-d, .guide-d .sheet-body, .start-sheet, .credits-sheet, .credits-sheet .sheet-body')).toContain('touch-action: pan-y');
+  expect(rule('.swiping')).toContain('transition: none');
+});

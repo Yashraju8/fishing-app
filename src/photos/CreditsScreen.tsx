@@ -1,12 +1,14 @@
 import { createPortal } from 'react-dom';
 import { speciesByKey } from '../species/catalogue';
 import { baitByKey, type BaitKey } from './baits';
+import { useSwipeBackPage } from '../ui/useSwipeBackPage';
 import { allGridPhotos, allPhotos, type Photo } from './photos';
 
 const nameOf = (key: string) => speciesByKey[key]?.name ?? baitByKey[key as BaitKey]?.name ?? key;
 
 /** Every bundled photo with its author, licence and source page. */
 export function CreditsScreen({ onClose }: { onClose(): void }) {
+  const page = useSwipeBackPage<HTMLElement>(onClose);
   const byName = (a: [string, Photo], b: [string, Photo]) => nameOf(a[0]).localeCompare(nameOf(b[0]));
   const photos: [string, string, Photo][] = [
     ...allPhotos().sort(byName).map(([k, p]): [string, string, Photo] => [k, nameOf(k), p]),
@@ -14,7 +16,7 @@ export function CreditsScreen({ onClose }: { onClose(): void }) {
   ];
   // Drawn at app level so it covers the screen from inside a scrolling tab page.
   return createPortal(
-    <aside className="sheet credits-sheet" aria-label="Photo credits">
+    <aside ref={page} className="sheet credits-sheet" aria-label="Photo credits">
       <header className="sheet-head">
         <h2>Photo credits</h2>
         <button type="button" className="close" onClick={onClose}>Close</button>

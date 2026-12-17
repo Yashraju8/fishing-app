@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CreditsScreen } from '../photos/CreditsScreen';
 import { BackButton } from '../ui/BackButton';
+import { useSwipeBackPage } from '../ui/useSwipeBackPage';
 import { BASICS, LICENCE } from './basics';
 import { KIT, kitTotal } from './kit';
 import { KNOTS } from './knots';
@@ -11,8 +12,9 @@ const price = ([lo, hi]: [number, number]) => (lo === 0 ? `Up to $${hi}` : `$${l
 export function StartScreen({ onClose }: { onClose(): void }) {
   const [lo, hi] = kitTotal();
   const [credits, setCredits] = useState(false);
+  const page = useSwipeBackPage<HTMLElement>(onClose);
   return (
-    <aside className="sheet start-sheet" aria-label="Getting started">
+    <aside ref={page} className="sheet start-sheet" aria-label="Getting started">
       <header className="sheet-head">
         <BackButton onClick={onClose} />
         <h2>Getting started</h2>

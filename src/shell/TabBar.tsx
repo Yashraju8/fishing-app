@@ -9,14 +9,25 @@ const ICONS: Record<Tab, ReactNode> = {
 };
 const LABELS: Record<Tab, string> = { map: 'Map', guides: 'Guides', log: 'Log' };
 
-/** The bar along the bottom: Map, Guides and Log. */
-export function TabBar({ tab, onTab }: { tab: Tab; onTab(t: Tab): void }) {
+/**
+ * Whether the tab bar should be compact after a page scrolled from `prev` to `now`: tucked away after 4 px down
+ * past the first 40 px, back after 4 px up or near the top, else as it was.
+ */
+export function scrollDirection(prev: number, now: number, compact: boolean): boolean {
+  if (now < 40) return false;
+  if (now - prev > 4) return true;
+  if (prev - now > 4) return false;
+  return compact;
+}
+
+/** The bar along the bottom: Map, Guides and Log. Compact (labels tucked away) while a page scrolls down. */
+export function TabBar({ tab, onTab, compact = false }: { tab: Tab; onTab(t: Tab): void; compact?: boolean }) {
   return (
-    <nav className="tab-bar" aria-label="Main">
+    <nav className={compact ? 'tab-bar compact' : 'tab-bar'} aria-label="Main">
       {(Object.keys(LABELS) as Tab[]).map(t => (
         <button key={t} type="button" aria-current={t === tab ? 'page' : undefined} className={t === tab ? 'on' : undefined} onClick={() => onTab(t)}>
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONS[t]}</svg>
-          {LABELS[t]}
+          <span className="tab-label">{LABELS[t]}</span>
         </button>
       ))}
     </nav>

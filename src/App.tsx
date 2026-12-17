@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
 import { ARCGIS_KEY } from './config';
 import { fetchConditions } from './conditions/openMeteo';
@@ -13,9 +13,10 @@ import { useOnline } from './offline/useOnline';
 import { fetchMeta, readCachedMeta } from './offline/meta';
 import { CardScreen } from './species/CardScreen';
 import { GuidesScreen, type Where } from './guides/GuidesScreen';
+import { takeOrigin, trackTaps } from './ui/grow';
 import { useNear } from './species/nearby';
 import { ForecastSheet } from './forecast/ForecastSheet';
-import { TabBar, type Tab } from './shell/TabBar';
+import { scrollDirection, TabBar, type Tab } from './shell/TabBar';
 import type { Conditions } from './conditions/types';
 import { useLog } from './log/LogContext';
 import { LogFishSheet } from './log/LogFishSheet';
@@ -34,7 +35,20 @@ export default function App() {
   const [selected, setSelected] = useState<SelectedPlace | null>(null);
   const [updated, setUpdated] = useState<string | undefined>(() => readCachedMeta()?.builtAt);
   const [card, setCard] = useState<string | null>(null);
+  const [cardOrigin, setCardOrigin] = useState<Element | null>(null);
+  useEffect(() => trackTaps(), []);
+  /** Opens a fish guide, growing out of whatever was just tapped. */
+  const openCard = useCallback((key: string) => { setCardOrigin(takeOrigin()); setCard(key); }, []);
   const [tab, setTab] = useState<Tab>('map');
+  // The tab bar tucks its labels away while a page scrolls down (Phase 6.1).
+  const [compactTabs, setCompactTabs] = useState(false);
+  const lastScroll = useRef(new WeakMap<Element, number>());
+  const onPageScroll = (e: UIEvent<HTMLElement>) => {
+    const page = e.currentTarget, y = page.scrollTop;
+    const prev = lastScroll.current.get(page) ?? 0;
+    setCompactTabs(c => scrollDirection(prev, y, c));
+    lastScroll.current.set(page, y);
+  };
   const [you, setYou] = useState<{ lat: number; lon: number } | undefined>();
   const [mapCentre, setMapCentre] = useState<{ lat: number; lon: number } | null>(null);
   const near = useNear();
@@ -78,6 +92,7 @@ export default function App() {
   const openTab = (t: Tab) => {
     const c = t === 'guides' ? mapRef.current?.getCenter() : undefined;
     if (c) setMapCentre({ lat: c.lat, lon: c.lng });
+    setCompactTabs(false);
     setTab(t);
   };
   const where: Where | null = you ? { ...you, from: 'you' } : mapCentre ? { ...mapCentre, from: 'map' } : null;
@@ -123,7 +138,7 @@ export default function App() {
             loadConditions={loadConditions}
             saved={findSaved(selected)}
             updated={updated}
-            onOpenCard={setCard}
+            onOpenCard={openCard}
             you={you}
             onOpenForecast={(c, fishKeys) => setForecast({ c, fishKeys })}
             onOpenGuides={() => openTab('guides')}
@@ -131,18 +146,18 @@ export default function App() {
           />
         )}
         {forecast && selected && (
-          <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={setCard} onClose={() => setForecast(null)} />
+          <ForecastSheet c={forecast.c} fishKeys={forecast.fishKeys} onOpenCard={openCard} onClose={() => setForecast(null)} />
         )}
       </div>
-      <section className="tab-page guides-page" aria-label="Guides" hidden={tab !== 'guides'}>
-        <GuidesScreen onOpenCard={setCard} where={where} near={near} />
+      <section className="tab-page guides-page" aria-label="Guides" hidden={tab !== 'guides'} onScroll={onPageScroll}>
+        <GuidesScreen onOpenCard={openCard} where={where} near={near} />
       </section>
-      <div className="tab-page log-page-wrap" hidden={tab !== 'log'}>
-        <LogScreen onOpenCard={setCard} onLogFish={logFish} />
+      <div className="tab-page log-page-wrap" hidden={tab !== 'log'} onScroll={onPageScroll}>
+        <LogScreen onOpenCard={openCard} onLogFish={logFish} />
       </div>
-      <TabBar tab={tab} onTab={openTab} />
+      <TabBar tab={tab} onTab={openTab} compact={compactTabs} />
       {logFishAt && <LogFishSheet place={logFishAt} onClose={() => setLogFishAt(null)} />}
-      {card && <CardScreen speciesKey={card} onClose={() => setCard(null)} />}
+      {card && <CardScreen key={card} speciesKey={card} origin={cardOrigin} onClose={() => setCard(null)} />}
     </main>
   );
 }

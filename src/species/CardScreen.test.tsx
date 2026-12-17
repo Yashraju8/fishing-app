@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { CardScreen } from './CardScreen';
 import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from './limits';
 
@@ -141,4 +141,78 @@ it('cod under season rules in October', () => {
 it('a saltwater guide says so', () => {
   render(<CardScreen speciesKey="ybream" onClose={() => {}} />);
   expect(screen.getByText('SALTWATER GUIDE')).toBeInTheDocument();
+});
+
+// Phase 6.1: the guide grows out of the tile you tapped, and shrinks back into it.
+describe('grow from the fish', () => {
+  const rect = (x: number, y: number, w: number, h: number) => ({ x, y, left: x, top: y, width: w, height: h, right: x + w, bottom: y + h, toJSON() {} }) as DOMRect;
+  let calls: { frames: Keyframe[] }[];
+  let finish: () => void;
+  beforeEach(() => {
+    calls = [];
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => rect(0, 0, 390, 844));
+    Element.prototype.animate = vi.fn((frames: Keyframe[]) => {
+      calls.push({ frames });
+      const finished = new Promise<void>(r => { finish = r; });
+      return { finished, cancel() {} } as unknown as Animation;
+    }) as typeof Element.prototype.animate;
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete (Element.prototype as { animate?: unknown }).animate;
+    document.body.innerHTML = '';
+  });
+  const tileAt = () => {
+    const t = document.createElement('button');
+    t.getBoundingClientRect = () => rect(20, 300, 110, 90);
+    document.body.append(t);
+    return t;
+  };
+
+  it('grows from its origin', () => {
+    render(<CardScreen speciesKey="ybream" onClose={() => {}} origin={tileAt()} />);
+    expect(calls[0].frames[0].clipPath).toBe('inset(300px 260px 454px 20px round 16px)');
+  });
+  it('with no origin it slides in', () => {
+    render(<CardScreen speciesKey="ybream" onClose={() => {}} />);
+    expect(calls[0].frames[0].transform).toBe('translateY(24px)');
+  });
+  it('Back shrinks into the tile, then closes once', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const onClose = vi.fn();
+    render(<CardScreen speciesKey="ybream" onClose={onClose} origin={tileAt()} />);
+    finish();
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(calls).toHaveLength(2);
+    expect(calls[1].frames.at(-1)!.clipPath).toBe('inset(300px 260px 454px 20px round 16px)');
+    expect(onClose).not.toHaveBeenCalled();
+    finish();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+});
+it('swiping from the left edge closes the guide', async () => {
+  const { fireEvent } = await import('@testing-library/react');
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, width: 390, height: 844, right: 390, bottom: 844, toJSON() {} } as DOMRect);
+  const onClose = vi.fn();
+  render(<CardScreen speciesKey="ybream" onClose={onClose} />);
+  const page = screen.getByRole('complementary', { name: 'Yellowfin bream' });
+  fireEvent.pointerDown(page, { clientX: 6, clientY: 400, pointerId: 1 });
+  fireEvent.pointerMove(page, { clientX: 250, clientY: 402, pointerId: 1 });
+  fireEvent.pointerUp(page, { clientX: 250, clientY: 402, pointerId: 1 });
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  vi.restoreAllMocks();
+});
+it('scrolling past the fish name puts it in the header', async () => {
+  const { act } = await import('@testing-library/react');
+  const { fireIO, installIO, removeIO } = await import('../test/io');
+  installIO();
+  try {
+    const { container } = render(<CardScreen speciesKey="cod" onClose={() => {}} />);
+    const head = container.querySelector('.guide-head')!;
+    expect(head.querySelector('.head-title')).toHaveTextContent('Murray cod');
+    expect(head).not.toHaveClass('collapsed');
+    act(() => fireIO(false));
+    expect(head).toHaveClass('collapsed');
+  } finally { removeIO(); }
 });

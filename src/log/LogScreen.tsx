@@ -4,6 +4,7 @@ import { useReducedMotion } from '../ui/motion';
 import { RollingNumber } from '../ui/RollingNumber';
 import { SlidingTabs } from '../ui/SlidingTabs';
 import { SwipeRow } from '../ui/SwipeRow';
+import { useCollapsed } from '../ui/useCollapsed';
 import { NSW_FRESH_LIMITS_URL, NSW_LIMITS_URL } from '../species/limits';
 import { backupDue, backupFile, parseBackup, readLastBackup, saveBackup, writeLastBackup } from './backup';
 import { catchLabel, catchLine, conditionsLine, lengthRow, pbLine, tripTitle } from './format';
@@ -21,6 +22,8 @@ const FOLD_MS = 220;
 export function LogScreen({ onOpenCard, onLogFish }: { onOpenCard(key: string): void; onLogFish(): void }) {
   const log = useLog();
   const [tab, setTab] = useState<Tab>('Trips');
+  const title = useRef<HTMLHeadingElement>(null);
+  const collapsed = useCollapsed(title);
   const [editing, setEditing] = useState<{ c: Catch; t: Trip } | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
   const [lastBackup, setLastBackup] = useState(readLastBackup);
@@ -50,8 +53,9 @@ export function LogScreen({ onOpenCard, onLogFish }: { onOpenCard(key: string): 
   }
   return (
     <section className="page log-page" aria-label="My log">
+      <div className={collapsed ? 'mini-bar show' : 'mini-bar'} aria-hidden="true"><span>My log</span></div>
       <header className="page-head">
-        <h2>My log</h2>
+        <h2 ref={title}>My log</h2>
       </header>
       <div className="sheet-body">
         {due && (

@@ -1,4 +1,9 @@
+import { useLayoutEffect, useRef } from 'react';
 import { BackButton } from '../ui/BackButton';
+import { growIn, shrinkOut } from '../ui/grow';
+import { useReducedMotion } from '../ui/motion';
+import { useCollapsed } from '../ui/useCollapsed';
+import { useEdgeSwipe } from '../ui/useEdgeSwipe';
 import { baitByKey } from '../photos/baits';
 import { useLog } from '../log/LogContext';
 import { personalBests } from '../log/records';
@@ -20,9 +25,25 @@ export function dayMonthYear(iso: string): string {
   return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
 }
 
-export interface CardScreenProps { speciesKey: string; onClose(): void; now?: Date }
+export interface CardScreenProps { speciesKey: string; onClose(): void; now?: Date; /** What was tapped to open it: the guide grows out of it. */ origin?: Element | null }
 
-export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreenProps) {
+export function CardScreen({ speciesKey, onClose, now = new Date(), origin = null }: CardScreenProps) {
+  const page = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const closing = useRef(false);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const collapsed = useCollapsed(nameRef);
+  useLayoutEffect(() => {
+    if (page.current) growIn(page.current, origin, reduced);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
+  /** Shrinks back into the tile it came from (or fades), then closes — once, however often Back is pressed. */
+  const close = async (fromX = 0) => {
+    if (closing.current) return;
+    closing.current = true;
+    if (page.current) await shrinkOut(page.current, origin, reduced, fromX);
+    onClose();
+  };
+  useEdgeSwipe(page, dx => { void close(dx); }, { reduced });
   const card = CARDS.find(c => c.key === speciesKey);
   const species = speciesByKey[speciesKey];
   const limit = limitFor(speciesKey);
@@ -42,15 +63,18 @@ export function CardScreen({ speciesKey, onClose, now = new Date() }: CardScreen
   const month = Number(new Intl.DateTimeFormat('en-AU', { month: 'numeric', timeZone: 'Australia/Sydney' }).format(now));
 
   return (
-    <aside className="sheet card-sheet guide-d" aria-label={species.name}>
-      <header className="sheet-head guide-head">
-        <BackButton onClick={onClose} />
-        <span className="eyebrow">{limit?.fresh ? 'FRESHWATER GUIDE' : 'SALTWATER GUIDE'}</span>
+    <aside ref={page} className="sheet card-sheet guide-d" aria-label={species.name}>
+      <header className={collapsed ? 'sheet-head guide-head collapsed' : 'sheet-head guide-head'}>
+        <BackButton onClick={() => close()} />
+        <span className="head-middle">
+          <span className="eyebrow">{limit?.fresh ? 'FRESHWATER GUIDE' : 'SALTWATER GUIDE'}</span>
+          <span className="head-title" aria-hidden="true">{species.name}</span>
+        </span>
         <span className="head-spacer" aria-hidden="true" />
       </header>
       <div className="sheet-body card">
         <div className="guide-title">
-          <h2>{species.name}</h2>
+          <h2 ref={nameRef}>{species.name}</h2>
           <div className="guide-sub">
             {sci && <span className="sci">{sci}</span>}
             {status && <span className={`chip chip-${status.tone}`}>{status.text}</span>}

@@ -32,7 +32,7 @@ export function FishRecorded({ fish, from, month, now = Date.now() / 1000, onOpe
               const s = speciesByKey[f.key];
               const months = monthsOf(f.months);
               return (
-                <li key={f.key} className="fish-card" data-testid={`fish-${f.key}`}>
+                <li key={f.key} className="fish-card" data-grow-origin="" data-testid={`fish-${f.key}`}>
                   <Photo subject={s.key} name={s.name} size="card" />
                   <button type="button" className="fish-name linklike" onClick={() => onOpenCard(s.key)}>{s.name}</button>
                   <small>{records(f.count)}</small>

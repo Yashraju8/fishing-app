@@ -88,6 +88,7 @@ describe('shrinkOut', () => {
   afterEach(() => { document.body.innerHTML = ''; });
   it('shrinks back into a tile still on screen', async () => {
     const { el, calls } = page();
+    el.getBoundingClientRect = () => rect(40, 0, 390, 844); // swiped 40 px
     await shrinkOut(el, tile(), false, 40);
     expect(calls[0].frames[0]).toMatchObject({ clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'translateX(40px)' });
     expect(calls[0].frames.at(-1)!.clipPath).toBe('inset(300px 260px 454px 20px round 16px)');
@@ -105,4 +106,11 @@ describe('shrinkOut', () => {
     await shrinkOut(el, tile(rect(0, 0, 0, 0)), false);
     expect(calls[0].frames.some(f => 'clipPath' in f)).toBe(false);
   });
+});
+it('shrinkOut measures the page where it rests, not where a swipe has moved it', async () => {
+  const { el, calls } = page();
+  el.getBoundingClientRect = () => rect(100, 0, 390, 844); // dragged 100 px right
+  await shrinkOut(el, tile(), false, 100);
+  expect(calls[0].frames.at(-1)!.clipPath).toBe('inset(300px 260px 454px 20px round 16px)');
+  document.body.innerHTML = '';
 });

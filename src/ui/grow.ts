@@ -51,7 +51,9 @@ export function growIn(el: HTMLElement, origin: Element | null, reduced: boolean
 /** Closes a page: shrinks into the tile if it's still on screen, else fades. `fromX` = where a swipe left it. */
 export async function shrinkOut(el: HTMLElement, origin: Element | null, reduced: boolean, fromX = 0): Promise<void> {
   if (!canAnimate(el)) return;
-  const box = el.getBoundingClientRect();
+  // A swipe has moved the page fromX px to the right: measure it where it rests.
+  const r = el.getBoundingClientRect();
+  const box = { ...r.toJSON?.(), x: r.x - fromX, left: r.left - fromX, right: r.right - fromX, top: r.top, bottom: r.bottom, width: r.width, height: r.height } as DOMRect;
   const to = reduced ? null : onScreen(origin, box);
   const start = fromX ? `translateX(${fromX}px)` : 'none';
   const anim = to

@@ -95,3 +95,17 @@ it('the title collapses into a slim bar as you scroll', async () => {
     expect(bar).toHaveClass('show');
   } finally { removeIO(); }
 });
+
+it('the small title bar is not left showing after Getting started and Back', async () => {
+  const { act } = await import('@testing-library/react');
+  const { fireIO, installIO, removeIO } = await import('../test/io');
+  installIO();
+  try {
+    const { container } = render(<GuidesScreen onOpenCard={() => {}} where={here} near={ready} />);
+    await userEvent.click(screen.getByRole('button', { name: /Getting started/ }));
+    act(() => fireIO(true));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    act(() => fireIO(true));
+    expect(container.querySelector('.mini-bar')).not.toHaveClass('show');
+  } finally { removeIO(); }
+});
